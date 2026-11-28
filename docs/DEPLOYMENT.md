@@ -30,6 +30,8 @@ Memory plan on 8 GB: Coolify and system ~1.5 GB, Postgres 2 GB (`shared_buffers`
 
 ## 3. The image
 
+This is the production image. The development tools image (`docker/dev/Dockerfile`, [DEVELOPMENT.md](DEVELOPMENT.md)) is separate and never deployed. Image, container, volume and database names are neutral (`app`, `platform`); none carries the brand.
+
 Multi-stage `Dockerfile`:
 1. `node` stage: `npm ci && npm run build` (assets, budgets checked).
 2. `composer` stage: `composer install --no-dev --optimize-autoloader --classmap-authoritative`.
@@ -48,7 +50,7 @@ Start-up (web only, through the base image's autorun): `migrate --force`, `platf
    - Enter the install token.
    - Checks: PHP extensions, database, Valkey, storage write, queue worker running, scheduler heartbeat.
    - Creates the platform owner (with 2FA set up immediately).
-   - Brand basics, domains, locale defaults.
+   - The brand: name, short name, code prefix, support email. Then domains and locale defaults. The name can be changed later in Settings → Brand.
    - Mail: provider and test send. SMS: provider and test code to the owner's phone.
    - Generates VAPID keys and the data hashing key if missing.
    - Shows the DNS records for email (SPF, DKIM, DMARC) to add in Cloudflare and checks them.
@@ -59,7 +61,7 @@ Start-up (web only, through the base image's autorun): `migrate --force`, `platf
 Infrastructure and secrets only. Business settings live in the database.
 
 ```
-APP_NAME=            # fallback only, brand comes from settings
+APP_NAME=Platform    # fallback only, never shown; the brand comes from settings
 APP_ENV=production
 APP_KEY=             # php artisan key:generate --show (store a copy in a password manager)
 APP_URL=https://example.ng
@@ -89,7 +91,8 @@ The installer and System → Health show the records needed and whether they are
 
 ## 7. Deploys
 
-- Push to `main` → CI (tests, budgets, audit) → Coolify webhook deploys only if CI passes. Tags can be used instead for release control (setting in Coolify).
+- During the build: each milestone is merged to `main` through a pull request that runs hosted CI, then tagged `mN`. Coolify deploys staging from the tag. Production deploys from a tag the owner picks.
+- After launch: push to `main` → CI (tests, budgets, audit) → Coolify webhook deploys only if CI passes. Set the repository variable `CI_EVERY_PUSH` to `true` at that point.
 - Coolify builds the new image, starts it, waits for `/up` to pass, then switches traffic and stops the old container. Workers finish current jobs before stopping (Horizon graceful terminate, `stop_grace_period` 60 s).
 - Migrations must be backward compatible with the previous release (AGENTS.md §8) because old and new code overlap briefly.
 - Roll back: redeploy the previous image from Coolify. Because migrations are additive, the old code runs against the new schema.
@@ -100,7 +103,7 @@ The installer and System → Health show the records needed and whether they are
 | What | How | Kept |
 |---|---|---|
 | Database | Coolify scheduled `pg_dump` to the backup bucket, hourly | 30 days |
-| Database (post-launch) | WAL archiving with a sidecar (wal-g) for point-in-time recovery | 7 days of WAL |
+| Database, point in time (built in M10) | WAL archiving with a sidecar (wal-g) for point-in-time recovery | 7 days of WAL |
 | Files | Already in object storage; bucket versioning on, lifecycle 30 days for old versions | 30 days |
 | Config bundle | Nightly export of settings, templates, translations and pages (no secrets) to the backup bucket | 90 days |
 

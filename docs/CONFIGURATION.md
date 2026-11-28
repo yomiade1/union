@@ -6,8 +6,8 @@ The platform owner configures the product from the admin panel. This file define
 
 | Area | Admin location | Examples |
 |---|---|---|
-| Brand | Settings → Brand | Name, short name, logo, icons, domains, contact details, social links, legal entity, address |
-| Theme | Appearance → Theme | Colours, font, radius, dark panels, email header |
+| Brand | Settings → Brand | Name, short name, code prefix, tagline, logo, icons, contact details, social links, legal entity, address. Domains are under Settings → System. |
+| Theme | Appearance → Theme | Ink, link and highlighter colours, radius, font, default light or dark, email header |
 | Public site | Site → Pages, Menus, Posts, Forms, Redirects | Every page, block, menu, footer, SEO, union landing pages |
 | Copy | Content → Translations | Any string in any locale |
 | Messages | Content → Templates | Email, SMS, WhatsApp, in-app and push templates |
@@ -53,11 +53,49 @@ Union admins see only settings their role allows, for their own organisation.
 
 ## 4. Brand and theme
 
-- Brand values are settings (`brand.*`) read through `brand()`.
-- Theme tokens (DESIGN.md §2) are settings (`theme.*`). On save, the theme compiler writes a small CSS variables block (cached) that layouts inline in `<head>`. Filament panels receive the same colours at boot.
-- Uploading a logo generates favicons, PWA icons (192, 512, maskable), the email header and the social share image.
-- Live preview: the theme editor shows Home, a deal card, a button set and an email side by side before saving.
-- Unions can override logo and accent colour on their landing page only, if `theme.union_overrides` is on.
+### The brand is data, not code
+
+The platform has no name in code (AGENTS.md rule 2, PRD `PLT-07`). The owner types the name in the installer and can change it at any time in Settings → Brand. A change needs no code change, no build and no deploy, and shows on the next request.
+
+| Setting | Use |
+|---|---|
+| `brand.name` | The name people see. Page titles, top bar, emails, text messages, PDFs, panels. |
+| `brand.short_name` | 12 characters or fewer. Home screen app name, brand mark letter when there is no logo. |
+| `brand.code` | 2 to 4 capital letters. Prefix for member IDs, pickup codes and online codes. A change applies to new IDs only; IDs already issued stay as issued. |
+| `brand.tagline`, `brand.legal_name`, `brand.address` | Site footer, emails, invoices, agreements |
+| `brand.support_email`, `brand.support_phone`, `brand.whatsapp_number`, `brand.social` | Help screens, emails, site footer |
+| `brand.logo`, `brand.logo_dark` | Uploading a logo makes favicons, home screen icons (192, 512, maskable), the email header and the social share image |
+
+How code uses it:
+
+| Where | How |
+|---|---|
+| PHP and Blade | `brand('name')`, `brand('short_name')`, `brand('code')` and so on. Never `config('app.name')`. |
+| Lang files | The `:brand` and `:brand_short` placeholders, filled in for every string. Never a typed name. |
+| Message templates | `{{ brand.name }}`, `{{ brand.support_phone }}` and the other `brand.*` variables, available in every template |
+| Home screen app (PWA) | `/manifest.webmanifest` is a route that reads the brand and theme settings. Installed apps pick up a change the next time the phone checks the manifest. |
+| Emails and text messages | Sender name and the first word of each SMS come from `brand.name` at send time |
+| PDFs | Rendered at request time from brand settings. A PDF already made (a signed agreement, an issued invoice) keeps the name it was made with. |
+| Infrastructure | Database names, cache and cookie prefixes, queue names and image names are neutral (`app`). `APP_NAME` is a fallback that no person sees. |
+
+What a rename cannot do from inside the platform, and so the admin panel lists as a checklist when `brand.name` changes:
+- SMS sender ID (registered with the SMS provider)
+- WhatsApp display name and approved templates that contain the old name (resubmit them)
+- Email sending domain and "from" address (DNS)
+- Website and app domains (DNS and Settings → System)
+- Printed material: promo kits, counter stickers (generate them again)
+
+Checks that keep it this way:
+- `scripts/check-terms.sh` fails if an old product name appears anywhere in the repo.
+- `tests/Feature/BrandPlaceholderTest.php` fails if a lang file holds a name instead of `:brand`.
+- Each milestone's close slice changes `brand.name` on a seeded install and checks the new screens, emails and PDFs of that milestone show the new name.
+
+### Theme
+
+- Theme tokens (DESIGN.md §2) are settings (`theme.*`): `theme.primary` (ink), `theme.link`, `theme.accent` (highlighter), `theme.radius`, `theme.font` (`system` or `inter`), `theme.default_mode` (`auto`, `light` or `dark`). On save, the theme compiler works out the soft, strong and text-on colours, checks contrast, and writes a small CSS variables block (cached) that layouts inline in `<head>`. Filament panels receive the same colours at boot.
+- Colours for meaning (success, warning, danger, info, focus) are fixed and cannot be themed.
+- Live preview: the theme editor shows a button set, a deal row, the member card and an email, in light and dark, with the contrast ratio beside each colour, before saving.
+- Unions can override logo and highlighter colour on their landing page only, if `theme.union_overrides` is on.
 
 ## 5. Site builder
 
@@ -102,9 +140,12 @@ There is no general workflow engine (too heavy). Instead, each process has a con
 | Offer guardrails | Minimum discount, maximum days live, terms that need review, image rules, auto-approve for trusted partners |
 | Pricing | Pricing rules for bills (member discount, platform margin by product, network, provider) |
 | Commission | Commission models: percent of sale, fee per redemption, monthly listing fee, featured slot prices, referral fees, minimums, VAT |
-| Revenue share | Union share percent, which revenue lines count, statement day, payout threshold |
+| Revenue share | Union share percent, which revenue lines count, statement day, payout threshold, pay by transfer on or off |
 | Referrals | Reward amounts, conditions (first purchase), caps |
-| Group buys | Deposit percent, refund window, minimum target, who can create |
+| Group buys | Deposit percent, refund window, minimum target, who can create, price tiers on or off |
+| Family members | How many a member can add, what they can use, per union overrides |
+| Reviews | On or off, who moderates, whether partners can reply |
+| Union services | On or off per union, who can send an enquiry |
 | Broadcasts | Who needs approval, quiet hours, frequency caps per member, allowed channels per owner type |
 | Helpdesk | Queues, routing, business hours, holidays, SLA policies, automation rules (when X and Y, do Z), satisfaction survey |
 | Programmes | Form, eligibility, review steps, decision templates, budget |
@@ -154,6 +195,9 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 
 | Key | Default | Scope |
 |---|---|---|
+| `brand.name`, `brand.short_name`, `brand.code` | set in the installer | platform |
+| `theme.primary`, `theme.link`, `theme.accent` | `#14213D`, `#1D42C2`, `#FFD21F` | platform |
+| `theme.radius`, `theme.font`, `theme.default_mode` | 10, `system`, `auto` | platform |
 | `identity.code_length` | 6 | platform |
 | `identity.code_ttl_minutes` | 10 | platform |
 | `identity.code_max_attempts` | 5 | platform |
@@ -165,19 +209,27 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `members.recheck_months` | 12 | union |
 | `members.retired_access` | true | union |
 | `members.referral_reward_kobo` | 20000 | platform |
+| `members.family_max` | 4 | union |
+| `identity.app_pin_enabled` | true | platform |
 | `offers.rotating_code_minutes` | 30 | platform |
 | `offers.min_discount_bps` | 500 | platform |
 | `offers.auto_approve_trusted` | true | platform |
+| `offers.reviews_enabled` | true | platform |
+| `offers.union_services_enabled` | true | union |
 | `commerce.checkout.methods` | transfer, card, ussd, credits | platform |
 | `commerce.pending_timeout_minutes` | 10 | platform |
 | `commerce.auto_refund_after_minutes` | 30 | platform |
 | `groupbuys.deposit_bps` | 10000 | union |
 | `groupbuys.refund_window_days` | 5 | platform |
+| `groupbuys.tiers_enabled` | true | platform |
+| `orgs.revenue_share_auto_payout` | false | platform |
+| `programmes.payouts_enabled` | false | platform |
 | `partners.review_sla_hours` | 48 (working) | platform |
 | `partners.health.pause_below` | 40 | platform |
 | `messaging.quiet_hours` | 21:00–07:00 | platform |
 | `messaging.max_marketing_per_week` | 3 | platform |
 | `messaging.union_broadcast_approval` | true | platform |
+| `messaging.ussd_enabled` | false | platform |
 | `support.first_response_target` | 4 working hours | platform |
 | `support.csat_enabled` | true | platform |
 | `site.page_cache_minutes` | 60 | platform |

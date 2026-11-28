@@ -7,6 +7,8 @@ The platform holds personal data about workers, their unions and money. Treat ev
 | User | Method | Second factor |
 |---|---|---|
 | Member | Phone number + 6-digit code (SMS, WhatsApp fallback). Optional 4–6 digit app PIN for quick unlock on a trusted device. | Code is the factor. New device triggers a code and a notification. |
+| Family member | Phone number + 6-digit code, after a member adds them | Code is the factor. Access ends at once when the member removes them. |
+| Member on USSD | The phone number the network sends | App PIN for any step that spends money |
 | Partner owner, finance, developer | Email + password, or email link | TOTP 2FA required (setting) |
 | Partner cashier, manager | Phone + code, or email + password | Optional |
 | Union admin | Email + password | TOTP 2FA required |
@@ -14,6 +16,7 @@ The platform holds personal data about workers, their unions and money. Treat ev
 
 - Passwords: Argon2id, minimum 10 characters, checked against a breached-password list (k-anonymity API, optional) and common patterns. No forced rotation.
 - Codes: stored hashed, single use, 10 minute expiry, 5 attempts, resend after 60 seconds, per-phone and per-IP rate limits, and a daily cap per phone. SMS pumping protection: block premium and unexpected country prefixes, cap codes per IP range.
+- App PIN: 4 to 6 digits, stored hashed (Argon2id), 5 wrong tries lock it for 15 minutes, never sent to a partner or a provider. It is a convenience lock and the USSD spend check, not a replacement for the code.
 - Sessions: Valkey, HTTP-only, Secure, SameSite=Lax cookies. Members stay signed in 90 days on a trusted device (setting); staff 12 hours idle. "Sign out everywhere" for all users. Session list with device and last activity.
 - Recovery: members by phone code; if the phone number changed, by union re-check or support with evidence. Staff 2FA recovery codes, reset only by another owner.
 - Impersonation: permission-gated, reason required, banner shown, read-only by default, all actions audited, time-limited (30 minutes).
@@ -42,8 +45,9 @@ The platform holds personal data about workers, their unions and money. Treat ev
 | Branch admin | Branch | Approvals and members for own branch |
 | Partner owner, manager, finance, cashier, developer | Partner | See PARTNERS.md §8 |
 | Member | Self | Member app |
+| Family member | Self | Deals, member prices and their own orders. Not the member's wallet, history, card, messages or settings. |
 
-Refunds above a limit (setting) and all payouts need a second approver.
+Refunds above a limit (setting) and all payouts (partner, union revenue share, programme) need a second approver who is not the person who asked for the payout.
 
 ## 4. Application security
 
@@ -59,7 +63,7 @@ Refunds above a limit (setting) and all payouts need a second approver.
 | Open redirects | Redirect targets checked against an allowlist of own hosts. |
 | Brute force and abuse | Rate limits per route group (sign-in, codes, checkout, code checks by cashiers, API), with lockouts and alerts. |
 | Enumeration | Same response for "phone not found" and "code sent". Rotating offer codes not guessable (TOTP from per member-offer secrets). |
-| Fraud | Velocity limits on purchases, referrals (one reward per verified member, device and phone checks), redemptions (per member per day per offer). Alerts for unusual patterns to the finance queue. |
+| Fraud | Velocity limits on purchases, referrals (one reward per confirmed member, device and phone checks), redemptions (per member per day per offer). One review per redemption, moderated before it shows. Family member limits per member. Alerts for unusual patterns to the finance queue. |
 | Dependencies | `composer audit` and `npm audit` in CI, weekly dependency update PRs, lockfiles committed. |
 | Secrets | Only in Coolify environment variables. Integration credentials encrypted in the database with `APP_KEY`-derived keys. Key rotation documented (DEPLOYMENT.md §9). |
 

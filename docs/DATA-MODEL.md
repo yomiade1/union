@@ -12,6 +12,7 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 - Encrypted columns (Laravel encrypted cast) are marked 🔒. Searchable encrypted values get a `*_hash` column (HMAC-SHA256 with a separate key) for exact lookups.
 - Foreign keys always, with explicit `on delete` behaviour.
 - Organisation-owned tables have `organisation_id`; partner-owned tables have `partner_id`.
+- No table, column, index or database name contains a brand. The databases are `app` and `app_test`.
 
 ## Core
 
@@ -34,7 +35,8 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 
 | Table | Key columns |
 |---|---|
-| `users` | ulid, type (staff, member, partner, union), name, phone_e164 (unique, nullable for staff), phone_hash, email (nullable, unique), email_verified_at, password (nullable for phone-only members), locale, status (invited, active, suspended, deleted), app_authentication_secret 🔒, app_authentication_recovery_codes 🔒, last_seen_at, deleted_at |
+| `users` | ulid, type (staff, member, partner, union), name, phone_e164 (unique, nullable for staff), phone_hash, email (nullable, unique), email_verified_at, password (nullable for phone-only members), locale, status (invited, active, suspended, deleted), app_pin_hash (nullable), theme (auto, light, dark), app_authentication_secret 🔒, app_authentication_recovery_codes 🔒, last_seen_at, deleted_at |
+| `devices` | user_id, device_hash, label (from `ua`, such as "Tecno Spark"), trusted_until, last_seen_at, last_ip inet, last_place, signed_out_at. One row per browser a user has signed in on. |
 | `sign_in_codes` | user_id or phone_hash, code_hash, channel (sms, whatsapp, email), attempts, expires_at, used_at |
 | `roles`, `permissions`, `model_has_roles`, `role_has_permissions` | spatie/laravel-permission, with `organisation_id` team scoping |
 | `org_user` | organisation_id, user_id, role context, title, is_primary |
@@ -50,11 +52,11 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 |---|---|
 | `organisations` | ulid, parent_id, type (platform, federation, union, council, branch), name, short_name, slug, state, lga, status, settings via `settings`, revenue_share_bps, agreement_version, deleted_at |
 | `organisation_applications` | org details jsonb, contact, status, reviewer_id, decided_at |
-| `members` | user_id, organisation_id (branch), union_id (denormalised), member_no, staff_no 🔒, staff_no_hash, employer, status (pending, verified, rejected, lapsed, retired), verified_at, verified_by (rule or user), recheck_due_at, card_no (unique), referred_by_member_id, tags jsonb, meta |
+| `members` | user_id, organisation_id (branch), union_id (denormalised), member_no (issued as `{brand code}-{state}-{number}`, stored as issued, never rebuilt), staff_no 🔒, staff_no_hash, employer, status (pending, verified, rejected, lapsed, retired), verified_at, verified_by (rule or user), recheck_due_at, card_no (unique), referred_by_member_id, tags jsonb, meta |
 | `member_verifications` | member_id, method (list_match, payslip, manual, admin), evidence_media_id, result, reason, reviewer_id, created_at |
 | `member_lists` | organisation_id, uploaded_by, media_id, mapping jsonb, row_count, matched, unmatched, status, effective_at |
 | `member_list_rows` | member_list_id, staff_no_hash, surname_norm, first_name_norm, branch_ref, raw 🔒 jsonb. Purged after the next list replaces it. |
-| `dependants` (N) | member_id, user_id, relation, status |
+| `dependants` | member_id, user_id (nullable until they sign in), name, phone_hash, relation (spouse, child, parent, other), status (invited, active, removed), invited_at, removed_at. Unique (member_id, phone_hash). Called "family members" on screen. |
 | `referrals` | referrer_member_id, referred_user_id, status, reward_tx_id |
 
 ## Partners
@@ -80,12 +82,14 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 
 | Table | Key columns |
 |---|---|
-| `offers` | ulid, partner_id, brand_id, type (instore_static, instore_rotating, qr_scan, online_code, online_link, member_price, referral), title per locale jsonb, summary, terms, discount_type (percent, amount, fixed_price, freebie), discount_bps, discount_kobo, max_discount_kobo, min_spend_kobo, status (draft, in_review, scheduled, live, paused, ended), starts_at, ends_at, schedule jsonb (days and hours), limits jsonb (per member, per day, total, budget), targeting jsonb (unions, branches, states, tags, location ids), featured_until, version, meta, deleted_at |
+| `offers` | ulid, partner_id, brand_id, audience (members, organisations), type (instore_static, instore_rotating, qr_scan, online_code, online_link, member_price, referral), title per locale jsonb, summary, terms, discount_type (percent, amount, fixed_price, freebie), discount_bps, discount_kobo, max_discount_kobo, min_spend_kobo, status (draft, in_review, scheduled, live, paused, ended), starts_at, ends_at, schedule jsonb (days and hours), limits jsonb (per member, per day, total, budget), targeting jsonb (unions, branches, states, tags, location ids), featured_until, version, meta, deleted_at |
 | `offer_codes` | offer_id, code (static or pooled unique codes), assigned_member_id, assigned_at, used_at |
 | `offer_locations` | offer_id, location_id |
 | `offer_union_rules` | organisation_id, offer_id or category_term_id, mode (show, hide) |
 | `redemptions` | ulid, offer_id, member_id, location_id, partner_user_id, method, code_used, order_id, amount_kobo (bill amount if captured), discount_kobo, status (claimed, confirmed, reversed), redeemed_at. Index (offer_id, member_id). |
 | `saved_offers` | member_id, offer_id |
+| `offer_reviews` | ulid, member_id, partner_id, location_id, redemption_id (unique), rating (1–5), comment, status (pending, published, rejected), moderated_by, published_at, partner_reply, replied_at |
+| `service_enquiries` | organisation_id, offer_id, requested_by, message, status (new, contacted, won, lost), conversation_id. For union services. |
 | `featured_slots` | surface, position, offer_id, starts_at, ends_at, paid_kobo |
 
 ## Commerce and bills
@@ -102,18 +106,18 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 | `ledger_entries` | transaction_id, account_id, amount_kobo (signed). Sum per transaction = 0 (deferred constraint trigger). |
 | `statements` | owner_type (partner, organisation), owner_id, period, opening_kobo, lines jsonb, closing_kobo, media_id, status |
 | `invoices` | partner_id, number, period, lines jsonb, total_kobo, vat_kobo, status (draft, issued, paid, overdue, void), due_at, paid_at |
-| `payouts` | owner_type, owner_id, bank_account_id, amount_kobo, status, provider_ref, approved_by |
+| `payouts` | owner_type (partner, organisation, member), owner_id, reference_type, reference_id, bank_account_id, amount_kobo, status, provider_ref, requested_by, approved_by (must differ from requested_by) |
 | `reconciliations` | driver, date, expected_kobo, actual_kobo, difference_kobo, status, notes |
 
 ## Group buys and programmes
 
 | Table | Key columns |
 |---|---|
-| `groupbuy_campaigns` | ulid, organisation_id (scope), supplier_partner_id, product details jsonb, unit_price_kobo, market_price_kobo, tiers jsonb, target_qty, max_qty, deposit_bps, closes_at, status (draft, open, target_met, closed, missed, fulfilled, cancelled) |
+| `groupbuy_campaigns` | ulid, organisation_id (scope), supplier_partner_id, product details jsonb, unit_price_kobo, market_price_kobo, tiers jsonb (list of min_qty and unit_price_kobo, highest price first), final_unit_price_kobo (set at close), target_qty, max_qty, deposit_bps, closes_at, status (draft, open, target_met, closed, missed, fulfilled, cancelled) |
 | `groupbuy_pickups` | campaign_id, location (text + lat/lng), slots jsonb |
-| `groupbuy_orders` | campaign_id, member_id, qty, order_id, pickup_id, status, checked_in_at |
+| `groupbuy_orders` | campaign_id, member_id, qty, order_id, pickup_id, paid_unit_price_kobo, tier_credit_kobo (difference returned as wallet credit at close), pickup_code (unique), status, checked_in_at |
 | `programmes` | ulid, type (hardship, scholarship, grant, custom), name, organisation_id, form_definition jsonb, eligibility jsonb, review_steps jsonb, budget_kobo, opens_at, closes_at, status |
-| `programme_applications` | programme_id, member_id, answers jsonb 🔒, status, step, decided_by, amount_kobo, decided_at |
+| `programme_applications` | programme_id, member_id, answers jsonb 🔒, status, step, decided_by, amount_kobo, decided_at, payout_id (nullable) |
 
 ## Messaging
 
@@ -130,7 +134,7 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 | `preferences` | user_id, category, channel, enabled |
 | `suppressions` | channel, address_hash, reason (bounce, complaint, unsubscribe), created_at |
 | `segments` | name, owner_type, owner_id, rules jsonb, cached_count, counted_at |
-| `whatsapp_sessions` | phone_hash, flow, state jsonb, expires_at (Valkey in production; table for audit only) |
+| `flow_sessions` | channel (whatsapp, ussd), phone_hash, provider_session_ref, flow, state jsonb, expires_at (Valkey in production; table for audit only) |
 
 ## Support and knowledge
 

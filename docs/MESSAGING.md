@@ -1,6 +1,6 @@
 # Messaging and communication
 
-Requirements `MSG-01` to `MSG-07`. One module (`Messaging`) handles every message the platform sends or receives.
+Requirements `MSG-01` to `MSG-08`. One module (`Messaging`) handles every message the platform sends or receives.
 
 ## 1. Three kinds of message
 
@@ -40,6 +40,7 @@ All channels implement one interface (`Channel::send(Message, Recipient): Delive
 | SMS | On for security and critical transactional; off for broadcasts by default | Cost per message shown before sending |
 | WhatsApp | On for flows and transactional templates; broadcasts optional | Needs approved templates outside the 24-hour window |
 | Web push | Off by default | VAPID. Only after the member allows notifications. |
+| USSD | Off by default | A menu, not a message channel: members dial a short code. See §9a. |
 
 **Fallback:** a notification type can list channels in order with a fallback rule. Example: sign-in code → SMS, then WhatsApp if SMS fails within 30 seconds.
 
@@ -47,7 +48,7 @@ All channels implement one interface (`Channel::send(Message, Recipient): Delive
 
 One inbox per person, in the member app, partner portal and union portal.
 - Tabs: **All**, **Messages** (conversations), **Updates** (notifications and broadcasts).
-- Unread badge in the top bar and tab bar, updated by polling every 30 seconds while visible.
+- Unread count on the messages button in the top bar, updated by polling every 30 seconds while visible.
 - Items show icon, title, first line, time, and a link to the related item.
 - Swipe or button to archive. Mark all as read.
 - Conversations: thread view, text and attachments (images and PDF, size-limited), read status, "We usually reply within…" note from the SLA.
@@ -100,7 +101,9 @@ NotificationType::make('commerce.order.fulfilled')
 
 Owners can edit templates and change which channels a type uses (except removing in-app from security, transactional and account types).
 
-Launch types (examples): `identity.code`, `identity.new_device`, `members.verified`, `members.rejected`, `members.recheck_due`, `commerce.order.fulfilled`, `commerce.order.failed`, `commerce.refund.sent`, `offers.saved_partner_new_deal`, `groupbuys.joined`, `groupbuys.target_met`, `groupbuys.missed`, `groupbuys.pickup_reminder`, `partners.application.received`, `partners.review.changes_requested`, `partners.live`, `partners.document_expiring`, `partners.health.warning`, `partners.invoice.issued`, `support.request.replied`, `support.request.solved`, `orgs.statement.ready`, `programmes.decision`.
+Every template can use the brand variables: `brand.name`, `brand.short_name`, `brand.support_phone`, `brand.support_email`, `brand.whatsapp_number`. Default templates never contain a typed name. Sender names are read from `brand.name` at send time.
+
+Launch types (examples): `identity.code`, `identity.new_device`, `members.verified`, `members.rejected`, `members.recheck_due`, `commerce.order.fulfilled`, `commerce.order.failed`, `commerce.refund.sent`, `offers.saved_partner_new_deal`, `groupbuys.joined`, `groupbuys.target_met`, `groupbuys.missed`, `groupbuys.pickup_reminder`, `groupbuys.price_dropped`, `members.family.invited`, `members.family.removed`, `offers.review.published`, `offers.review.replied`, `orgs.service_enquiry.received`, `programmes.payout.sent`, `partners.application.received`, `partners.review.changes_requested`, `partners.live`, `partners.document_expiring`, `partners.health.warning`, `partners.invoice.issued`, `support.request.replied`, `support.request.solved`, `orgs.statement.ready`, `programmes.decision`.
 
 ## 7. Preferences and consent
 
@@ -123,6 +126,18 @@ Launch types (examples): `identity.code`, `identity.new_device`, `members.verifi
 - Outside the 24-hour customer service window, only approved templates can be sent. Templates are created in the admin panel, submitted for approval through the driver, and their status is synced.
 - Opt-in is recorded before any non-transactional WhatsApp message.
 
+## 9a. USSD menu
+
+For members with no data or no smartphone. Requirement `MSG-08`. Off by default (`messaging.ussd_enabled`); it needs a short code from a USSD provider.
+
+- Uses a driver (INTEGRATIONS.md §8) and the same flow engine as WhatsApp (ARCHITECTURE.md §14). A flow returns a prompt and choices; the USSD renderer prints numbered lines within 160 characters and pages longer lists with "0. More".
+- Menu at launch: 1. Buy airtime · 2. Buy data · 3. Wallet balance · 4. My member ID · 5. Help.
+- The member is known by the phone number the network sends. A number that is not a confirmed member gets one screen: how to join.
+- Buying uses wallet balance, or ends with a bank USSD code or payment link sent by text message. No card or bank details are typed into the menu.
+- Any step that spends money asks for the app PIN. Members without a PIN are told to set one in the app.
+- Sessions end when the network ends them. Nothing is half-bought: an order is only created on the final confirm step, with an idempotency key from the session.
+- Copy comes from templates, per locale, written to ui-copy.md. No personal data beyond first name and member ID is shown.
+
 ## 10. Acceptance checks
 
 | ID | Check |
@@ -133,3 +148,4 @@ Launch types (examples): `identity.code`, `identity.new_device`, `members.verifi
 | MSG-05 | A hard-bounced email address is suppressed and skipped by the next broadcast. |
 | MSG-06 | With SMS turned off for broadcasts, the channel cannot be picked in the builder. |
 | MSG-07 | A member can buy data entirely in WhatsApp using a payment link and gets the receipt in WhatsApp and in-app. |
+| MSG-08 | With the fake USSD driver, a confirmed member with wallet balance buys airtime in the menu after entering the app PIN; a wrong PIN buys nothing; a number that is not a member sees how to join; with the setting off the menu answers "not available". |

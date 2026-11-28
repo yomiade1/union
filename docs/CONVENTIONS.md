@@ -34,7 +34,7 @@
 
 ## 4. CSS
 
-- Tailwind CSS 4 utilities mapped to design tokens (DESIGN.md §2). No hard-coded hex colours in templates.
+- Tailwind CSS 4 utilities mapped to design tokens (DESIGN.md §2). No hard-coded hex colours in templates. Component styles are ported from the reference prototype ([design/passbook-prototype.html](design/passbook-prototype.html)), not invented.
 - Component classes only in `resources/css/components.css` and only for repeated patterns used in more than three places.
 - No unused CSS in the build (Tailwind's content scanning). One stylesheet for the member app and site; Filament ships its own for panels.
 
@@ -44,11 +44,11 @@ Budgets are in DESIGN.md §12. How they are enforced:
 
 | Check | Where |
 |---|---|
-| JS and CSS gzip size per entry | `npm run budget` in CI, fails the build |
+| JS and CSS gzip size per entry | `npm run budget` inside `composer check`, fails the gate |
 | Query count per request | `assertQueryCountBelow(n)` in feature tests for every list and dashboard screen |
 | N+1 | Strict mode in tests (lazy loading throws) |
 | Response time | Feature test timing warnings over 300 ms locally; production slow-request log over 500 ms |
-| Lighthouse | Nightly run on staging for Home, Deals, Checkout, Partner check code; results posted to the team channel |
+| Lighthouse | Run on staging for Home, Deals, Checkout and Partner check code in the M10 performance pass and before each release; results recorded in PROGRESS.md |
 | Image weight | Upload pipeline limits and WebP variants |
 
 Other rules:
@@ -61,6 +61,7 @@ Other rules:
 
 - Every user-facing string in `modules/<Name>/lang/en/*.php`. Keys are `module.screen.element`.
 - Use named placeholders (`:amount`) and `trans_choice` for plurals. Never build sentences from fragments.
+- Never type the brand name in a lang file. Write `:brand`; it is filled in for every string.
 - Money, dates and numbers through formatting helpers, never by string concatenation.
 - New keys: English written to ui-copy.md standards; other locales get the English value marked `untranslated` until translated (`lang:missing` lists them).
 
@@ -69,8 +70,8 @@ Other rules:
 - Pest. Feature tests for every Action and every route or Livewire action, including permission denial and organisation scope leaks (a union admin cannot see another union's member).
 - Unit tests for value objects, rule engines (verification matching, pricing rules, health score, TOTP codes, template renderer) and the ledger.
 - Fakes for every driver. Tests never touch the network.
-- Browser smoke tests (Pest browser testing) for: member join and verify, buy data, redeem a code as cashier, partner apply to submit, admin approve partner, send a broadcast.
-- CI database is PostgreSQL 17 (same as production), with Valkey. No SQLite for tests (behaviour differs).
+- Browser smoke tests for: member join and proof, buy data, redeem a code as cashier, partner apply to submit, admin approve partner, send a broadcast. They are added in M10; the browser test plugin needs a decision record first (AGENTS.md rule 6). Until then, Livewire and HTTP feature tests cover these flows.
+- Tests run on PostgreSQL 17 (same as production) with Valkey, in every environment: local containers, cloud workspace and hosted CI. No SQLite for tests (behaviour differs).
 - Coverage floor: Actions 90%, overall 75%. Coverage is a guide, not a goal.
 - Money tests: every ledger transaction type has a test that checks entries balance and account totals.
 
@@ -80,20 +81,23 @@ Other rules:
 - Errors: `{ "errors": [{ "code": "offer_limit_reached", "title": "...", "detail": "...", "field": "..." }] }` with matching HTTP status.
 - Breaking changes need a new version path. Additive changes are allowed within a version.
 
-## 9. CI pipeline
+## 9. The gate and hosted CI
 
-On every PR and push to `main` (GitHub Actions):
-1. `composer validate`, `composer audit`, `npm audit --omit=dev`
-2. Pint (test mode), Larastan
-3. Pest in parallel with Postgres and Valkey services
-4. `npm ci && npm run build && npm run budget`
-5. Restricted-terms check: fails if any restricted term appears outside the two contributor instruction files at the repo root, including commit messages in the PR. The term list is stored as a CI variable, not in the repo.
-6. On `main` only: build the Docker image and trigger the Coolify deploy webhook
+**The gate** is `composer check`, run locally through `scripts/run.sh`. It decides whether a slice is done. In order:
+1. `composer validate`
+2. `scripts/check-terms.sh`: fails if a restricted term appears in any tracked file or file name outside the two contributor instruction files at the repo root. The term list is kept in the contributor rules file. The git hooks run the same check on staged changes, commit messages and the commit author name.
+3. Pint (test mode), Larastan
+4. Pest in parallel with Postgres and Valkey
+5. `npm run build` and `npm run budget`
+
+**Hosted CI** (GitHub Actions) repeats the gate on a clean machine and adds `composer audit`, `npm audit --omit=dev`, a secret scan over the full history, the terms check over the pull request's commit messages, and an image build with a vulnerability scan. To save minutes on a private repo it runs only when a pull request targets `main`, when a milestone tag is pushed, or when started by hand (ADR-019). Two repository variables control it: `CI_ENABLED=false` switches it off; `CI_EVERY_PUSH=true` runs it on every push.
 
 ## 10. Review checklist
 
 - Does it meet the PRD acceptance criteria?
 - Is every new value configurable through settings, and every string a lang key?
+- Is the brand read from settings everywhere (`brand()`, `:brand`), with no name typed in?
+- Does the screen match the reference prototype in light and dark?
 - Are permissions and organisation scope checked and tested?
 - Any N+1, unbounded queries or big Livewire state?
 - Does it touch money? Ledger entries balance? Idempotent?
