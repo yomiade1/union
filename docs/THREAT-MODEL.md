@@ -55,6 +55,12 @@ What we protect, who might attack it, and the controls that stop them. Review at
 | T22 | Denial of service | Public endpoints | Cloudflare, rate limits per route group, queues for heavy work, page cache | M1 S1.09, M10 |
 | T23 | Data loss | Database, files | Hourly backups, versioned buckets, quarterly restore drill | M1 S1.16, M10 |
 | T24 | Broadcast abuse (spam to members) | Messaging | Approval rules, frequency caps, quiet hours, spend caps, suppressions | M8 |
+| T25 | Someone with a member's phone or a spoofed number spends through USSD | USSD menu | App PIN on every spend step, lockout after 5 tries, wallet balance only, per-day spend limit, signed provider callbacks, off by default | M8 |
+| T26 | Family member access used to share benefits widely | Members | Limit per member (setting), phone must be unique across members, no access to wallet or card, removal ends sessions, unusual counts flagged | M3 |
+| T27 | Fake or paid-for reviews; partners pressuring members | Reviews | One review per confirmed redemption, moderation before publishing, first name only, partner reply moderated, reports feed health | M5, M7 |
+| T28 | Programme payout fraud (false application, insider approval) | Programmes | Eligibility rules, named reviewers, second approver who is not the requester, account name match, ledger entries, audit, off by default | M10 |
+| T29 | Tiered group buy price manipulated by fake joins | Group buys | Paid orders only count towards a tier, refunds reverse the count, final price fixed at close inside one transaction | M7 |
+| T30 | A brand change used to pass off as another organisation | Admin | `core.brand.manage` permission, re-authentication, audit with before and after, email to all owners | M1 |
 
 ## 4. Security tests every milestone must add
 

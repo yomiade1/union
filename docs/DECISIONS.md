@@ -110,6 +110,42 @@ Context: A freshly deployed app with an open installer can be claimed by anyone 
 Decision: The installer requires `INSTALL_TOKEN` from the server environment and disables itself after setup.
 Consequences: One extra environment variable during first setup.
 
+## ADR-017 Passbook design direction
+Status: accepted
+Context: Two directions were prototyped. One kept the first draft's green and amber look. The other, Passbook, used navy ink on warm paper with a yellow highlighter, ruled lists, tickets and slips, and put the member card on the centre tab.
+Decision: Passbook. [DESIGN.md](../DESIGN.md) is the rulebook and [design/passbook-prototype.html](design/passbook-prototype.html) is the reference. Tab bar: Home, Deals, Card, Wallet, Me. Group buys live in Deals and on Home.
+Consequences: Green is free to mean success only. Stronger contrast in sunlight. The other prototype was removed from the repo.
+
+## ADR-018 System fonts by default
+Status: accepted
+Context: A self-hosted font costs about 40 KB on first visit, on phones where data is paid for by the megabyte.
+Decision: The default font is the system stack. Inter stays as an owner option (`theme.font = inter`).
+Consequences: No font download by default. Letter shapes differ by device; sizes and weights do not.
+
+## ADR-019 Hosted CI runs on request during the build
+Status: accepted
+Context: The repo is private and free CI minutes are limited. Running the pipeline on every push would use them up in the first milestones.
+Decision: The local gate (`composer check`) decides whether a slice is done. Hosted CI runs when a pull request targets `main`, when a milestone tag is pushed, or by hand. Two repository variables, `CI_ENABLED` and `CI_EVERY_PUSH`, change this without a code change. M10 has a slice that runs every job and fixes what it finds. Dependency update pull requests start in M10.
+Consequences: A problem that only shows on a clean machine is found at the end of a milestone, not per slice. The fresh-clone step in every close slice limits that risk. Making the repo public would lift the limit, but would also publish the contributor instruction files and the plans, so it is not the default (open question Q14).
+
+## ADR-020 One set of scripts for two environments
+Status: accepted
+Context: Sessions take turns between a cloud workspace (Linux, no containers) and a local Windows computer (Docker). PHP on Windows lacks `pcntl`.
+Decision: `scripts/setup-env.sh` gets either environment ready, `scripts/run.sh` runs a command where PHP lives, `scripts/doctor.sh` checks versions. Same versions and the same database engine in both. Git is the only shared state: every slice is committed and pushed, and PROGRESS.md carries a Handover note. See [DEVELOPMENT.md](DEVELOPMENT.md).
+Consequences: Every command in a plan goes through `scripts/run.sh`. Nothing may be left in a workspace.
+
+## ADR-021 Launch with every feature we can build
+Status: accepted
+Context: Some requirements were marked "next" to protect the launch date. The owner wants one launch with the full product, inside 10 milestones.
+Decision: Family members (MEM-05), partner reviews (MEM-10), tiered group buy pricing (GRP-05), union services (UNI-08), programme payouts (PRG-02), a USSD menu (MSG-08), security and devices (MEM-11) and point-in-time recovery move into the 10 milestones. Items that wait for something outside our control stay out, each with its reason in [ROADMAP.md](ROADMAP.md): card-linked offers, partner single sign-on, union sites on their own domains, licensed lending and insurance, a native app.
+Consequences: Milestones 3, 5, 7, 8 and 10 are larger. Each plan marks must-have and can-follow slices. Features that carry legal or provider risk (programme payouts, USSD, revenue share payouts by transfer) ship behind a setting that is off by default.
+
+## ADR-022 The brand is a setting
+Status: accepted
+Context: The product will launch under a name that is not yet final, and the owner must be able to change it later without a developer.
+Decision: No brand name in code, views, lang files, seeders, tests or infrastructure names. The brand is a group of settings read through `brand()`, `:brand` and `brand.*` template variables. The manifest for the home screen app is a route. An old working name is on the restricted terms list.
+Consequences: A rename is a settings change. Things registered outside the platform (sender IDs, domains, approved message templates) still need their own change; the admin panel lists them.
+
 ---
 
 ## Open questions (yes or no)
@@ -125,8 +161,10 @@ Answers become ADRs or settings. Until answered, the default in brackets is assu
 | Q5 | Collect group buy payments up front through the payment provider, with automatic refunds if the target is missed (subject to legal review)? | Yes |
 | Q6 | Is hosting on a VPS outside Nigeria acceptable at launch, with cross-border safeguards in place? | Yes |
 | Q7 | Allow partners to send reviewed broadcasts to members at launch? | No |
-| Q8 | Pay union revenue share automatically by bank transfer (rather than finance marking it paid by hand)? | No (manual first) |
+| Q8 | Pay union revenue share automatically by bank transfer (rather than finance marking it paid by hand)? | Built as a setting, off by default (ADR-021) |
 | Q9 | Charge partners from day one (rather than free for the first 3 months to build up deals)? | No (free for 3 months) |
 | Q10 | Is Saturday 1 May 2027 the launch target? | Yes |
 | Q11 | Require an IP allowlist for the admin panel? | No (2FA required, allowlist optional) |
 | Q12 | Offer the member app in all five languages from the pilot (rather than English and Pidgin first)? | Yes |
+| Q13 | Remove the two contributor instruction files from the repo root at launch? | No (they guide later work; the repo stays private) |
+| Q14 | Make the repo public so hosted CI has no minute limit? | No (ADR-019) |

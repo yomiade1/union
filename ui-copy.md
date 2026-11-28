@@ -23,6 +23,7 @@ Ask before writing anything:
 8. **Sentence case** everywhere, including buttons and headings. No ALL CAPS except the small step eyebrow, which is styled with CSS, not typed in caps.
 9. **Numerals for numbers**: "3 days", "1 in 4". Spell out "one" only in fixed phrases ("one-time").
 10. **Say what happens next.** After any action, tell people what to expect and when.
+11. **Never type the brand name.** Write `:brand` in lang strings and `{{ brand.name }}` in templates. The owner sets the name in the admin panel and can change it at any time.
 
 ## 3. Voice
 
@@ -45,16 +46,19 @@ Warm, clear and steady, like a helpful union rep who knows their stuff. Proud of
 | create an account, join | register, sign up (as a noun) |
 | code, 6-digit code | OTP, PIN (unless it is a PIN), token |
 | check, confirm | verify, validate, authenticate |
+| confirmed member, checked partner | verified member, verified partner |
 | member | user, customer, subscriber |
 | union, branch | organisation, tenant, local (unless the union uses it) |
 | partner, shop, business | merchant, vendor, provider |
 | deal | offer, discount (fine in partner portal) |
 | money, pay, payment | funds, remittance, transaction |
-| wallet balance | e-wallet, stored value |
+| wallet balance | e-wallet, stored value, credits (fine in admin) |
+| family member | dependant, beneficiary |
+| collect, pickup pass | redeem (for group buys) |
 | refund | reversal, chargeback |
 | help, contact us | support ticket, raise a ticket |
 | request (a help request) | ticket, case |
-| advisor | agent, representative, rep |
+| advisor | representative, rep, operator |
 | message | broadcast, notification (in member copy) |
 | problem | issue, error (except "error code" in logs) |
 | change | modify, update, edit (fine for "Edit" button) |
@@ -80,8 +84,9 @@ Do not use: "simply", "just", "easy", "obviously". If it were easy, nobody would
 | Time range | "to" | 8am to 8pm |
 | Relative time | for under 7 days | 2 hours ago · Yesterday |
 | Phone | local format with spaces | 0803 412 7756 |
-| Member ID | as issued, monospace in UI | SOL-LA-208431 |
-| Codes | monospace, grouped | SOL-7Q4K |
+| Member ID | as issued, monospace in UI. The prefix is `brand('code')`. | YB-LA-208431 |
+| Code to show in a shop | 6 numbers in 2 groups, monospace | 482 913 |
+| Other codes | monospace, grouped. The prefix is `brand('code')`. | YB-7Q4K |
 | Lists | bullets for 3 or more items. No full stops in short bullets. | |
 
 Time zone is West Africa Time (WAT). Do not show "WAT" unless the person is outside Nigeria.
@@ -131,7 +136,7 @@ Say what happened, then what happens next. "Data sent! 3.5GB is now on 0803 412 
 Give a time if we know it. "Your union usually checks this within 24 hours. We'll text you when it's done."
 
 ### Notifications, SMS and WhatsApp
-- SMS: under 160 characters. Start with the brand name. Avoid links unless the person expects one.
+- SMS: under 160 characters. Start with the brand name (`{{ brand.name }}`). Avoid links unless the person expects one.
 - Every SMS that contains a code ends with: "We will never call to ask for this code."
 - WhatsApp: short lines, numbered choices, one question at a time.
 - Push and in-app: title under 40 characters, body under 100.
@@ -161,7 +166,7 @@ Locales: English (`en`, Nigerian English spelling, British base: "organisation",
 
 ## 9. Key strings
 
-Lang keys are `module.screen.element`. The English below is the source of truth. Admins can override strings in Settings → Translations.
+Lang keys are `module.screen.element`. The English below is the source of truth. Admins can override strings in Settings → Translations. `:brand` is filled in for every string from the brand settings; you never pass it yourself.
 
 ### Joining (`members.*`)
 | Key | English |
@@ -189,13 +194,42 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.verify.payslip_hint` | It must show your union dues |
 | `members.verify.private` | Only you and your union can see this. |
 | `members.verify.button` | Send to my union |
+| `members.verify.payslip_kept` | We delete the photo :days days after your union decides. |
+| `members.consent.title` | Choose what we send you |
+| `members.consent.body` | Tick what you want. You can change this at any time. |
+| `members.consent.deals` | New deals and group buys |
+| `members.consent.union` | News from your union |
+| `members.consent.programmes` | Programmes you can apply for |
+| `members.consent.always` | We always send messages about your payments and account. |
+| `members.consent.button` | Save and continue |
+| `members.consent.skip` | Skip for now |
 | `members.pending.title` | Your union is checking |
 | `members.pending.body` | This usually takes less than 24 hours. We'll text you when it's done. |
+| `members.pending.while` | You can look at deals now. You can use them once your union confirms you. |
+| `members.pending.change` | Change what you sent |
 | `members.verified.title` | You're in, :name! |
 | `members.verified.body` | :union confirmed you. Here's your member card. |
 | `members.verified.button` | Start saving |
 | `members.rejected.title` | Your union could not confirm you |
-| `members.rejected.body` | Reason: :reason. You can try again with different details or contact your union. |
+| `members.rejected.body` | Reason: :reason. |
+| `members.rejected.retry` | Try again with different details |
+| `members.rejected.not_charged` | You have not been charged. Joining is free. |
+| `members.card.title` | Your card |
+| `members.card.confirmed` | Confirmed member |
+| `members.card.offline` | Your card works without data. |
+| `members.card.show` | Show this when a shop or your union asks for your member card. |
+| `members.card.ready` | Ready to show |
+| `members.card.ready_body` | Codes for the deals you saved. Open one at the till. |
+| `members.home.hello` | Hello, :name |
+| `members.home.saved_month` | You saved this month |
+| `members.home.saved_total` | :amount saved since you joined |
+| `members.home.pay_less` | Pay less for |
+| `members.family.title` | Family members |
+| `members.family.body` | Add up to :max people. They can use deals and buy at member prices. They cannot see your wallet or history. |
+| `members.family.add` | Add a family member |
+| `members.invite.title` | You both get :amount |
+| `members.install.title` | Add :brand to your home screen |
+| `members.install.body` | It opens faster, and your member card works without data. |
 
 ### Buying (`commerce.*`)
 | Key | English |
@@ -211,6 +245,18 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `commerce.success.share` | Share receipt on WhatsApp |
 | `commerce.pending.title` | We're checking your payment |
 | `commerce.pending.body` | This can take up to 10 minutes. Do not pay again. We'll send you a message when it's done. |
+| `commerce.checkout.fees_none` | None |
+| `commerce.checkout.use_wallet` | Use my wallet balance of :amount |
+| `commerce.checkout.look_wrong` | If something looks wrong, contact us before you pay. |
+| `commerce.transfer.title` | Send :amount to this account |
+| `commerce.transfer.body` | Use your bank app or USSD. Send the exact amount. |
+| `commerce.transfer.closes` | This account closes in :time |
+| `commerce.transfer.auto` | We'll see your transfer on our own. Most take under 1 minute. |
+| `commerce.transfer.sent` | I have sent the money |
+| `commerce.failed.title` | Your payment did not go through |
+| `commerce.failed.body` | You have not been charged. Try again or choose another way to pay. |
+| `commerce.wallet.note` | Spend your balance on anything in the app. You cannot take it out as cash. |
+| `commerce.bills.meter_check` | Check this is your meter before you pay. |
 
 ### Deals and group buys (`offers.*`, `groupbuys.*`)
 | Key | English |
@@ -218,12 +264,29 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `offers.coupon.show` | Show this at the till |
 | `offers.coupon.new_code_in` | New code in :time |
 | `offers.coupon.used` | Used on :date at :place |
+| `offers.coupon.open` | Show my code |
+| `offers.partner.checked` | Checked partner |
+| `offers.saved.done` | Saved. Find it under Me, then Saved deals. |
+| `offers.saved.empty` | You have not saved any deals yet. |
+| `offers.online.leaving` | You are leaving :brand |
+| `offers.online.leaving_body` | The shop takes your payment, not us. If something looks wrong, contact us before you pay. |
+| `offers.report.link` | Tell us if this shop did not give the deal |
+| `offers.report.title` | Tell us what went wrong |
+| `offers.report.sent` | Thanks. We've got your report. |
+| `offers.review.title` | How was :partner? |
+| `offers.review.sent` | Thanks. We check each review before it shows. |
 | `groupbuys.joined` | :count of :target joined |
 | `groupbuys.closes_in` | Closes in :time |
 | `groupbuys.refund_promise` | Full refund if we do not reach :target |
 | `groupbuys.join` | Join for :amount |
 | `groupbuys.missed.title` | This group buy did not reach its target |
 | `groupbuys.missed.body` | We have refunded :amount. It should reach your account by :date. |
+| `groupbuys.more_needed` | :count more needed |
+| `groupbuys.tier.now` | Price now: :amount |
+| `groupbuys.tier.next` | :count more people and everyone pays :amount |
+| `groupbuys.tier.back` | If the price drops after you pay, we add the difference to your wallet. |
+| `groupbuys.pickup.title` | Your pickup pass |
+| `groupbuys.pickup.body` | Show this at the union office when you collect. |
 
 ### Partners (`partners.*`)
 | Key | English |
@@ -260,3 +323,17 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `messaging.inbox.empty` | No messages yet. We'll let you know about new deals here. |
 | `messaging.prefs.title` | Choose what we send you |
 | `messaging.prefs.required` | We always send messages about your payments and account. |
+| `messaging.offline` | You're offline. Some things may be out of date. |
+
+### Security (`identity.*`)
+| Key | English |
+|---|---|
+| `identity.devices.title` | Security and devices |
+| `identity.devices.where` | Where you're signed in |
+| `identity.devices.this` | This device |
+| `identity.devices.sign_out_all` | Sign out everywhere |
+| `identity.devices.unknown` | See a device you don't know? Sign out everywhere, then contact us. We will never call to ask for your code. |
+| `identity.pin.label` | App PIN |
+| `identity.pin.hint` | Ask for a 4-digit PIN when the app opens |
+| `identity.code.never_call` | We will never call to ask for this code. Do not share it with anyone. |
+| `identity.phone.never_ask` | We will never ask for your bank PIN, card PIN or password. |

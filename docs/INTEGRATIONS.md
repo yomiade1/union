@@ -1,6 +1,6 @@
 # Integrations
 
-Every third-party service sits behind a driver interface (ARCHITECTURE.md §4). Owners pick and set up providers in Settings → Integrations, with a "Test connection" button. Code never calls a provider SDK outside its driver class. Provider names below are candidates to confirm commercially; none is hard-wired.
+Every third-party service sits behind a driver interface (ARCHITECTURE.md §4). Sender names, sender IDs and display names are settings or come from `brand.name`; no driver has a name written into it. Owners pick and set up providers in Settings → Integrations, with a "Test connection" button. Code never calls a provider SDK outside its driver class. Provider names below are candidates to confirm commercially; none is hard-wired.
 
 ## 1. Rules for every driver
 
@@ -63,15 +63,25 @@ Members are not asked for NIN or BVN at launch. Membership is proven by union re
 Interface: `sendText`, `sendTemplate`, `sendInteractive` (buttons, lists), `submitTemplate`, `templateStatus`, `parseWebhook`.
 Candidates: Meta WhatsApp Cloud API directly, or a business solution provider.
 
-## 8. Web push
+## 8. USSD (`Messaging\Channels\Ussd`)
+
+Interface: `parseRequest(Request): UssdRequest` (session ref, phone, text typed so far, network), `respond(UssdScreen): Response` (continue or end).
+
+| Candidates | Use |
+|---|---|
+| Africa's Talking, Termii | Short code and session callbacks |
+
+The driver only translates between the provider's callback format and the flow engine (MESSAGING.md §9a). A fake driver replays scripted sessions in tests. The short code is a business task and can take months; the feature ships switched off.
+
+## 9. Web push
 
 `minishlink/web-push` with VAPID keys created by the installer. Subscriptions stored per device.
 
-## 9. Storage
+## 10. Storage
 
 Local disk (Docker volume) or any S3-compatible bucket: Cloudflare R2, Backblaze B2, Hetzner Object Storage, AWS S3. Private and public buckets separate. Backups go to a different bucket and account from live files.
 
-## 10. Other
+## 11. Other
 
 | Need | Approach |
 |---|---|
@@ -81,14 +91,14 @@ Local disk (Docker volume) or any S3-compatible bucket: Cloudflare R2, Backblaze
 | QR codes | `bacon/bacon-qr-code`, SVG output. |
 | Exchange rates | Not needed (naira only). |
 
-## 11. Webhooks out (Partner API)
+## 12. Webhooks out (Partner API)
 
 - Events listed in module manifests (`webhook_events`), for example `redemption.created`, `redemption.reversed`, `offer.approved`, `offer.paused`, `invoice.issued`, `payout.sent`, `groupbuy.closed`.
 - Payload: `{ id, type, created_at, data }`. Header `X-Signature: t=timestamp,v1=hmac_sha256(secret, t.body)`.
 - Retries with exponential backoff for 24 hours (8 attempts). Endpoint disabled after 3 days of failures, with an email to the partner.
 - Delivery log with request, response code and time, and a "Resend" button in the partner portal.
 
-## 12. Partner API
+## 13. Partner API
 
 - REST, JSON, versioned path (`/partner/v1`). JSON:API-style resources using Laravel's built-in support.
 - Sanctum tokens with scopes: `offers:read`, `offers:write`, `locations:write`, `redemptions:read`, `redemptions:write`, `codes:check`, `invoices:read`.

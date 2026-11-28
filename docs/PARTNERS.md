@@ -152,6 +152,7 @@ The partner home switches from checklist to dashboard (§8).
 
 - Partners never see member phone numbers or emails unless the member opts in (referral deals, or "share my contact with this partner").
 - Redemption lists show first name, card number last 4 digits, time, location and amount.
+- Reviews show first name only. A partner can reply once to each review. Replies are moderated like reviews.
 - Insights are aggregated with a minimum group size of 20 (no small-group breakdowns that could identify people).
 
 ## 8. Partner portal
@@ -165,6 +166,8 @@ The partner home switches from checklist to dashboard (§8).
 | Locations | List, map, hours, holiday hours, bulk import and export |
 | Group buys | (Suppliers) campaigns, quantities, pickup lists, fulfilment confirmation |
 | Insights | Trends, top locations, repeat members, union and state breakdown (aggregated) |
+| Reviews | What members said after using a deal (first name only), average rating, reply to a review |
+| Union services | (If offered) deals aimed at unions themselves, enquiries from unions |
 | Health | Score, what affects it, how to improve, appeals |
 | Billing | Invoices, statements, payouts, payment methods, commission plan |
 | Team | Staff, roles, location access, sign-in activity |
@@ -187,7 +190,8 @@ A score from 0 to 100, recalculated daily and on events.
 | Expired documents or licence | −15 until fixed |
 | Overdue invoice | −10 after 14 days |
 | Offer accuracy (wrong hours, closed location reports) | −3 each |
-| Positive member feedback | +1, capped |
+| Published member review of 4 or 5 | +1, capped |
+| Published member review of 1 or 2 | −1, capped; never more than a confirmed "deal not honoured" report |
 
 Weights, fade times and bands are settings. Default bands: Good 80+, Fair 60–79, At risk 40–59, Paused below 40.
 

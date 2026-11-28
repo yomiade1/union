@@ -29,9 +29,9 @@ Nigerian workers' pay has not kept up with prices. Unions have millions of organ
 
 ## 3. Launch scope
 
-In scope at launch: everything in §4 marked **L**. Marked **N** is next (post-launch). Marked **F** is future.
+In scope at launch: everything in §4 marked **L**. That is every feature we know how to build today (ADR-021). Marked **F** is future: it waits for something we do not have yet, and the reason is in [ROADMAP.md](ROADMAP.md).
 
-Out of scope at launch: lending, insurance underwriting, holding member money beyond credits (see ADR-007), USSD, native apps, card-linked offers, real-time websockets.
+Out of scope at launch: lending, insurance underwriting, holding member money beyond credits (see ADR-007), native apps, card-linked offers, partner single sign-on, real-time websockets.
 
 ## 4. Requirements
 
@@ -44,8 +44,9 @@ Out of scope at launch: lending, insurance underwriting, holding member money be
 | PLT-04 | System health page: queues, failed jobs, scheduler heartbeat, disk, database size, mail and SMS status, last backup. | L |
 | PLT-05 | Audit log of every admin, config, money and permission change, with before and after values. | L |
 | PLT-06 | Maintenance mode and announcement banner from the admin panel. | L |
+| PLT-07 | The brand (name, short name, code prefix, logo, colours, contact details) is set in the admin panel. It can be changed at any time with no code change and no deploy. No brand name exists in code. | L |
 | CFG-01 | Settings registry with generated admin forms, scoped platform → union → branch. See CONFIGURATION.md. | L |
-| CFG-02 | Theme editor (colours, logo, font, radius) with live preview and contrast check. | L |
+| CFG-02 | Theme editor (ink, link and highlighter colours, radius, font, default light or dark) with live preview and contrast check. | L |
 | CFG-03 | Site builder: pages from blocks, menus, header, footer, SEO, redirects, forms, news posts. | L |
 | CFG-04 | Template editor for email, SMS, WhatsApp and in-app messages, per locale, with preview and test send. | L |
 | CFG-05 | Roles and permissions editor. | L |
@@ -55,6 +56,8 @@ Out of scope at launch: lending, insurance underwriting, holding member money be
 | CFG-09 | Categories, tags and taxonomies editor. | L |
 
 **Acceptance (CFG-01):** an owner changes "group buy refund window" in the admin panel; the change applies without deploy, is audited, and can be reverted to any earlier value.
+
+**Acceptance (PLT-07):** an owner changes the brand name in Settings → Brand. On the next request the new name shows in the member app, page titles, the home screen app name, emails, text messages, PDFs and all three panels. Nothing is deployed. The old name appears nowhere except in documents already signed or sent. The admin panel lists what must be changed outside the platform (SMS sender ID, WhatsApp display name, sending domain).
 
 ### Organisations and union portal (`ORG`, `UNI`)
 | ID | Requirement | Phase |
@@ -69,7 +72,7 @@ Out of scope at launch: lending, insurance underwriting, holding member money be
 | UNI-05 | Send broadcasts to its own members (may need platform approval, configurable). | L |
 | UNI-06 | Promo kit: printable posters and flyers with a branch QR join link, generated as PDF. | L |
 | UNI-07 | Revenue share statements, monthly, downloadable. | L |
-| UNI-08 | Union services: B2B deals for the union itself (office supplies, venues, printing). | N |
+| UNI-08 | Union services: B2B deals for the union itself (office supplies, venues, printing). | L |
 
 ### Members (`MEM`)
 | ID | Requirement | Phase |
@@ -77,15 +80,18 @@ Out of scope at launch: lending, insurance underwriting, holding member money be
 | MEM-01 | Join with phone number and SMS code. WhatsApp code as fallback. | L |
 | MEM-02 | Pick union and branch; prove membership by staff or IPPIS number (auto-match to member list) or payslip photo (manual review). | L |
 | MEM-03 | Rules decide auto-approve, review or reject (configurable per union). | L |
-| MEM-04 | Digital member card with QR, works offline. Re-check yearly or on list re-upload (configurable). | L |
-| MEM-05 | Family members: a verified member can add up to N dependants (configurable) with limited access. | N |
-| MEM-06 | Home shows money saved this month and total. | L |
+| MEM-04 | Digital member card with QR, works offline, one tap away on the centre tab with the codes for saved deals. Re-check yearly or on list re-upload (configurable). | L |
+| MEM-05 | Family members: a confirmed member can add up to N family members (configurable) with limited access. | L |
+| MEM-06 | Home shows money saved this month, the total since joining and the last 6 months. | L |
 | MEM-07 | Invite a co-worker with a referral reward (configurable). | L |
 | MEM-08 | Notification and privacy settings, download my data, delete my account. | L |
 | MEM-09 | Retired members keep access if their union allows. | L |
-| MEM-10 | Leave a review of a partner after a redemption (moderated). | N |
+| MEM-10 | Leave a review of a partner after a redemption (moderated). | L |
+| MEM-11 | Security and devices: see where you are signed in, sign out one device or everywhere, optional app PIN, notice on a new device. | L |
 
-**Acceptance (MEM-02):** a member whose staff number and surname match an uploaded list row is approved instantly; a mismatch goes to the union approvals queue; a payslip photo is deleted automatically N days after a decision (setting, default 30).
+**Acceptance (MEM-02):** a member whose staff number and surname match an uploaded list row is approved instantly; a mismatch goes to the union approvals queue; a payslip photo is deleted automatically N days after a decision (setting, default 30). A member the union cannot confirm sees the reason and can try again, send a payslip photo or contact us.
+
+**Acceptance (MEM-05):** a member adds a family member by phone number. The family member signs in with their own phone, can use deals and buy at member prices, and cannot see the member's wallet, history, card or messages. Removing them ends their access at once. The member cannot add more than the limit.
 
 ### Offers (`OFR`)
 | ID | Requirement | Phase |
@@ -94,7 +100,7 @@ Out of scope at launch: lending, insurance underwriting, holding member money be
 | OFR-02 | Targeting: unions, branches, states, locations, member tags. | L |
 | OFR-03 | Limits: per member, per day, total, budget cap, schedule, days and hours. | L |
 | OFR-04 | Deals list with category filters, search, near me (by branch or location permission). | L |
-| OFR-05 | Save a deal. Alert when a saved partner has a new deal. | L |
+| OFR-05 | Save a deal. Saved in-store deals show on the Card tab, ready to open at the till. Alert when a saved partner has a new deal. | L |
 | OFR-06 | Rotating codes change every N minutes (setting). Partner checks them in the portal or by API. | L |
 | OFR-07 | Featured placement (paid or editorial), configurable slots on Home and Deals. | L |
 | OFR-08 | Card-linked offers (automatic discount when paying with a linked card). | F |
@@ -104,7 +110,7 @@ Out of scope at launch: lending, insurance underwriting, holding member money be
 |---|---|---|
 | COM-01 | Buy airtime and data at member prices for any number. | L |
 | COM-02 | Pay electricity (prepaid token shown and sent by SMS) and TV subscriptions. | L |
-| COM-03 | Checkout: bank transfer, card, USSD, wallet credits. Payment provider is swappable. | L |
+| COM-03 | Checkout: bank transfer (with its own screen: account number, exact amount, time left), card, USSD, wallet credits. Payment provider is swappable. | L |
 | COM-04 | Receipts in app, by email and shareable image for WhatsApp. | L |
 | COM-05 | Double-entry ledger for all money movements. Daily reconciliation against providers. | L |
 | COM-06 | Pricing rules: platform margin and member discount per product and provider (configurable). | L |
@@ -118,14 +124,16 @@ Out of scope at launch: lending, insurance underwriting, holding member money be
 | GRP-01 | Admin or union creates a group buy: product, supplier partner, price tiers, target, close date, pickup points and slots. | L |
 | GRP-02 | Members join and pay in full or a deposit (configurable). | L |
 | GRP-03 | Target met: supplier is notified with a pickup list. Missed: automatic refunds. | L |
-| GRP-04 | Pickup check-in by QR at the pickup point (union office). | L |
-| GRP-05 | Tiered pricing: price drops as more join. | N |
+| GRP-04 | Pickup pass (QR and code) in the app; check-in by QR at the pickup point (union office). | L |
+| GRP-05 | Tiered pricing: price drops as more join. Everyone pays the final price: members who paid more get the difference as wallet credit when the campaign closes. | L |
+
+**Acceptance (GRP-05):** a campaign has tiers at 100, 200 and 400 joined. A member joins at the first price. When the campaign closes at 250 joined, every order is priced at the second tier and the first member's wallet gets the difference, with ledger entries that balance.
 
 ### Programmes (`PRG`)
 | ID | Requirement | Phase |
 |---|---|---|
 | PRG-01 | Generic application programmes: hardship fund, scholarship, grant. Form builder, eligibility rules, review steps, decision messages. | L (off by default) |
-| PRG-02 | Programme payouts recorded in the ledger, paid by bank transfer through the payment provider. | N |
+| PRG-02 | Programme payouts recorded in the ledger, paid by bank transfer through the payment provider, with a second approver. | L (off by default) |
 
 ### Partners (`PTR`)
 Full detail in [PARTNERS.md](PARTNERS.md). Summary:
@@ -157,6 +165,7 @@ Detail in [MESSAGING.md](MESSAGING.md).
 | MSG-05 | Delivery tracking: sent, delivered, opened, clicked, failed, bounced | L |
 | MSG-06 | Extra channels as drivers: SMS, WhatsApp, web push | L (off by default) |
 | MSG-07 | WhatsApp chat flows: airtime, data, deals, group buys, help | L |
+| MSG-08 | USSD menu on the same flows: airtime, data, wallet balance, member ID, help | L (off by default) |
 
 ### Support (`SUP`, `KB`, `HLP`)
 Detail in [SUPPORT.md](SUPPORT.md).
@@ -187,18 +196,19 @@ Detail in [SUPPORT.md](SUPPORT.md).
 
 ## 5. Beating the market
 
-| Capability | Union Savings (Canada) | Union Plus (US) | Solida |
+| Capability | Union Savings (Canada) | Union Plus (US) | This platform |
 |---|---|---|---|
 | Free for unions and members | Yes | Yes | Yes |
 | Discount codes and coupons | Yes | Yes | Yes, plus rotating codes that cannot be shared |
 | Unions choose which offers | Yes | Partly | Yes, by category or single offer |
 | Promo materials | Order by email | Some | Generated instantly per branch, with QR |
-| Union services (B2B) | Yes | No | Next |
+| Union services (B2B) | Yes | No | Yes |
 | Hardship help, scholarships | No | Yes | Yes, configurable programmes |
 | Financial products | Some | Credit card, mortgage, insurance | Referral deals at launch, licensed partners later |
 | Everyday essentials (airtime, bills) | No | No | Yes, in app |
 | Group buying | No | No | Yes |
-| WhatsApp | No | No | Yes |
+| WhatsApp and USSD | No | No | Yes |
+| Family members | No | Partly | Yes |
 | Local languages | English, French | English | 5 Nigerian languages |
 | Union dashboard and revenue share | Limited | No self-serve | Yes, live |
 | Partner self-serve onboarding | Contact form | Contact form | Full self-serve with checks |
@@ -212,7 +222,7 @@ Detail in [SUPPORT.md](SUPPORT.md).
 | Performance | DESIGN.md §12 budgets |
 | Availability | 99.5% monthly. Planned work announced 24 hours ahead. |
 | Scale (single VPS) | 250k members, 50 requests per second peak, 2 million messages per month |
-| Recovery | Launch: at most 1 hour of data loss, restore within 4 hours. After WAL archiving is added (post-launch): at most 15 minutes. |
+| Recovery | At most 15 minutes of data loss (WAL archiving, built in M10), restore within 4 hours. |
 | Privacy | NDPA 2023 and GAID 2025. See SECURITY.md. |
 | Accessibility | WCAG 2.2 AA |
 | Browser support | Last 2 versions of Chrome, Samsung Internet, Opera, Firefox, Safari. Basic use in Opera Mini. |
