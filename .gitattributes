@@ -1,0 +1,18 @@
+# One line ending everywhere, so the same files work on Windows, in containers and in cloud workspaces.
+* text=auto eol=lf
+
+*.blade.php diff=html
+*.php diff=php
+*.md diff=markdown
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
+*.pdf binary
+
+/tests export-ignore
+/docs export-ignore
+/.github export-ignore
+/.githooks export-ignore

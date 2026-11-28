@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Blocks commit messages that break rule 1 of the contributor rules.
+exec bash "$(git rev-parse --show-toplevel)/scripts/check-terms.sh" --message "$1"
