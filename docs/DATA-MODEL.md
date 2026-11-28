@@ -1,0 +1,176 @@
+# Data model
+
+PostgreSQL 17. This is the launch schema at table level. Migrations are the final word; update this file in the same PR.
+
+## Conventions
+
+- `id` bigint identity (internal). `ulid` char(26) unique for URLs, API and anything shown outside the app. Never expose `id`.
+- `created_at`, `updated_at` on every table. `deleted_at` only where listed (soft delete).
+- Money: `*_kobo bigint`. Percentages: `*_bps integer` (basis points, 1500 = 15%).
+- Enums: `text` with a check constraint, mirrored by a PHP enum.
+- `meta jsonb` holds custom field values (`CFG-06`). Index specific keys with expression indexes when queried.
+- Encrypted columns (Laravel encrypted cast) are marked 🔒. Searchable encrypted values get a `*_hash` column (HMAC-SHA256 with a separate key) for exact lookups.
+- Foreign keys always, with explicit `on delete` behaviour.
+- Organisation-owned tables have `organisation_id`; partner-owned tables have `partner_id`.
+
+## Core
+
+| Table | Key columns |
+|---|---|
+| `settings` | key, scope_type (platform, union, council, branch), scope_id, value jsonb (sensitive values as `{"enc": …}`), locked, version, updated_by, orphaned_at. Unique (key, scope_type, scope_id) NULLS NOT DISTINCT. |
+| `setting_revisions` | setting_id, value jsonb, changed_by, created_at |
+| `modules` | name, enabled, version, installed_at |
+| `feature_flags` | Pennant tables |
+| `translations` | locale, key, value, updated_by. Overrides lang files. |
+| `media` | ulid, disk, path, mime, size, width, height, variants jsonb, owner_type, owner_id, purpose, visibility, expires_at |
+| `audit_logs` | ulid, actor_id, actor_label, action, subject_type, subject_id, before jsonb, after jsonb, meta jsonb, organisation_id, ip inet, ua, created_at, prev_hash, hash. Append only (trigger), hash-chained. |
+| `help_keys` | key, module, surface, description, last_seen_at |
+| `field_definitions` | entity, key, label (lang key), type, options jsonb, rules jsonb, visibility (who can see/edit), sort, organisation_id (null = platform) |
+| `taxonomies`, `terms` | taxonomy (category, tag, partner_type…), term name per locale jsonb, slug, parent_id, sort, icon |
+| `system_errors` | fingerprint, message, file, line, count, first_seen, last_seen, resolved_at |
+| `upgrade_tasks` | name, status, progress, log, started_by |
+
+## Identity
+
+| Table | Key columns |
+|---|---|
+| `users` | ulid, type (staff, member, partner, union), name, phone_e164 (unique, nullable for staff), phone_hash, email (nullable, unique), email_verified_at, password (nullable for phone-only members), locale, status (invited, active, suspended, deleted), app_authentication_secret 🔒, app_authentication_recovery_codes 🔒, last_seen_at, deleted_at |
+| `sign_in_codes` | user_id or phone_hash, code_hash, channel (sms, whatsapp, email), attempts, expires_at, used_at |
+| `roles`, `permissions`, `model_has_roles`, `role_has_permissions` | spatie/laravel-permission, with `organisation_id` team scoping |
+| `org_user` | organisation_id, user_id, role context, title, is_primary |
+| `partner_user` | partner_id, user_id, role (owner, manager, cashier, finance, developer), location_ids jsonb (null = all) |
+| `sessions`, `personal_access_tokens` | Laravel defaults (sessions in Valkey in production) |
+| `impersonations` | staff_id, user_id, reason, started_at, ended_at |
+| `consents` | user_id, purpose, version, granted (bool), source, ip, created_at. Append only. |
+| `data_requests` | user_id, type (export, delete, correct), status, due_at, completed_at, file_media_id |
+
+## Organisations and members
+
+| Table | Key columns |
+|---|---|
+| `organisations` | ulid, parent_id, type (platform, federation, union, council, branch), name, short_name, slug, state, lga, status, settings via `settings`, revenue_share_bps, agreement_version, deleted_at |
+| `organisation_applications` | org details jsonb, contact, status, reviewer_id, decided_at |
+| `members` | user_id, organisation_id (branch), union_id (denormalised), member_no, staff_no 🔒, staff_no_hash, employer, status (pending, verified, rejected, lapsed, retired), verified_at, verified_by (rule or user), recheck_due_at, card_no (unique), referred_by_member_id, tags jsonb, meta |
+| `member_verifications` | member_id, method (list_match, payslip, manual, admin), evidence_media_id, result, reason, reviewer_id, created_at |
+| `member_lists` | organisation_id, uploaded_by, media_id, mapping jsonb, row_count, matched, unmatched, status, effective_at |
+| `member_list_rows` | member_list_id, staff_no_hash, surname_norm, first_name_norm, branch_ref, raw 🔒 jsonb. Purged after the next list replaces it. |
+| `dependants` (N) | member_id, user_id, relation, status |
+| `referrals` | referrer_member_id, referred_user_id, status, reward_tx_id |
+
+## Partners
+
+| Table | Key columns |
+|---|---|
+| `partners` | ulid, legal_name, trading_name, type_term_id, status (draft, submitted, in_review, changes_requested, approved, live, paused, suspended, offboarded), tier, cac_no, cac_type, tin 🔒, tin_hash, website, health_score, health_band, account_manager_id, commission_model jsonb, went_live_at, meta, deleted_at |
+| `partner_brands` | partner_id, name, slug, logo_media_id, description per locale jsonb, category_term_ids |
+| `partner_locations` | partner_id, brand_id, name, address, state, lga, lat, lng, phone, hours jsonb, status, external_ref |
+| `requirement_sets` | name, applies_to jsonb (partner types, tiers, categories), version, active |
+| `requirements` | requirement_set_id, key, label, type (field, document, check, agreement, training, bank_account), rules jsonb, expires (bool), blocking (bool), sort |
+| `partner_requirements` | partner_id, requirement_id, status (missing, submitted, passed, failed, expired, waived), value jsonb, media_id, checked_by (user or driver), check_ref, expires_at, note |
+| `partner_checks` | partner_id, driver, type (cac, tin, bank_account, director_id, sanctions), request_ref, result jsonb, status, cost_kobo |
+| `agreements` | type (partner, union, member_terms, privacy), version, body per locale, effective_at, requires_resign (bool) |
+| `agreement_acceptances` | agreement_id, acceptor_type, acceptor_id, user_id, ip, ua, signed_name, created_at. Append only. |
+| `partner_reviews` | partner_id, reviewer_id, checklist jsonb, decision, message, sla_due_at, decided_at |
+| `change_requests` | subject_type, subject_id, fields jsonb (before/after), status, reviewer_id |
+| `partner_health_events` | partner_id, type, weight, reason, source_type, source_id, expires_at |
+| `appeals` | partner_id, subject_type, subject_id, message, status, decided_by |
+| `bank_accounts` | owner_type, owner_id, bank_code, account_no 🔒, account_no_last4, account_name, verified_at, provider_recipient_ref |
+
+## Offers
+
+| Table | Key columns |
+|---|---|
+| `offers` | ulid, partner_id, brand_id, type (instore_static, instore_rotating, qr_scan, online_code, online_link, member_price, referral), title per locale jsonb, summary, terms, discount_type (percent, amount, fixed_price, freebie), discount_bps, discount_kobo, max_discount_kobo, min_spend_kobo, status (draft, in_review, scheduled, live, paused, ended), starts_at, ends_at, schedule jsonb (days and hours), limits jsonb (per member, per day, total, budget), targeting jsonb (unions, branches, states, tags, location ids), featured_until, version, meta, deleted_at |
+| `offer_codes` | offer_id, code (static or pooled unique codes), assigned_member_id, assigned_at, used_at |
+| `offer_locations` | offer_id, location_id |
+| `offer_union_rules` | organisation_id, offer_id or category_term_id, mode (show, hide) |
+| `redemptions` | ulid, offer_id, member_id, location_id, partner_user_id, method, code_used, order_id, amount_kobo (bill amount if captured), discount_kobo, status (claimed, confirmed, reversed), redeemed_at. Index (offer_id, member_id). |
+| `saved_offers` | member_id, offer_id |
+| `featured_slots` | surface, position, offer_id, starts_at, ends_at, paid_kobo |
+
+## Commerce and bills
+
+| Table | Key columns |
+|---|---|
+| `products` | type (airtime, data, electricity, tv, voucher, groupbuy_item), provider_driver, provider_code, name, face_value_kobo, member_price_kobo, cost_kobo, active, meta |
+| `pricing_rules` | product_type, provider, network, member_discount_bps, platform_margin_bps, priority, active |
+| `orders` | ulid, user_id, member_id, type, status (pending, paid, fulfilling, fulfilled, failed, refunding, refunded), subtotal_kobo, discount_kobo, credits_kobo, total_kobo, saved_kobo, payload jsonb (number, meter, smartcard), fulfilment jsonb (token, provider ref), idempotency_key |
+| `payments` | ulid, order_id, driver, method, amount_kobo, fee_kobo, status, provider_ref, raw jsonb, settled_at |
+| `refunds` | payment_id, amount_kobo, reason, status, provider_ref |
+| `ledger_accounts` | code, type (asset, liability, revenue, expense), owner_type, owner_id, currency |
+| `ledger_transactions` | ulid, type, reference_type, reference_id, memo, posted_at |
+| `ledger_entries` | transaction_id, account_id, amount_kobo (signed). Sum per transaction = 0 (deferred constraint trigger). |
+| `statements` | owner_type (partner, organisation), owner_id, period, opening_kobo, lines jsonb, closing_kobo, media_id, status |
+| `invoices` | partner_id, number, period, lines jsonb, total_kobo, vat_kobo, status (draft, issued, paid, overdue, void), due_at, paid_at |
+| `payouts` | owner_type, owner_id, bank_account_id, amount_kobo, status, provider_ref, approved_by |
+| `reconciliations` | driver, date, expected_kobo, actual_kobo, difference_kobo, status, notes |
+
+## Group buys and programmes
+
+| Table | Key columns |
+|---|---|
+| `groupbuy_campaigns` | ulid, organisation_id (scope), supplier_partner_id, product details jsonb, unit_price_kobo, market_price_kobo, tiers jsonb, target_qty, max_qty, deposit_bps, closes_at, status (draft, open, target_met, closed, missed, fulfilled, cancelled) |
+| `groupbuy_pickups` | campaign_id, location (text + lat/lng), slots jsonb |
+| `groupbuy_orders` | campaign_id, member_id, qty, order_id, pickup_id, status, checked_in_at |
+| `programmes` | ulid, type (hardship, scholarship, grant, custom), name, organisation_id, form_definition jsonb, eligibility jsonb, review_steps jsonb, budget_kobo, opens_at, closes_at, status |
+| `programme_applications` | programme_id, member_id, answers jsonb 🔒, status, step, decided_by, amount_kobo, decided_at |
+
+## Messaging
+
+| Table | Key columns |
+|---|---|
+| `notifications` | Laravel database notifications (in-app items). Plus `category`, `read_at`, `archived_at`. |
+| `conversations` | ulid, subject, type (support, partner, union, system), status, last_message_at |
+| `conversation_participants` | conversation_id, participant_type, participant_id, role, last_read_at, muted |
+| `messages` | conversation_id, sender_type, sender_id, body, attachments jsonb, internal (bool), created_at |
+| `templates` | key, channel (email, sms, whatsapp, inapp, push), locale, subject, body, variables jsonb, version, provider_template_id (WhatsApp), status |
+| `broadcasts` | ulid, owner_type (platform, organisation, partner), owner_id, name, category, channels jsonb, audience jsonb (rules), content jsonb per channel per locale, send_at, status (draft, pending_approval, approved, scheduled, sending, sent, cancelled), approved_by, stats jsonb |
+| `broadcast_recipients` | broadcast_id, user_id, status. Created in chunks at send time. |
+| `deliveries` | message_type, message_id, user_id, channel, provider, provider_ref, status (queued, sent, delivered, opened, clicked, failed, bounced, complained), error, cost_kobo, timestamps per status |
+| `preferences` | user_id, category, channel, enabled |
+| `suppressions` | channel, address_hash, reason (bounce, complaint, unsubscribe), created_at |
+| `segments` | name, owner_type, owner_id, rules jsonb, cached_count, counted_at |
+| `whatsapp_sessions` | phone_hash, flow, state jsonb, expires_at (Valkey in production; table for audit only) |
+
+## Support and knowledge
+
+| Table | Key columns |
+|---|---|
+| `help_requests` | ulid, number, requester_id, requester_type (member, partner, union, guest), organisation_id, partner_id, subject, channel (app, email, whatsapp, phone, staff), queue_id, assignee_id, status (new, open, waiting_on_requester, waiting_on_partner, solved, closed), priority, type (question, problem, complaint_partner, billing, verification, other), related_type, related_id, sla_policy_id, first_response_due_at, resolution_due_at, first_responded_at, solved_at, satisfaction (1–5), tags jsonb, meta |
+| `help_request_messages` | request_id, author_type, author_id, body, internal (bool), attachments jsonb, channel, created_at |
+| `queues` | name, audience, members (advisor ids) jsonb, routing (round_robin, least_busy, manual), business_hours_id |
+| `sla_policies` | name, conditions jsonb, first_response_minutes, resolution_minutes, business_hours_id |
+| `business_hours` | timezone, schedule jsonb, holidays jsonb |
+| `saved_replies` | title, body per locale, scope, shortcut |
+| `automation_rules` | trigger, conditions jsonb, actions jsonb, active, sort |
+| `articles` | ulid, category_id, audience (public, members, partners, unions, staff), status (draft, in_review, published, archived), slug, title, body, summary per locale (via `article_translations`), help_keys jsonb, related_ids jsonb, version, published_at, review_due_at, author_id |
+| `article_translations` | article_id, locale, title, summary, body, status, search_vector tsvector |
+| `article_revisions` | article_id, locale, body, author_id, created_at |
+| `article_feedback` | article_id, helpful (bool), comment, user_id (nullable), created_at |
+| `article_categories` | parent_id, audience, name per locale, slug, icon, sort |
+| `guides` | key, type (tip, tour, banner, checklist), audience, help_key or route, steps jsonb (help key + content per locale), conditions jsonb, status, priority |
+| `guide_progress` | user_id, guide_id, step, completed_at, dismissed_at |
+
+## Site
+
+| Table | Key columns |
+|---|---|
+| `pages` | ulid, site (main, union:{id}), parent_id, slug, path (unique per site), template, status, title, seo jsonb, blocks jsonb per locale, published_blocks jsonb, published_at, scheduled_at, author_id |
+| `page_revisions` | page_id, blocks jsonb, author_id, created_at |
+| `global_sections` | key (header, footer, announcement), blocks jsonb per locale |
+| `menus`, `menu_items` | location; label per locale, link (page or URL), parent_id, sort, visibility |
+| `posts` | news and stories: title, slug, excerpt, body blocks, cover_media_id, published_at, tags |
+| `forms`, `form_submissions` | definition jsonb, actions (email, request, webhook), spam settings; submission data 🔒, ip |
+| `redirects` | from_path, to_path, code (301, 302), hits |
+
+## Analytics and API
+
+| Table | Key columns |
+|---|---|
+| `events` | name, user_id, organisation_id, partner_id, props jsonb, session_hash, created_at. Partitioned by month. Raw rows kept 13 months. |
+| `daily_metrics` | date, metric, dimension_type, dimension_id, value bigint. Unique (date, metric, dimension_type, dimension_id). |
+| `webhook_endpoints` | partner_id, url, secret 🔒, events jsonb, active, failure_count |
+| `webhook_deliveries` | endpoint_id, event, payload jsonb, attempt, status_code, response_ms, next_retry_at |
+| `webhook_inbox` | driver, event_id (unique per driver), signature_ok, payload jsonb, received_at, processed_at, error |
+| `idempotency_keys` | key, scope, request_hash, response jsonb, expires_at |
+| `api_clients` | partner_id, name, token via Sanctum, scopes jsonb, ip_allowlist jsonb, last_used_at |

@@ -1,0 +1,130 @@
+# Deployment
+
+Target: one low-cost VPS running Coolify, with Cloudflare in front. After first setup, everything runs from Coolify (deploys) and the admin panel (configuration).
+
+## 1. Starting setup
+
+| Item | Choice | Rough monthly cost |
+|---|---|---|
+| VPS | 4 vCPU, 8 GB RAM, 160 GB NVMe, Ubuntu 24.04 LTS (for example Hetzner, DigitalOcean, Vultr, Contabo) | US$10–30 |
+| Coolify | Self-hosted, on the same VPS at first | Free |
+| DNS, TLS, CDN, firewall | Cloudflare free plan | Free |
+| Object storage | Cloudflare R2 or Backblaze B2 (files and backups, separate buckets and keys) | Under US$5 at launch |
+| Staging | A second small VPS (2 vCPU, 4 GB) or a separate Coolify project on the same server | US$5–10 |
+
+Messaging (SMS, WhatsApp, email) and payment fees are usage-based and not included.
+
+## 2. Services
+
+Deployed as one Coolify **Docker Compose** resource from the repo (`docker-compose.coolify.yml`), plus Coolify-managed databases.
+
+| Service | Image | Command | Notes |
+|---|---|---|---|
+| `web` | App image | PHP-FPM + Nginx (serversideup/php base) | Health check `/up`. Runs migrations and cache warm-up on start (only this service). |
+| `worker` | App image | `php artisan horizon` | Graceful stop on deploy |
+| `scheduler` | App image | `php artisan schedule:work` | One instance only |
+| `postgres` | Coolify PostgreSQL 17 | | Scheduled backups to S3 |
+| `valkey` | Coolify Valkey (or Redis) | | `maxmemory` 512 MB, `allkeys-lru` for the cache database; queue and session databases set to `noeviction` in a separate instance if memory pressure appears |
+
+Memory plan on 8 GB: Coolify and system ~1.5 GB, Postgres 2 GB (`shared_buffers` 1 GB), Valkey 0.5–1 GB, web 1.5 GB (FPM `pm.max_children` sized to RAM), worker 1 GB, headroom 1 GB.
+
+## 3. The image
+
+Multi-stage `Dockerfile`:
+1. `node` stage: `npm ci && npm run build` (assets, budgets checked).
+2. `composer` stage: `composer install --no-dev --optimize-autoloader --classmap-authoritative`.
+3. Final: `serversideup/php:8.4-fpm-nginx` (Debian). Copy app, built assets, vendor. OPcache on with `validate_timestamps=0`, preloading, realpath cache. No Node, no Composer, no dev tools in the final image. Target size under 250 MB.
+
+Start-up (web only, through the base image's autorun): `migrate --force`, `platform:sync` (modules, help keys, settings, permissions), `optimize` (config, routes, views, events, modules), `storage:link`. Then the worker restarts Horizon (`horizon:terminate` fires on deploy).
+
+## 4. First-time setup (the only terminal work)
+
+1. Create the VPS. Add an SSH key, turn on the provider firewall (allow 22 from your IP only, 80 and 443 from Cloudflare ranges).
+2. Install Coolify with its one-line installer. Open the Coolify dashboard and create the admin account. Turn on Coolify 2FA.
+3. Point DNS at the server through Cloudflare (proxied): main domain plus `app`, `partners`, `unions`, `admin`, `api` subdomains (or one domain with paths). SSL mode: Full (strict).
+4. In Coolify: add the Git repository (GitHub app or deploy key), create PostgreSQL and Valkey, then the Compose resource. Set environment variables (§5). Set the domains per service.
+5. Set Coolify scheduled database backups to the backup bucket (hourly, keep 30 days) and Coolify notifications (email) for deploy failures and backups.
+6. Set `INSTALL_TOKEN` in Coolify, deploy, and open `https://<domain>/install`:
+   - Enter the install token.
+   - Checks: PHP extensions, database, Valkey, storage write, queue worker running, scheduler heartbeat.
+   - Creates the platform owner (with 2FA set up immediately).
+   - Brand basics, domains, locale defaults.
+   - Mail: provider and test send. SMS: provider and test code to the owner's phone.
+   - Generates VAPID keys and the data hashing key if missing.
+   - Shows the DNS records for email (SPF, DKIM, DMARC) to add in Cloudflare and checks them.
+   - Locks itself when finished (`installed_at` setting). It cannot be run again without a terminal flag.
+
+## 5. Environment variables
+
+Infrastructure and secrets only. Business settings live in the database.
+
+```
+APP_NAME=            # fallback only, brand comes from settings
+APP_ENV=production
+APP_KEY=             # php artisan key:generate --show (store a copy in a password manager)
+APP_URL=https://example.ng
+HASH_KEY=            # separate key for HMAC lookups, base64, 32 bytes
+INSTALL_TOKEN=       # 32+ random characters; needed once to run /install, then remove
+APP_MAINTENANCE_DRIVER=cache
+DB_CONNECTION=pgsql
+DB_HOST= DB_PORT=5432 DB_DATABASE= DB_USERNAME= DB_PASSWORD=
+REDIS_CLIENT=phpredis
+REDIS_HOST= REDIS_PASSWORD= REDIS_PORT=6379
+CACHE_STORE=redis
+QUEUE_CONNECTION=redis
+SESSION_DRIVER=redis
+FILESYSTEM_DISK=s3   # or local
+AWS_ACCESS_KEY_ID= AWS_SECRET_ACCESS_KEY= AWS_DEFAULT_REGION=auto AWS_BUCKET= AWS_ENDPOINT= AWS_USE_PATH_STYLE_ENDPOINT=true
+PRIVATE_BUCKET=
+LOG_CHANNEL=stderr
+LOG_LEVEL=info
+TRUSTED_PROXIES=*    # behind Coolify proxy and Cloudflare
+```
+
+Provider credentials (payments, SMS, email API keys) are entered in the admin panel, not here. `.env.example` mirrors this list.
+
+## 6. Email DNS
+
+The installer and System → Health show the records needed and whether they are live: SPF include for the email provider, DKIM keys, DMARC (`p=none` at first, `quarantine` after 30 days of clean reports), and a return-path or bounce subdomain. Separate subdomains for transactional (`mail.`) and marketing (`news.`) mail.
+
+## 7. Deploys
+
+- Push to `main` → CI (tests, budgets, audit) → Coolify webhook deploys only if CI passes. Tags can be used instead for release control (setting in Coolify).
+- Coolify builds the new image, starts it, waits for `/up` to pass, then switches traffic and stops the old container. Workers finish current jobs before stopping (Horizon graceful terminate, `stop_grace_period` 60 s).
+- Migrations must be backward compatible with the previous release (AGENTS.md §8) because old and new code overlap briefly.
+- Roll back: redeploy the previous image from Coolify. Because migrations are additive, the old code runs against the new schema.
+- The admin panel shows the running version and changelog after each deploy.
+
+## 8. Backups and restore
+
+| What | How | Kept |
+|---|---|---|
+| Database | Coolify scheduled `pg_dump` to the backup bucket, hourly | 30 days |
+| Database (post-launch) | WAL archiving with a sidecar (wal-g) for point-in-time recovery | 7 days of WAL |
+| Files | Already in object storage; bucket versioning on, lifecycle 30 days for old versions | 30 days |
+| Config bundle | Nightly export of settings, templates, translations and pages (no secrets) to the backup bucket | 90 days |
+
+Admin → System → Backups shows the latest backup time and size from Coolify's API and offers a "Back up now" button.
+
+**Restore drill (quarterly, and before launch):** new VPS → Coolify → restore the latest dump into a new Postgres → deploy the same image → point a test domain → check sign-in, ledger balances and file access. Record the time taken.
+
+## 9. Key rotation
+
+- `APP_KEY`: Laravel's `APP_PREVIOUS_KEYS` lets the app read data encrypted with old keys while re-encrypting on write. A queued upgrade task re-encrypts all encrypted columns.
+- `HASH_KEY`: rotation needs a re-hash task over member lists and lookup columns. Plan it; don't do it casually.
+- Integration credentials: replace in the admin panel; old values kept for 24 hours for in-flight webhooks.
+
+## 10. Monitoring
+
+- Coolify: container health, restarts, disk, deploy notifications.
+- Admin → System → Health: queues, failed jobs, scheduler heartbeat, Horizon status, slow queries, error groups, mail and SMS provider health, bills float, disk usage, last backup.
+- External uptime check (any free monitor) on `/up` and the member app home, alerting by email and SMS.
+- Alerts (email to owners, configurable): failed jobs over threshold, queue wait over 2 minutes, scheduler missed, disk over 80%, backup older than 2 hours, provider down, bills float low, daily error spike.
+
+## 11. Scaling path
+
+1. Bigger VPS (vertical) and tune FPM, Postgres and Horizon processes.
+2. Move Postgres to its own server (or a managed database), keep the app on the first.
+3. Add a second app server in Coolify. Sessions and cache already live in Valkey; files in object storage; only one `scheduler`.
+4. Add Laravel Octane (FrankenPHP) for the member app if CPU becomes the limit (ADR needed: check for state leaks first).
+5. Separate the `bulk` queue onto its own worker server during heavy broadcast periods.

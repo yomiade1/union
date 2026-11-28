@@ -1,0 +1,266 @@
+# Partner onboarding and partner portal
+
+Enterprise-grade, self-serve partner onboarding, included at launch. Requirements `PTR-01` to `PTR-14`.
+
+## 1. Goals
+
+| Measure | Target |
+|---|---|
+| Time from "Apply" to submitted (standard partner) | Median under 30 minutes, can be split over several visits |
+| Time from submitted to live | Median under 2 working days. 90% within the SLA. |
+| Applications completed after starting | Over 60% |
+| Partners live after 90 days | Over 85% still active |
+| Partner satisfaction with onboarding | 4.5 out of 5 or higher |
+| Deals not honoured (member reports) | Under 1% of redemptions |
+
+## 2. What we take from the best, and what we avoid
+
+| Platform | Best at | Weakness | We take | We avoid |
+|---|---|---|---|---|
+| Shopify | Fast sign-up, setup checklist on the home screen, sensible defaults, friendly language | Costs pile up through add-ons | The setup checklist, defaults that work on day one | Paid add-ons for basics |
+| Amazon Seller Central | Strong business checks, account health dashboard, clear performance numbers | Opaque suspensions, cluttered UI, slow and scripted help | Account health with live metrics | Surprise suspensions, unexplained decisions, maze-like menus |
+| Stripe Connect onboarding | Progressive questions, save and resume, a clear list of what is still needed and by when | Little room for human judgement | The requirements list with due dates and reasons | Rejecting good businesses on automated checks alone |
+| Paystack / Flutterwave business onboarding | Local checks: CAC, TIN, bank account name match | Document re-uploads, unclear status | Instant local checks with auto-fill | Asking for the same document twice |
+| Airbnb hosting | Step-by-step listing builder with live preview and quality tips | Long flows | Live preview and inline tips in the offer builder | Forcing every step in a fixed order |
+| Uber Eats / Glovo merchant | Menu and location setup, simple order tablet | High commission, little control | Simple cashier screen, multi-location setup | Locking partners into costly terms |
+| Groupon merchant | Reach and volume | Deep discounts that hurt partner margins and bring one-time bargain hunters | Reach | Pushing unsustainable discounts. We show cost estimates and coach on fair, repeatable deals. |
+| Google Business Profile | Location details, hours, holiday hours | Weak human support | Location hours and holiday hours model | No way to reach a person |
+| Square | Simple staff roles and permissions per location | | Staff roles per location | |
+
+## 3. Principles
+
+1. **Ask only what is needed, when it is needed.** Apply in under 3 minutes. Ask for a bank account only if the partner will receive payouts.
+2. **Check, don't ask.** Look things up (CAC, bank account name) and fill in for the partner. Upload documents only when a lookup fails.
+3. **Always show what's left and why.** One checklist, plain reasons, time estimates, due dates.
+4. **Save everything, always.** Every field saves on change. Partners can leave and come back from any device.
+5. **No surprises.** Every decision comes with a reason and a way to fix or appeal. Warnings before actions.
+6. **People when it matters.** Every screen has help. Larger partners get a named account manager.
+7. **Fair deals win.** Help partners design deals they can sustain. Show the cost before they publish.
+8. **Protect members.** A live deal cannot be made worse until its current period ends.
+
+## 4. Partner types and tiers
+
+Partner types and tiers are taxonomies (owners can add more). Each maps to a requirement set (§10).
+
+| Type | Example | Extra requirements |
+|---|---|---|
+| Local business | One pharmacy, one restaurant | Basic set |
+| Chain | Pharmacy chain, supermarket | Bulk locations, location managers |
+| National brand | Telco, bank, bus company | Account manager, API access, two-person approval |
+| Online only | E-commerce store | Website check, online codes or links |
+| Regulated | HMO, insurer, lender, school | Licence upload and check (for example NHIA, NAICOM, CBN or state ministry), compliance contact |
+| Group buy supplier | Rice or oil wholesaler | Supply capacity, delivery terms, bank account required |
+
+| Tier | Effect |
+|---|---|
+| Standard | Self-serve, reviewed by the partner team |
+| Trusted | Earned after 90 days with health above 80. Offer changes can auto-approve. |
+| Strategic | Named account manager, custom commission, priority help |
+
+## 5. The journey
+
+### Stage 0: Discover
+A "For partners" page built in the site builder, with:
+- A reach estimator: pick a category and state, see rounded verified member counts from live data (for example "about 12,000 members in Lagos").
+- How it works, costs in plain numbers, real partner stories (consented), and an "Apply" button.
+
+### Stage 1: Apply (under 3 minutes)
+Fields: business name, partner type, main category, state, number of locations, contact name, phone, email, password (or phone code).
+On submit:
+- Duplicate check (phone, email, business name similarity, later CAC number). If it looks like an existing partner, offer "Join your team's account" (request access from the owner) instead of creating a duplicate.
+- Restricted category screen (owner-configured list, for example betting, unlicensed lending, alcohol promotions). Ineligible applicants see why, kindly.
+- Account created. Email and phone confirmed by code. Lands on the setup checklist.
+
+### Stage 2: Setup checklist (partner home until live)
+A Shopify-style checklist, grouped, with progress. Each task shows: what it is, why we need it, about how long it takes, and whether it blocks going live.
+
+| Group | Tasks (example, standard set) |
+|---|---|
+| Your business | Business details (auto-filled from CAC lookup) · Business owner or director · Tax number |
+| Proof | CAC check passes, or CAC certificate upload · Licence (regulated types only) |
+| Getting paid | Bank account with name match (only if selling in app, group buy supplier, or receiving payouts) |
+| Brand and locations | Logo and description · Locations and opening hours (one, many, or CSV import) |
+| Your first deal | Offer builder (Stage 3) |
+| Your team | Invite staff (optional, not blocking) |
+| Agreement | Partner agreement (Stage 4) |
+
+Tasks can be done in any order. "Send for review" becomes available once every blocking task is complete. Partners can also send a single task for early review (useful for a licence that may take time).
+
+**Business checks.** Using an identity check driver (INTEGRATIONS.md §6):
+- CAC: enter RC or BN number → legal name, registration date, address, and directors filled in. Partner confirms or corrects (corrections flag for review).
+- TIN: checked against the legal name.
+- Bank account: account name resolved through the payment provider and matched to the legal or trading name (fuzzy match, score shown to reviewers).
+- Director ID (NIN) check: only for tiers or types that require it.
+- If a check service is down or fails, the task switches to document upload with a note: "We could not check this automatically. Upload your certificate and we'll check it by hand."
+
+### Stage 3: Offer builder
+A split screen: form on the left, live member preview on the right (deal card, deal details, coupon), switching between phone and list views.
+- Start from a template for the category ("15% off all medicines", "₦500 off intercity tickets").
+- Choose the type and redemption method (§6).
+- Discount, minimum spend, maximum discount, exclusions, terms. Inline guardrails: below minimum discount, unclear terms (too long, all caps, "terms apply" with no terms), missing exclusions for regulated goods.
+- **Cost estimator:** "If 200 members use this deal each month with an average spend of ₦8,000, it will cost you about ₦240,000 in discounts plus ₦X in fees. Members like these spend about ₦Y with you." Uses category averages from real data once available.
+- Locations, schedule, days and hours, per member and total limits, budget cap (deal pauses when reached, with a warning at 80%).
+- Union targeting: all partner unions by default; choose specific unions, states or branches.
+- Images: upload, auto-crop to 16:9 and 1:1, checked for size.
+- Save as draft, send for review, or schedule.
+
+### Stage 4: Agreement
+- A plain-language summary first (what you agree to, what we agree to, fees, how to leave), then the full terms (expandable).
+- Partner types its full name and ticks a box. We record version, time, IP, user and the summary shown. A PDF copy is emailed.
+- New versions: partners are told 30 days ahead (setting), see a "what changed" summary, and sign in the portal. Signing can be required to keep deals live after the effective date.
+
+### Stage 5: Review
+**Partner view:** status card with the SLA clock ("We'll review this by Thursday 5 Nov"), what reviewers are checking, and "Ask a question" (opens a conversation).
+
+**Reviewer workspace (admin):**
+- One screen: partner details, check results with scores, documents viewer, risk flags (duplicate signals, name mismatch, restricted keywords, new business under 6 months), offer preview, history.
+- Configurable checklist per requirement set. Each item: pass, fail, note.
+- Decisions:
+  - **Approve:** partner and first deals go live (or at their scheduled time).
+  - **Request changes:** pick the exact fields or tasks and write a note on each. The partner sees only those items, highlighted, with the note. Everything else stays approved.
+  - **Reject:** reason code plus message. The partner can re-apply after N days (setting). Never a silent rejection.
+- Two-person approval for national brands, regulated types and high-risk flags (setting).
+- Queue: sorted by SLA due time, filters by type, state, reviewer, flags. Assignment rules like the helpdesk (round robin or manual).
+
+### Stage 6: Go live
+- "You're live" screen and email with a launch kit:
+  - A 5-minute staff guide (help centre article and optional short quiz).
+  - Printable counter sticker and poster with a QR code: "Union members save here".
+  - Cashier quick guide for checking codes.
+- Account manager (strategic tier) gets a first-week check-in task.
+- Partner appears in the deals list, partner directory and relevant union pages.
+
+### Stage 7: Operate and grow
+The partner home switches from checklist to dashboard (§8).
+
+## 6. Redemption methods
+
+| Method | How it works | Best for |
+|---|---|---|
+| Rotating code | Member shows a code that changes every N minutes (TOTP from a secret tied to member and offer). Cashier types it in the portal or scans the QR. Valid for current and previous window. | Most in-store deals |
+| QR scan | Cashier scans the member's QR with the portal (camera through the browser `BarcodeDetector`, typed code fallback) | Busy tills |
+| Static code | Same code for everyone, member shows member card. Lower security, allowed only for low-value deals (setting). | Small businesses without a phone at the till |
+| Unique online codes | Partner uploads a pool of codes, or generates them by API. Each member gets one. | E-commerce |
+| Tracked link | Member taps through. Partner confirms orders by API, webhook or monthly upload. | E-commerce, referrals |
+| Member price (in-app) | Member pays in the app. Partner fulfils (voucher, ticket, service) and confirms. Platform settles to partner minus commission. | Tickets, vouchers, HMO plans |
+| Referral | Member asks to be contacted (with explicit consent to share name and phone). Partner records the outcome. | HMOs, insurers, lenders, schools |
+| POS or API | Partner's own system checks codes through the API | National brands |
+
+**Cashier screen (partner portal, "Check a code"):** one big input, numeric keypad, camera button, location picker remembered per device. Result in one second: green "Code accepted. Give 15% off." with the member's first name and card last 4 digits, or red with the reason and what to do. Optional bill amount field (gives better data and enables spend-based limits). Works on a basic Android phone with a slow connection. If offline, the cashier can note the code and confirm within the code's grace period.
+
+## 7. Data sharing with partners
+
+- Partners never see member phone numbers or emails unless the member opts in (referral deals, or "share my contact with this partner").
+- Redemption lists show first name, card number last 4 digits, time, location and amount.
+- Insights are aggregated with a minimum group size of 20 (no small-group breakdowns that could identify people).
+
+## 8. Partner portal
+
+| Section | Contents |
+|---|---|
+| Home | Checklist (before live), then: this month's redemptions, member spend (where captured), views, saves, health score, tasks, messages |
+| Deals | List, builder, duplicate, schedule, pause, performance per deal, version history |
+| Check a code | Cashier screen |
+| Redemptions | Filterable list, export, reverse a redemption (with reason) |
+| Locations | List, map, hours, holiday hours, bulk import and export |
+| Group buys | (Suppliers) campaigns, quantities, pickup lists, fulfilment confirmation |
+| Insights | Trends, top locations, repeat members, union and state breakdown (aggregated) |
+| Health | Score, what affects it, how to improve, appeals |
+| Billing | Invoices, statements, payouts, payment methods, commission plan |
+| Team | Staff, roles, location access, sign-in activity |
+| Business | Profile, documents and their expiry, agreements, bank account |
+| Developers | API keys, scopes, webhooks, delivery log, API docs (visible to owner and developer roles) |
+| Messages | Inbox and conversations with the platform |
+| Help | Partner help centre, contact us, my requests |
+
+Partner roles (editable): Owner, Manager (all but billing and team), Finance (billing only), Cashier (check codes and own redemptions only), Developer (Developers section only).
+
+## 9. Account health
+
+A score from 0 to 100, recalculated daily and on events.
+
+| Signal | Example weight |
+|---|---|
+| Member reports "deal not honoured" (confirmed after review) | −10 each, fades after 90 days |
+| Complaint upheld | −5 |
+| Average reply time to member or platform messages | −0 to −10 |
+| Expired documents or licence | −15 until fixed |
+| Overdue invoice | −10 after 14 days |
+| Offer accuracy (wrong hours, closed location reports) | −3 each |
+| Positive member feedback | +1, capped |
+
+Weights, fade times and bands are settings. Default bands: Good 80+, Fair 60–79, At risk 40–59, Paused below 40.
+
+Rules:
+- Every point change shows the reason, the source and how to fix it.
+- At "At risk", the partner gets a warning and 14 days (setting) to fix things before anything is paused.
+- Pausing affects deals only, never access to the portal, invoices or data.
+- Immediate suspension only for fraud, legal or safety reasons, always with a written reason and an appeal path.
+- Appeals go to a different reviewer than the one who made the decision.
+
+## 10. Requirements builder (owner configuration)
+
+Admin → Partners → Requirements.
+- **Requirement sets** apply by partner type, tier, category and state. A partner can match several; their requirements merge.
+- **Requirement types:** field, document (with allowed formats and size), automated check (driver and type), agreement, bank account, training (article plus optional quiz), custom question.
+- Options per requirement: blocking or not, expires (with reminder schedule), who can waive, review needed or auto-pass on check success, help article.
+- Versioned. Changing a set applies to new partners immediately and to existing live partners only after a grace period with notice.
+- **Review checklists** and **change rules** (which fields trigger re-review) are configured here too.
+
+## 11. Changes after going live
+
+| Change | Effect |
+|---|---|
+| Description, photos, hours, new location in same state | Instant |
+| New deal | Review (auto-approve for trusted tier if within guardrails) |
+| Better deal (larger discount, longer, more locations) | Instant |
+| Worse deal (smaller discount, new exclusions) | Applies from the next period or after 14 days' notice to members who saved it (setting) |
+| Legal name, CAC, partner type | Review |
+| Bank account | Owner only, with 2FA, 24-hour cooling-off (setting), emails to all owners, payouts held until done |
+| New owner | Existing owner approval, or platform review with evidence |
+
+## 12. Billing and payouts
+
+- Commission models (CONFIGURATION.md §7) attached per partner, with defaults by type.
+- Monthly invoice on day 1 (setting): redemption fees, listing fee, featured slots, referral fees, minus credits. VAT at the rate in settings (7.5% by default). Pay by transfer (virtual account per partner) or card.
+- In-app sales (member price, group buys): settled to the partner's bank account on a schedule (T+N, setting) minus commission, with a statement for each payout.
+- Disputes: partner can dispute an invoice line. Goes to finance as a help request with SLA.
+- All flows go through the ledger (ARCHITECTURE.md §7).
+
+## 13. Communication
+
+- Partner inbox and conversations (MESSAGING.md).
+- Platform broadcasts to partners (all, by type, tier, state or health band).
+- Partner help centre audience and helpdesk queue with its own SLA.
+- Account manager shown in the portal for strategic partners.
+- Weekly email summary (optional): redemptions, health, tasks.
+
+## 14. Assisted, bulk and enterprise onboarding
+
+- **On behalf:** partner team members create a partner, fill in what they know, then send an "Invite to finish" link. The partner owner signs in, sees what's done, completes the rest and signs the agreement personally.
+- **Bulk locations:** CSV or XLSX import with column mapping, address validation, duplicate detection and a preview before saving.
+- **Multi-brand:** one partner account, many brands, each with its own deals and locations.
+- **API onboarding:** national brands can create and update locations and offers by API, subject to the same review rules.
+- **Single sign-on** for large partners: next phase.
+
+## 15. Offboarding
+
+- Partner pauses or ends deals at any time. Members who saved them are told.
+- Closing the account: open invoices and payouts settled first, deals ended with notice (7 days, setting), data export offered (deals, redemptions, invoices).
+- Records kept for the legal retention period, then deleted (SECURITY.md §6).
+- Reactivation within 12 months restores the account and history.
+
+## 16. Acceptance checks
+
+| ID | Check |
+|---|---|
+| PTR-01 | An applicant can apply on mobile in under 3 minutes, leave at any step, and resume from another device with nothing lost. |
+| PTR-02 | An owner adds a new required document for HMOs in the admin panel; new HMO applicants see it at once; live HMOs get notice and a grace period. |
+| PTR-03 | With a valid RC number, legal name and directors are filled in automatically; if the check service is down, the task falls back to upload with no dead end. |
+| PTR-05 | The live preview matches the member app exactly; publishing a deal below the minimum discount is blocked with a clear message. |
+| PTR-07 | "Request changes" on two fields shows the partner only those two items, with notes; other approved data does not need resubmitting. |
+| PTR-08 | A cashier account can check codes for its own location only and cannot see billing. |
+| PTR-10 | A partner falling to "At risk" gets a warning with reasons and fixes; deals pause only after the grace period. |
+| PTR-11 | Invoice totals equal the ledger entries for the period to the kobo. |
+| PTR-12 | A partner can check and confirm a code by API with an idempotency key; repeated calls do not double-count. |
+| PTR-13 | A staff-created partner can be handed over; the agreement is always signed by the partner, never by staff. |

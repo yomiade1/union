@@ -1,0 +1,132 @@
+# Security and data protection
+
+The platform holds personal data about workers, their unions and money. Treat every change as security-relevant.
+
+## 1. Sign-in
+
+| User | Method | Second factor |
+|---|---|---|
+| Member | Phone number + 6-digit code (SMS, WhatsApp fallback). Optional 4–6 digit app PIN for quick unlock on a trusted device. | Code is the factor. New device triggers a code and a notification. |
+| Partner owner, finance, developer | Email + password, or email link | TOTP 2FA required (setting) |
+| Partner cashier, manager | Phone + code, or email + password | Optional |
+| Union admin | Email + password | TOTP 2FA required |
+| Platform staff | Email + password | TOTP 2FA required. Optional IP allowlist for admin. |
+
+- Passwords: Argon2id, minimum 10 characters, checked against a breached-password list (k-anonymity API, optional) and common patterns. No forced rotation.
+- Codes: stored hashed, single use, 10 minute expiry, 5 attempts, resend after 60 seconds, per-phone and per-IP rate limits, and a daily cap per phone. SMS pumping protection: block premium and unexpected country prefixes, cap codes per IP range.
+- Sessions: Valkey, HTTP-only, Secure, SameSite=Lax cookies. Members stay signed in 90 days on a trusted device (setting); staff 12 hours idle. "Sign out everywhere" for all users. Session list with device and last activity.
+- Recovery: members by phone code; if the phone number changed, by union re-check or support with evidence. Staff 2FA recovery codes, reset only by another owner.
+- Impersonation: permission-gated, reason required, banner shown, read-only by default, all actions audited, time-limited (30 minutes).
+
+## 2. Authorisation
+
+- Permissions declared by modules (`module.resource.action`), grouped into editable roles (spatie/laravel-permission with organisation teams).
+- Every controller action, Livewire action, Filament resource, API route and job that acts for a user checks a policy. Policies check both permission and scope (organisation or partner). Tests cover denial cases.
+- Code checks permissions, never role names.
+- Union admins see only their organisation tree. Partner users see only their partner (and location subset for cashiers).
+- Sensitive actions need recent re-authentication (password or code within 10 minutes): bank account changes, role changes, exports, API key creation, payouts, impersonation.
+
+## 3. Default roles
+
+| Role | Scope | Can |
+|---|---|---|
+| Owner | Platform | Everything, including roles, integrations, system |
+| Admin | Platform | Everything except roles, integrations and system settings |
+| Partner manager | Platform | Partner applications, reviews, offers, health, partner messages |
+| Support advisor | Platform | Help requests, member and partner lookup (masked), saved replies |
+| Support lead | Platform | Advisor plus queues, SLAs, automation, impersonation |
+| Content editor | Platform | Site, help centre, guides, templates, translations |
+| Finance | Platform | Orders, payments, refunds (with limit), ledger, invoices, payouts, reconciliation |
+| Compliance | Platform | Audit log, data requests, consents, checks, exports approval |
+| Union admin | Union | Union portal for own union tree |
+| Branch admin | Branch | Approvals and members for own branch |
+| Partner owner, manager, finance, cashier, developer | Partner | See PARTNERS.md §8 |
+| Member | Self | Member app |
+
+Refunds above a limit (setting) and all payouts need a second approver.
+
+## 4. Application security
+
+| Threat | Control |
+|---|---|
+| XSS | Blade escaping everywhere. Rich text sanitised on save with an allowlist (no scripts, no inline handlers, no `style` except allowed properties). Admin template syntax is not Blade (CONFIGURATION.md §6). |
+| Content injection | Content Security Policy with nonces, `frame-ancestors 'none'` (except allowed embeds), no inline scripts without nonce. Strict headers: HSTS, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera only on the cashier and payslip screens). |
+| CSRF | Laravel CSRF on all state-changing web routes. Webhooks excluded and signature-checked instead. |
+| SQL injection | Query builder and Eloquent bindings only. `DB::raw` with user input is banned (Larastan rule). |
+| Mass assignment | `$fillable` only, never `$guarded = []`. Data objects into Actions. |
+| File uploads | Size limits, MIME sniffing (not extension), images re-encoded to WebP (strips metadata and payloads), PDFs only where needed, no user-uploaded SVG or HTML, private disk for documents, filenames replaced with ULIDs. |
+| SSRF | Partner webhook URLs must be HTTPS, resolve to public IPs (private, loopback and link-local ranges blocked, checked again at send time), no redirects followed. |
+| Open redirects | Redirect targets checked against an allowlist of own hosts. |
+| Brute force and abuse | Rate limits per route group (sign-in, codes, checkout, code checks by cashiers, API), with lockouts and alerts. |
+| Enumeration | Same response for "phone not found" and "code sent". Rotating offer codes not guessable (TOTP from per member-offer secrets). |
+| Fraud | Velocity limits on purchases, referrals (one reward per verified member, device and phone checks), redemptions (per member per day per offer). Alerts for unusual patterns to the finance queue. |
+| Dependencies | `composer audit` and `npm audit` in CI, weekly dependency update PRs, lockfiles committed. |
+| Secrets | Only in Coolify environment variables. Integration credentials encrypted in the database with `APP_KEY`-derived keys. Key rotation documented (DEPLOYMENT.md §9). |
+
+### Platform integrity
+- Installer protected by `INSTALL_TOKEN` and disabled after setup (THREAT-MODEL T1).
+- Audit log is append-only at the database level and hash-chained; `audit:verify` detects changes (T19).
+- CSP with per-request nonces and Livewire CSP-safe mode, so `unsafe-eval` is never allowed (ADR-014).
+- Supply chain: pinned CI actions, Dependabot, `composer audit`, `npm audit`, secret scanning, container image scanning (T20, T21).
+- Production refuses destructive database commands and refuses to boot with debug on or keys missing.
+
+## 5. Data protection (Nigeria)
+
+The platform is a data controller under the **Nigeria Data Protection Act 2023 (NDPA)** and the **NDPA General Application and Implementation Directive 2025 (GAID)**. With more than 50,000 members expected, plan for the highest registration and audit tier. Legal counsel must confirm the points below before launch.
+
+| Duty | How we meet it |
+|---|---|
+| Registration and annual compliance audit | Register with the Nigeria Data Protection Commission (NDPC). Annual compliance audit report through a licensed audit service provider. |
+| Data Protection Officer | Appoint a DPO. Contact shown in the privacy notice and help centre. Semi-annual report feeds the record of processing. |
+| Record of processing activities | Kept in the admin panel (Compliance → Processing records), generated from module declarations of what data each module holds and why, then reviewed by the DPO. |
+| Lawful basis | Contract (account, purchases), legitimate interest with a written assessment (fraud prevention, service messages), consent (marketing, sharing contact with partners, payslip processing). |
+| Data protection impact assessment | Required before launch (financial services, e-commerce, large-scale processing, vulnerable people). Template in `docs/` once written; repeat for major new features. |
+| Privacy notice | Plain language, all five languages, layered (short summary, then full). Versioned; changes notified. |
+| Consent | Not pre-ticked, granular, recorded with wording version in `consents`, as easy to withdraw as to give. |
+| Rights (access, correction, deletion, portability, objection) | Self-service in the member app (download my data, delete my account, preferences) plus a request flow tracked in `data_requests` with a due date (setting, 30 days default). |
+| Breach notification | Incident runbook: contain, assess, notify the NDPC within 72 hours of becoming aware where required, and tell affected people without undue delay where there is high risk. Breach log in admin. |
+| Vulnerable people | GAID names people in financial difficulty and with low digital literacy. Plain language, no dark patterns, no pressure selling, extra care in hardship programmes (applications visible only to named reviewers). |
+| Cross-border transfer | If the server or any provider is outside Nigeria, this is a cross-border transfer. Use providers with adequate safeguards and contracts, list them in the privacy notice, and keep a transfer record. Prefer providers that can store data in Nigeria or Africa where cost allows (DECISIONS.md, open question Q6). |
+| Processors | Data processing agreements with every provider holding personal data (payments, SMS, email, WhatsApp, checks, storage, hosting). |
+
+## 6. Data minimisation and retention
+
+| Data | Kept for (default, setting) |
+|---|---|
+| Payslip photos | Deleted 30 days after the verification decision |
+| Member list uploads (raw rows) | Replaced and purged when the next list is processed; file deleted after 30 days |
+| Sign-in codes | 24 hours |
+| Orders, payments, ledger, invoices | 6 years after the transaction year (tax and accounting), then deleted |
+| Partner business check records | 6 years after offboarding |
+| Help requests | 3 years after solved |
+| Raw analytics events | 13 months; roll-ups have no personal data |
+| Audit logs | 6 years |
+| Inactive member accounts | Warned at 23 months of inactivity, deleted or anonymised at 24 months |
+| Deleted accounts | Personal fields anonymised within 30 days; money records kept with a pseudonymous ID |
+| Backups | 30 days rolling (deletions take effect in backups when they expire) |
+
+A daily job enforces retention and logs what it removed (counts only).
+
+## 7. Encryption
+
+- TLS 1.2+ everywhere (Cloudflare to origin with a strict, valid certificate).
+- Database disk encryption where the VPS provider offers it. Backups encrypted before upload.
+- Column encryption (🔒 in DATA-MODEL.md) for staff numbers, TIN, bank account numbers, 2FA secrets, programme answers, form submissions, webhook secrets.
+- Exact-match lookup on encrypted values through HMAC hashes with a separate key.
+
+## 8. Logging and audit
+
+- Audit log (append only) for: sign-ins by staff and partners, role and permission changes, settings changes, impersonation, exports, refunds, payouts, bank account changes, verification decisions, partner decisions, data requests, broadcasts sent.
+- Application logs never contain personal data, tokens, codes or full phone numbers (masked: `0803****756`). A log processor enforces masking and a test checks it.
+- Exports of personal data need the `*.export` permission, re-authentication and are audited. Large exports need compliance approval (setting).
+
+## 9. Before launch
+
+- [ ] DPIA completed and signed by the DPO
+- [ ] NDPC registration done
+- [ ] Privacy notice, terms, partner and union agreements reviewed by counsel
+- [ ] Processor agreements signed
+- [ ] External penetration test, findings fixed
+- [ ] Restore drill from backup completed and timed
+- [ ] Incident and breach runbook tested in a tabletop exercise
+- [ ] Rate limits and fraud rules load-tested

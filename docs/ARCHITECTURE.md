@@ -1,0 +1,203 @@
+# Architecture
+
+## 1. Shape
+
+A **modular monolith**: one Laravel app, one database, one codebase, split into modules with clear edges. It is cheap to run, simple to deploy and easy to reason about. Modules talk through Actions (calls) and Events (notifications), never by reaching into each other's tables.
+
+```
+          Cloudflare (DNS, TLS, CDN, cache for public pages)
+                               │
+                       Coolify proxy (Traefik)
+                               │
+        ┌──────────────────────┼───────────────────────┐
+     web (PHP)            worker (Horizon)          scheduler
+        │                      │                       │
+        └──────────┬───────────┴───────────┬───────────┘
+               PostgreSQL 17            Valkey 8
+                   │                  (cache, queue, sessions, locks)
+            S3-compatible bucket (files, backups)
+```
+
+The same Docker image runs as `web`, `worker` and `scheduler`, with a different start command.
+
+## 2. Surfaces and routing
+
+Each surface is a route group with its own middleware. Hosts are settings, so the owner can use one domain with paths or separate subdomains.
+
+| Surface | Default host | Middleware |
+|---|---|---|
+| Public site, union pages, help centre | `example.ng` | `web`, page cache |
+| Member app | `app.example.ng` | `web`, `auth:member`, `verified.member` (where needed), `locale` |
+| Partner portal | `partners.example.ng` | Filament panel `partner`, `2fa` for owners |
+| Union portal | `unions.example.ng` | Filament panel `union`, org scope |
+| Admin | `admin.example.ng` | Filament panel `admin`, `2fa`, optional IP allowlist |
+| Partner API | `api.example.ng/partner/v1` | `auth:sanctum`, scopes, rate limit, idempotency |
+| Webhooks in | `api.example.ng/hooks/{provider}` | Signature check per driver |
+| Installer | `/install` | Only while not installed |
+
+Members, partner staff, union admins and platform staff are all `users`, told apart by role and organisation membership. One person can hold several roles (a teacher who is also a branch admin) and switch context.
+
+## 3. Modules
+
+```
+Core        settings, brand, modules, audit, media, locale, help keys, flags, health, installer
+Identity    users, sign-in, codes, 2FA, roles, permissions, impersonation, sessions
+Orgs        organisation tree, union onboarding, union portal
+Members     verification, member lists, matching rules, member card, referrals, privacy tools
+Partners    applications, requirements, checks, brands, locations, agreements, staff, health
+Offers      offers, targeting, limits, codes, redemptions, saved deals, featured slots
+Commerce    products, pricing, orders, payments, refunds, ledger, credits wallet, statements, payouts
+Bills       airtime, data, electricity, TV (provider drivers)
+GroupBuys   campaigns, tiers, orders, pickups
+Programmes  hardship, scholarship and grant programmes
+Messaging   inbox, conversations, broadcasts, templates, channels, preferences, WhatsApp flows
+Support     helpdesk: requests, queues, SLAs, saved replies, satisfaction
+Knowledge   help centre articles, categories, guides, tips
+Site        pages, blocks, menus, posts, forms, redirects, SEO, theme
+Analytics   events, roll-ups, dashboards, exports
+Api         tokens, webhooks out, API docs
+```
+
+### Manifest
+
+Every module has `modules/<Name>/module.php`. The kernel reads all manifests at boot (cached in production) and wires everything. Nothing is registered anywhere else.
+
+```php
+return [
+    'name' => 'GroupBuys',
+    'label' => 'groupbuys.module.label',      // lang key
+    'version' => '1.0.0',
+    'requires' => ['Commerce', 'Offers', 'Messaging'],
+    'can_disable' => true,
+    'providers' => [Modules\GroupBuys\GroupBuysServiceProvider::class],
+    'routes' => ['web' => 'routes/web.php', 'api' => 'routes/api.php'],
+    'panels' => ['admin' => [...resources], 'union' => [...resources]],
+    'settings' => Modules\GroupBuys\Settings\Schema::class,
+    'permissions' => ['groupbuys.campaign.view', 'groupbuys.campaign.manage', 'groupbuys.pickup.checkin'],
+    'nav' => [['panel' => 'admin', 'group' => 'commerce', 'label' => 'groupbuys.nav', 'icon' => 'users', 'permission' => 'groupbuys.campaign.view']],
+    'notifications' => [Modules\GroupBuys\Notifications\TargetMissed::class],
+    'events' => [ /* event => [listeners] */ ],
+    'schedule' => [['job' => CloseDueCampaigns::class, 'cron' => '*/5 * * * *']],
+    'help_keys' => ['groupbuys.list', 'groupbuys.detail', 'groupbuys.checkout'],
+    'blocks' => [Modules\GroupBuys\Blocks\OpenCampaigns::class],   // site builder blocks
+    'widgets' => ['admin' => [...], 'union' => [...]],             // dashboard widgets
+    'webhook_events' => ['groupbuy.closed', 'groupbuy.pickup.completed'],
+    'custom_field_entities' => ['groupbuy_campaign'],
+];
+```
+
+Disabling a module (Admin → Modules) hides its routes, nav, blocks, widgets and settings, and stops its scheduled jobs. Data is kept.
+
+## 4. Extension points
+
+| Point | How | Examples |
+|---|---|---|
+| Events | Laravel events, listed in each manifest | `MemberVerified`, `OfferRedeemed`, `OrderPaid`, `PartnerWentLive` |
+| Filters | `Hooks::filter('name', $value, ...$ctx)` for small value changes | `offers.query`, `checkout.methods`, `member.card.fields` |
+| Drivers | Laravel Manager pattern. One interface, many drivers, picked in Settings → Integrations. | Payments, bills, SMS, email, WhatsApp, identity checks, storage, search |
+| Types | Registries for pluggable kinds | Offer types, redemption methods, verification methods, programme types, broadcast channels, site blocks, dashboard widgets, report types |
+| Settings | Typed schema per module (CONFIGURATION.md §2) | Any business value |
+| Custom fields | Owner-defined fields on listed entities | Extra partner details, member tags |
+| Panels | Filament resources and pages declared in the manifest | |
+| API and webhooks | Module routes under the versioned prefix, events in `webhook_events` | |
+
+Rule: a new feature that fits an existing type or driver must use it, not add a parallel path.
+
+## 5. Inside a module
+
+| Layer | Rule |
+|---|---|
+| Actions | One public `handle()` method. All business rules. Wrapped in a transaction if they write. Called from controllers, Livewire, Filament, jobs, API, WhatsApp flows. |
+| Models | Relationships, casts, scopes. No business logic, no HTTP. |
+| Data objects | Readonly classes for inputs and outputs of Actions. |
+| Policies | Every model with user access. Check permissions plus organisation scope. |
+| Livewire | Thin. Validate, call an Action, render. |
+| Jobs | Idempotent. Carry IDs, not models. Unique where needed. |
+| Events | Past tense. Carry IDs. Listeners queue by default. |
+
+## 6. Organisation scope
+
+Single database. Every row that belongs to a union or partner carries `organisation_id` or `partner_id`. A global `OrgScope` applies for union portal and partner portal users based on their current context. Platform staff bypass it only with the `platform.scope.all` permission. Settings and content cascade platform → union → branch (CONFIGURATION.md §3).
+
+## 7. Money
+
+- All amounts are `bigint` kobo. `Money` value object for maths and formatting.
+- Double-entry ledger: `ledger_accounts`, `ledger_transactions`, `ledger_entries`. Every transaction balances to zero, enforced by a database check and a test.
+- Accounts: provider clearing (per payment provider), bills float, member credits (per member), partner payable, partner receivable, union share payable, platform revenue, refunds, group buy holding.
+- Daily reconciliation job compares the ledger with provider settlement reports and opens a finance task for any difference.
+- Idempotency keys on every payment, refund, payout and bill purchase. Provider webhooks and polling both feed one `PaymentSettled` action that is safe to run twice.
+
+## 8. Queues and schedule
+
+| Queue | Priority | Work |
+|---|---|---|
+| `critical` | 1 | Sign-in codes, payment settlement, bill fulfilment |
+| `default` | 2 | Most listeners |
+| `messages` | 3 | Email, SMS, WhatsApp, push sends |
+| `bulk` | 4 | Broadcast fan-out, imports, exports, roll-ups |
+
+Horizon runs with auto-balancing, 2–6 processes on a 4 vCPU host. Long imports and broadcast fan-out use job batches in chunks of 500.
+
+Scheduled (examples): close due group buys (5 min), retry stuck orders (2 min), SLA timers (1 min), roll-up analytics (hourly and nightly), reconcile ledger (nightly), document expiry reminders (daily), purge expired files (daily), prune logs (weekly), heartbeat (1 min).
+
+## 9. Caching
+
+| What | How | Bust on |
+|---|---|---|
+| Settings, theme, translations, menus | Valkey, forever, tagged | Save in admin |
+| Module manifests, routes, config, views | Laravel caches, built at deploy | Deploy |
+| Public pages (anonymous) | Full HTML in Valkey plus `Cache-Control` for Cloudflare, tagged by page and block | Page or block publish |
+| Deals list per audience | 5 minutes, keyed by union and branch | Offer change |
+| Dashboards | Roll-up tables, not live queries | Roll-up job |
+
+## 10. Search
+
+Laravel Scout with the database engine on Postgres full-text search (`tsvector` with `simple` config for multilingual text) plus `pg_trgm` for typo-tolerant name matching (unions, partners). Indexed: offers, partners, locations, articles, members (admin only, on hashed and non-sensitive fields). A Meilisearch driver can be added later behind the same interface if needed.
+
+## 11. Files
+
+- Disks: `public` (logos, offer images, site media) and `private` (payslips, partner documents, exports). Either local volume or S3-compatible bucket, set in Settings → Integrations.
+- Images are resized to WebP variants on upload (queued). Originals over 2 MB are rejected after a client-side resize attempt.
+- Private files are served only through signed, short-lived URLs after a policy check.
+- Every file has an owner, purpose and expiry. A daily job deletes expired files.
+
+## 12. Real-time
+
+No websocket server at launch. Inbox badges and partner redemption screens use Livewire polling (`wire:poll.visible`, 20–30 s, paused when hidden). Reverb can be added later as a driver if needed.
+
+## 13. PWA
+
+- Manifest and icons generated from brand settings.
+- Service worker is a hand-written file (no build tool plugin), versioned by deploy hash.
+- Web push via VAPID keys generated by the installer (optional channel).
+
+## 14. WhatsApp flows
+
+Webhook → `InboundMessage` → flow engine. Flows are small state machines defined in code (`Modules\Messaging\Flows\BuyData`) with copy from templates, so owners can edit wording. Sessions stored in Valkey with a 30 minute expiry. Payments use a hosted checkout link.
+
+## 15. Observability
+
+- JSON logs to stdout (Coolify collects them). Personal data is masked by a log processor.
+- Health endpoint `/up` for Coolify. Detailed health page in admin.
+- Errors: logged, grouped by fingerprint in a `system_errors` table, shown in admin, with a daily email digest to owners. External error tracking can be added by ADR.
+- Slow query log over 200 ms in production, surfaced on the health page.
+
+## 16. Scalability rules
+
+These keep the app able to grow from one server to many without rewrites.
+- **Stateless web.** No local state between requests: sessions, cache, locks and queues in Valkey; files in object storage (or one shared volume while on one server). Any web container can serve any request.
+- **One scheduler.** Scheduled tasks use `onOneServer()` and `withoutOverlapping()` so adding servers never runs a task twice.
+- **Idempotent work.** Jobs, webhooks and payment handlers are safe to run twice (unique jobs, idempotency keys, database constraints).
+- **Bounded queries.** Pagination everywhere, chunked processing, indexes for every filter used in lists, query count tests.
+- **Big tables partitioned or pruned.** `events` partitioned by month; `deliveries`, `webhook_deliveries` and logs pruned on schedule.
+- **Read replica ready.** Reports and exports use the `pgsql_read` connection name (same server at launch, a replica later through `DB_READ_HOST`).
+- **Connection pooling.** Add PgBouncer (transaction mode) when there is more than one app server.
+- **Cache stampede protection.** Expensive cached values use `Cache::flexible()` or a lock so only one request rebuilds them.
+- **Heavy work off the request.** Imports, exports, PDFs, broadcasts and roll-ups run on the `bulk` queue.
+- **Load targets** (PRD §6) are tested with a load test in M10 before the pilot.
+
+## 17. Updates without a terminal
+
+- Coolify builds on every push to `main` (or a tag, as configured). Deploy runs `php artisan migrate --force`, cache warm-up and `horizon:terminate` automatically.
+- The admin panel shows the running version, pending migrations (should be none) and the changelog.
+- Data changes that need a one-off script ship as queued "upgrade tasks" that an owner starts from the admin panel and can watch.

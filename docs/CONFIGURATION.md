@@ -1,0 +1,185 @@
+# Configuration
+
+The platform owner configures the product from the admin panel. This file defines how that works and what is configurable. If a value could reasonably change, it belongs here, not in code.
+
+## 1. What owners can change without code
+
+| Area | Admin location | Examples |
+|---|---|---|
+| Brand | Settings → Brand | Name, short name, logo, icons, domains, contact details, social links, legal entity, address |
+| Theme | Appearance → Theme | Colours, font, radius, dark panels, email header |
+| Public site | Site → Pages, Menus, Posts, Forms, Redirects | Every page, block, menu, footer, SEO, union landing pages |
+| Copy | Content → Translations | Any string in any locale |
+| Messages | Content → Templates | Email, SMS, WhatsApp, in-app and push templates |
+| Help | Help → Articles, Guides, Help keys | Articles, tips, tours, banners |
+| Rules | Settings per module | Verification, limits, fees, pricing, SLAs, approvals, timings |
+| Partners | Partners → Requirements, Checklists, Commission models | What partners must provide, how they are reviewed and charged |
+| People and access | People → Roles | Roles, permissions, staff |
+| Data shape | Settings → Custom fields, Taxonomies | Extra fields, categories, tags, partner types |
+| Integrations | Settings → Integrations | Providers and their credentials |
+| Features | Settings → Modules, Feature flags | Turn modules and features on or off |
+| System | System → Health, Backups, Maintenance, Upgrade tasks | Run backups, see health, maintenance mode |
+
+## 2. Settings registry
+
+Each module declares its settings in `src/Settings/Schema.php`:
+
+```php
+SettingDefinition::make('groupbuys.refund_window_days')
+    ->type('integer')->default(5)->rules(['min:1', 'max:30'])
+    ->group('groupbuys.refunds')            // admin form section
+    ->label('groupbuys.settings.refund_window')  // lang key
+    ->help('groupbuys.settings.refund_window')   // help key
+    ->scopes(['platform', 'union'])         // where it can be set
+    ->permission('groupbuys.settings.manage')
+    ->sensitive(false)                      // true = encrypted, masked in UI and exports
+    ->public(false);                        // true = safe to send to the browser
+```
+
+| Feature | Detail |
+|---|---|
+| Types | string, text, rich_text, integer, money (kobo), percent (bps), boolean, select, multiselect, json, duration, time, date, colour, media, url, email, phone, list, key_value, secret |
+| Generated UI | Admin forms are built from definitions, grouped by module and group. No hand-built settings pages. |
+| Read | `setting('groupbuys.refund_window_days', $org)` returns the resolved value (see §3). Cached. |
+| Write | Only through `UpdateSetting` action: validates, saves a revision, writes the audit log, busts cache, fires `SettingChanged`. |
+| History | Every change kept in `setting_revisions`. One-click revert. |
+| Sync | `settings:sync` (run automatically on deploy) adds new definitions and flags removed ones. Values are never deleted automatically. |
+
+## 3. Scope cascade
+
+Resolution order: **branch → council → union → platform → code default**. A level can only set a value if the definition allows that scope and the parent has not locked it. The admin UI shows where the current value comes from ("Inherited from platform") and a reset link.
+
+Union admins see only settings their role allows, for their own organisation.
+
+## 4. Brand and theme
+
+- Brand values are settings (`brand.*`) read through `brand()`.
+- Theme tokens (DESIGN.md §2) are settings (`theme.*`). On save, the theme compiler writes a small CSS variables block (cached) that layouts inline in `<head>`. Filament panels receive the same colours at boot.
+- Uploading a logo generates favicons, PWA icons (192, 512, maskable), the email header and the social share image.
+- Live preview: the theme editor shows Home, a deal card, a button set and an email side by side before saving.
+- Unions can override logo and accent colour on their landing page only, if `theme.union_overrides` is on.
+
+## 5. Site builder
+
+Pages are made of **blocks**. A block is a PHP class with a schema (fields) and a Blade view. Modules can add blocks through their manifest.
+
+| Core blocks | |
+|---|---|
+| Layout | Section, Columns (2–4), Spacer, Divider |
+| Content | Heading, Rich text, Image, Image and text, Quote, List, Accordion (FAQ), Table, Video embed (lite, click to load) |
+| Marketing | Hero, Feature grid, Steps, Stats, Logo wall (partners), Testimonial (real, consented only), Call to action, Announcement |
+| Dynamic | Deals by category, Featured deals, Open group buys, Partner directory, Union directory, News list, Help search, Help category, Join form, Contact form, Custom form, Map of locations |
+| Union pages | Union header, Branch list, Union stats, Union leader message |
+
+Features:
+- Draft, preview (shareable signed link), schedule, publish, revisions with compare and restore.
+- Per-locale content with fallback to English.
+- SEO per page: title, description, social image, canonical, noindex. Automatic sitemap and robots.
+- Templates: pick a page template (Default, Landing, Article, Union). Templates fix structure; blocks fill it.
+- Menus (header, footer, member app "More" menu) with drag ordering.
+- Redirects with hit counts. 404 log suggests redirects.
+- Forms builder: fields, validation, spam protection (honeypot plus time check, optional Turnstile), actions on submit (email, create help request, webhook, add to segment).
+- Custom code: a "head snippet" and "custom CSS" field, only for the `site.code.manage` permission (off by default), with a warning.
+- Everything is cached as full HTML for anonymous visitors (ARCHITECTURE.md §9).
+
+## 6. Copy and templates
+
+**Translations:** the editor lists every lang key with English, each locale, status (missing, draft, reviewed) and where it appears. Overrides are stored in `translations` and win over files. Import and export as CSV for translators.
+
+**Templates:** email, SMS, WhatsApp, in-app and push templates per locale.
+- Admin-editable text never runs as Blade or PHP. It uses a small safe template syntax: `{{ member.first_name }}`, `{{ order.total | money }}`, `{{ date | date }}`, `{% if %}…{% endif %}`. Only variables declared by the template's notification type are available. Unknown variables fail validation on save.
+- Each template shows the variables, a live preview with sample data, a character counter for SMS, and "send a test to me".
+- WhatsApp templates sync with the provider's approval status.
+
+## 7. Rules and workflows
+
+There is no general workflow engine (too heavy). Instead, each process has a configurable rule set:
+
+| Process | What owners configure |
+|---|---|
+| Member verification | Matching fields and strictness, auto-approve rules, evidence types allowed, re-check period, payslip retention days, per union overrides |
+| Partner onboarding | Requirement sets by partner type, tier and category; review checklists; SLA; who can approve; which field changes need re-review (PARTNERS.md) |
+| Offer guardrails | Minimum discount, maximum days live, terms that need review, image rules, auto-approve for trusted partners |
+| Pricing | Pricing rules for bills (member discount, platform margin by product, network, provider) |
+| Commission | Commission models: percent of sale, fee per redemption, monthly listing fee, featured slot prices, referral fees, minimums, VAT |
+| Revenue share | Union share percent, which revenue lines count, statement day, payout threshold |
+| Referrals | Reward amounts, conditions (first purchase), caps |
+| Group buys | Deposit percent, refund window, minimum target, who can create |
+| Broadcasts | Who needs approval, quiet hours, frequency caps per member, allowed channels per owner type |
+| Helpdesk | Queues, routing, business hours, holidays, SLA policies, automation rules (when X and Y, do Z), satisfaction survey |
+| Programmes | Form, eligibility, review steps, decision templates, budget |
+| Data retention | Retention period per data type, within the limits in SECURITY.md §6 |
+
+Automation rules (helpdesk and partner onboarding) use a simple format: trigger, conditions (all or any), actions. Triggers and actions are registered by modules, so the list grows without core changes.
+
+## 8. Custom fields and taxonomies
+
+- Field definitions on: members, partners, locations, offers, organisations, help requests, programme applications.
+- Field types: text, number, date, select, multiselect, boolean, file, phone, email, URL.
+- Visibility: who can see and edit (role based). Optional: show on member card, show to partner, required at onboarding.
+- Stored in `meta` jsonb. Filterable in admin tables and segments.
+- Taxonomies: offer categories, partner types, tags, programme types. Names per locale, icons from the sprite, sort order, nesting.
+
+## 9. Roles and permissions
+
+- Permissions are declared by modules (`module.resource.action`). Owners cannot create permissions, only roles that bundle them.
+- Default roles are seeded (SECURITY.md §3) and can be edited or copied.
+- Roles can be platform-wide or scoped to an organisation or partner.
+- The roles screen shows a matrix and a "what can this role do" plain-language summary.
+
+## 10. Integrations
+
+Each driver declares its own settings (credentials, mode, options) and a "Test connection" action. Credentials are stored encrypted and shown masked. Owners can set a primary and a fallback provider where the driver type allows it (SMS, email, bills). See [INTEGRATIONS.md](INTEGRATIONS.md).
+
+## 11. Modules and feature flags
+
+- Modules page: enable or disable, version, dependencies, link to settings.
+- Feature flags (Pennant): on, off, percentage rollout, or for chosen unions, partners or users. Used for gradual launches and pilots.
+
+## 12. Moving configuration between environments
+
+Settings, templates, translations, roles, requirement sets, taxonomies and site pages can be exported as a signed JSON bundle and imported elsewhere (for example, staging to production). Import shows a diff and applies in one transaction. Secrets are never exported.
+
+## 13. What still needs a terminal or Coolify
+
+- First server and Coolify setup, DNS, and environment secrets (DEPLOYMENT.md).
+- Restoring a full backup onto a new server.
+- Investigating crashes the health page cannot explain.
+
+Everything else, including running upgrade tasks, clearing caches, retrying failed jobs, rotating integration keys and taking backups, is in the admin panel.
+
+## 14. Settings catalogue (launch defaults)
+
+Selected settings. Full list is generated at `/admin/settings/catalogue`.
+
+| Key | Default | Scope |
+|---|---|---|
+| `identity.code_length` | 6 | platform |
+| `identity.code_ttl_minutes` | 10 | platform |
+| `identity.code_max_attempts` | 5 | platform |
+| `identity.code_resend_seconds` | 60 | platform |
+| `identity.staff_2fa_required` | true | platform |
+| `members.verification.auto_approve` | list_match | union |
+| `members.verification.payslip_enabled` | true | union |
+| `members.verification.payslip_retention_days` | 30 | platform |
+| `members.recheck_months` | 12 | union |
+| `members.retired_access` | true | union |
+| `members.referral_reward_kobo` | 20000 | platform |
+| `offers.rotating_code_minutes` | 30 | platform |
+| `offers.min_discount_bps` | 500 | platform |
+| `offers.auto_approve_trusted` | true | platform |
+| `commerce.checkout.methods` | transfer, card, ussd, credits | platform |
+| `commerce.pending_timeout_minutes` | 10 | platform |
+| `commerce.auto_refund_after_minutes` | 30 | platform |
+| `groupbuys.deposit_bps` | 10000 | union |
+| `groupbuys.refund_window_days` | 5 | platform |
+| `partners.review_sla_hours` | 48 (working) | platform |
+| `partners.health.pause_below` | 40 | platform |
+| `messaging.quiet_hours` | 21:00–07:00 | platform |
+| `messaging.max_marketing_per_week` | 3 | platform |
+| `messaging.union_broadcast_approval` | true | platform |
+| `support.first_response_target` | 4 working hours | platform |
+| `support.csat_enabled` | true | platform |
+| `site.page_cache_minutes` | 60 | platform |
+| `privacy.data_request_days` | 30 | platform |
+| `privacy.inactive_delete_months` | 24 | platform |

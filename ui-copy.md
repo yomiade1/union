@@ -1,0 +1,262 @@
+# ui-copy.md
+
+How we write every word people see: screens, emails, SMS, WhatsApp, help articles, errors and the public site. Based on content design practice as set out by Sarah Winters: start from the user's need, use the words people use, and cut everything else.
+
+## 1. Who we write for
+
+Many of our users read English as a second or third language. Many are on small screens, in a hurry, and wary of scams. Write so a 9-year-old could follow it. That respects experts too: everyone prefers plain language when they are busy.
+
+Ask before writing anything:
+1. Who is reading this, and what are they trying to do right now?
+2. What is the least they need to know to do it?
+3. What words would they use for it?
+
+## 2. Rules
+
+1. **Use short words and short sentences.** Aim for 15 words per sentence or fewer. One idea per sentence.
+2. **Front-load.** Put the most important words first. "Your data was sent" not "We are pleased to let you know that your data was sent".
+3. **Active voice.** "We sent you a code" not "A code has been sent".
+4. **Talk to the reader.** "You" and "we". Never "the user", "the member" or "the customer" on screen.
+5. **Be specific.** "You saved ₦320" not "Great savings!". "Takes about 2 minutes" not "Quick".
+6. **No jargon.** No "KYC", "KYB", "OTP", "verify your identity", "authenticate", "transaction failed". Say what it means.
+7. **No hype, no guilt.** No "Amazing!", "Oops!", "Uh-oh", "Don't miss out!" or exclamation marks in errors.
+8. **Sentence case** everywhere, including buttons and headings. No ALL CAPS except the small step eyebrow, which is styled with CSS, not typed in caps.
+9. **Numerals for numbers**: "3 days", "1 in 4". Spell out "one" only in fixed phrases ("one-time").
+10. **Say what happens next.** After any action, tell people what to expect and when.
+
+## 3. Voice
+
+Warm, clear and steady, like a helpful union rep who knows their stuff. Proud of members, never preachy. We are on the member's side.
+
+| Context | Tone |
+|---|---|
+| Saving money | Plain and specific. Let the number speak. |
+| Errors | Calm, practical, no blame |
+| Money problems, refunds | Reassuring and exact: amounts, dates, what we are doing |
+| Hardship programmes | Respectful and private. No pity words. |
+| Partners | Professional and direct. Business words are fine if partners use them ("payout", "invoice"). |
+| Union leaders | Respectful, "Comrade" only where the union has set it as its greeting |
+
+## 4. Word list
+
+| Use | Don't use |
+|---|---|
+| sign in, sign out | log in, login, log out |
+| create an account, join | register, sign up (as a noun) |
+| code, 6-digit code | OTP, PIN (unless it is a PIN), token |
+| check, confirm | verify, validate, authenticate |
+| member | user, customer, subscriber |
+| union, branch | organisation, tenant, local (unless the union uses it) |
+| partner, shop, business | merchant, vendor, provider |
+| deal | offer, discount (fine in partner portal) |
+| money, pay, payment | funds, remittance, transaction |
+| wallet balance | e-wallet, stored value |
+| refund | reversal, chargeback |
+| help, contact us | support ticket, raise a ticket |
+| request (a help request) | ticket, case |
+| advisor | agent, representative, rep |
+| message | broadcast, notification (in member copy) |
+| problem | issue, error (except "error code" in logs) |
+| change | modify, update, edit (fine for "Edit" button) |
+| delete | remove (unless it can be undone) |
+| you can | you are able to |
+| about | approximately |
+| start, begin | commence, initiate |
+| help, support | facilitate, empower |
+| use | utilise, leverage |
+
+Do not use: "simply", "just", "easy", "obviously". If it were easy, nobody would be reading the help.
+
+## 5. Formats
+
+| Thing | Format | Example |
+|---|---|---|
+| Money | ₦ with commas, no kobo unless needed | ₦1,680 · ₦78,500 · ₦0.50 |
+| Saving | "You save" or "You saved" plus amount | You saved ₦320 |
+| Percent | numeral and % | 15% off |
+| Date | day, short month, year | 30 Oct 2026 |
+| Date in sentences | add the weekday if it helps | Pickup is on Saturday 8 Nov |
+| Time | 12-hour, lower case, no space | 9:41am · 12pm (midday) |
+| Time range | "to" | 8am to 8pm |
+| Relative time | for under 7 days | 2 hours ago · Yesterday |
+| Phone | local format with spaces | 0803 412 7756 |
+| Member ID | as issued, monospace in UI | SOL-LA-208431 |
+| Codes | monospace, grouped | SOL-7Q4K |
+| Lists | bullets for 3 or more items. No full stops in short bullets. | |
+
+Time zone is West Africa Time (WAT). Do not show "WAT" unless the person is outside Nigeria.
+
+## 6. Patterns
+
+### Buttons and links
+- Start with a verb. Say what will happen: "Pay ₦1,680", "Join for ₦78,500", "Send code", "Approve member".
+- Never "Submit", "OK", "Click here", "Learn more" (say what they will learn: "How group buys work").
+- The primary button on a form repeats the goal: page "What's your phone number?" → button "Send code".
+
+### Headings
+- Screen titles are the question or the task: "Which union are you in?", "Confirm you're a member", "Checkout".
+- No headings ending in a colon. No questions in section headings within a page.
+
+### Form fields
+- Label: a noun or short question. Hint: only if people get it wrong without one.
+- Mark optional fields "(optional)". Do not mark required ones.
+- Ask one thing per field. Use the format people know (local phone format, not +234 only).
+
+### Error messages
+Say what went wrong and how to fix it. Put the message next to the field and in a summary at the top.
+
+| Situation | Write | Not |
+|---|---|---|
+| Empty field | Enter your phone number | This field is required |
+| Wrong format | Enter a phone number like 0803 412 7756 | Invalid phone number |
+| Wrong code | That code is not right. Check the text message and try again. | OTP verification failed |
+| Code expired | That code has expired. We can send you a new one. [Send new code] | Token expired |
+| Too many tries | You've tried too many times. Wait 10 minutes, then try again. | Rate limit exceeded |
+| Payment failed | Your payment did not go through. You have not been charged. Try again or choose another way to pay. | Transaction failed (code 51) |
+| Payment unclear | We're checking your payment. This can take up to 10 minutes. We'll send you a message when it's done. Do not pay again. | Pending |
+| Server problem | Something went wrong on our side. Try again in a few minutes. If it keeps happening, contact us. | 500 Internal Server Error |
+| No permission | You cannot do this. Ask your union admin if you think you should be able to. | 403 Forbidden |
+| Not found | We cannot find that page. It may have moved. [Go to home] | 404 |
+
+### Empty states
+One line on what is missing, one action. "You have not saved any deals yet. [Browse deals]"
+
+### Confirmations (before)
+Say what will happen and whether it can be undone. "Cancel your group buy order? We'll refund ₦78,500 to your bank account within 5 working days." Buttons: "Cancel order" / "Keep order".
+
+### Success (after)
+Say what happened, then what happens next. "Data sent! 3.5GB is now on 0803 412 7756." Allowed: one exclamation mark on success screens only.
+
+### Waiting and status
+Give a time if we know it. "Your union usually checks this within 24 hours. We'll text you when it's done."
+
+### Notifications, SMS and WhatsApp
+- SMS: under 160 characters. Start with the brand name. Avoid links unless the person expects one.
+- Every SMS that contains a code ends with: "We will never call to ask for this code."
+- WhatsApp: short lines, numbered choices, one question at a time.
+- Push and in-app: title under 40 characters, body under 100.
+
+### Email
+- Subject says the point: "Your data receipt: ₦1,680", "Action needed: upload your CAC certificate".
+- First line repeats the point. One main action button. Plain-text version always included.
+- Footer: why they got it, how to change preferences (not on transactional emails), the platform address.
+
+## 7. Safety and trust copy
+
+Show these where they fit:
+- "We will never ask for your bank PIN, card PIN or password."
+- "Only you and your union can see this." (verification screens)
+- "Payments are handled by a licensed payment partner." (checkout)
+- "If something looks wrong, contact us before you pay."
+
+## 8. Languages
+
+Locales: English (`en`, Nigerian English spelling, British base: "organisation", "centre", "cheque"), Nigerian Pidgin (`pcm`), Hausa (`ha`), Yorùbá (`yo`), Igbo (`ig`).
+- Write English first, in this style, then translate. Translators get the key, the English, a screenshot and a note on where it appears.
+- Use professional translators who are native speakers. Review with members from each language group before launch.
+- Avoid idioms, puns and slang in English source so they translate cleanly.
+- Do not machine-translate legal, money or safety text.
+- Keep tone marks and special letters (ẹ, ọ, ṣ, ɓ, ɗ, ƙ, ƴ, ị, ụ, ṅ). Never strip them.
+- Allow 40% more space for translated text. Never put text in images.
+
+## 9. Key strings
+
+Lang keys are `module.screen.element`. The English below is the source of truth. Admins can override strings in Settings → Translations.
+
+### Joining (`members.*`)
+| Key | English |
+|---|---|
+| `members.welcome.title` | Union members save more, every day. |
+| `members.welcome.body` | Cheaper airtime, medicine, food and transport. Free for members of partner unions. |
+| `members.welcome.language` | Choose your language |
+| `members.welcome.start` | Get started |
+| `members.welcome.have_account` | I already have an account |
+| `members.phone.title` | What's your phone number? |
+| `members.phone.body` | We'll text you a 6-digit code to check it's you. |
+| `members.phone.button` | Send code |
+| `members.code.title` | Enter the code |
+| `members.code.sent_to` | Sent to :phone |
+| `members.code.resend_in` | Send a new code in :time |
+| `members.code.by_whatsapp` | Send by WhatsApp instead |
+| `members.union.title` | Which union are you in? |
+| `members.union.search` | Search for your union |
+| `members.union.missing` | My union is not here |
+| `members.union.missing_body` | Tell us and we'll get in touch with them |
+| `members.verify.title` | Confirm you're a member |
+| `members.verify.body` | :union checks this against its member list. |
+| `members.verify.staff_no` | Staff or IPPIS number |
+| `members.verify.payslip` | Take a photo of your payslip |
+| `members.verify.payslip_hint` | It must show your union dues |
+| `members.verify.private` | Only you and your union can see this. |
+| `members.verify.button` | Send to my union |
+| `members.pending.title` | Your union is checking |
+| `members.pending.body` | This usually takes less than 24 hours. We'll text you when it's done. |
+| `members.verified.title` | You're in, :name! |
+| `members.verified.body` | :union confirmed you. Here's your member card. |
+| `members.verified.button` | Start saving |
+| `members.rejected.title` | Your union could not confirm you |
+| `members.rejected.body` | Reason: :reason. You can try again with different details or contact your union. |
+
+### Buying (`commerce.*`)
+| Key | English |
+|---|---|
+| `commerce.checkout.title` | Checkout |
+| `commerce.checkout.you_pay` | You pay |
+| `commerce.checkout.you_save` | You save :amount |
+| `commerce.checkout.how` | How do you want to pay? |
+| `commerce.checkout.pay` | Pay :amount |
+| `commerce.checkout.partner_note` | Payments are handled by a licensed payment partner. |
+| `commerce.success.data` | Data sent! |
+| `commerce.success.saved` | You saved :amount on this order |
+| `commerce.success.share` | Share receipt on WhatsApp |
+| `commerce.pending.title` | We're checking your payment |
+| `commerce.pending.body` | This can take up to 10 minutes. Do not pay again. We'll send you a message when it's done. |
+
+### Deals and group buys (`offers.*`, `groupbuys.*`)
+| Key | English |
+|---|---|
+| `offers.coupon.show` | Show this at the till |
+| `offers.coupon.new_code_in` | New code in :time |
+| `offers.coupon.used` | Used on :date at :place |
+| `groupbuys.joined` | :count of :target joined |
+| `groupbuys.closes_in` | Closes in :time |
+| `groupbuys.refund_promise` | Full refund if we do not reach :target |
+| `groupbuys.join` | Join for :amount |
+| `groupbuys.missed.title` | This group buy did not reach its target |
+| `groupbuys.missed.body` | We have refunded :amount. It should reach your account by :date. |
+
+### Partners (`partners.*`)
+| Key | English |
+|---|---|
+| `partners.apply.title` | Offer deals to union members |
+| `partners.apply.body` | Reach verified workers near your business. It's free to apply and takes about 10 minutes. |
+| `partners.checklist.title` | Get ready to go live |
+| `partners.checklist.progress` | :done of :total done |
+| `partners.checklist.save_note` | Your progress is saved. You can come back at any time. |
+| `partners.review.submitted` | Thanks. We'll review your application within :days working days. |
+| `partners.review.changes` | We need a few changes before you can go live |
+| `partners.live.title` | You're live! Members can now see your deals. |
+| `partners.redeem.title` | Check a member's code |
+| `partners.redeem.valid` | Code accepted. Give the member :discount off. |
+| `partners.redeem.invalid` | This code is not valid. Ask the member to refresh it in their app. |
+| `partners.redeem.used` | This code was already used at :time. |
+
+### Help (`support.*`)
+| Key | English |
+|---|---|
+| `support.centre.title` | How can we help? |
+| `support.centre.search` | Search help |
+| `support.article.helpful` | Did this help? |
+| `support.article.thanks` | Thanks for telling us. |
+| `support.contact.title` | Contact us |
+| `support.contact.suggest` | These might answer your question |
+| `support.contact.sent` | We've got your message. We usually reply within :time. |
+| `support.request.reply` | :name replied to your request |
+
+### Messages (`messaging.*`)
+| Key | English |
+|---|---|
+| `messaging.inbox.title` | Messages |
+| `messaging.inbox.empty` | No messages yet. We'll let you know about new deals here. |
+| `messaging.prefs.title` | Choose what we send you |
+| `messaging.prefs.required` | We always send messages about your payments and account. |

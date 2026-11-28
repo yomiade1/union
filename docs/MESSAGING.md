@@ -1,0 +1,135 @@
+# Messaging and communication
+
+Requirements `MSG-01` to `MSG-07`. One module (`Messaging`) handles every message the platform sends or receives.
+
+## 1. Three kinds of message
+
+| Kind | What it is | Example |
+|---|---|---|
+| **Notification** | The system tells one person about something that happened to them | "Data sent", "Your union confirmed you", "New invoice" |
+| **Conversation** | A two-way thread between people | Member ↔ platform, partner ↔ platform, union admin ↔ platform |
+| **Broadcast** | One message to many people | "New pharmacy deals in Kano", "Rice group buy now open", "Agreement update for partners" |
+
+Help requests (SUPPORT.md) are conversations with extra fields. They use the same message storage and channels.
+
+## 2. Categories
+
+Every notification type and broadcast has a category. Categories decide whether people can opt out.
+
+| Category | Opt out? | Examples |
+|---|---|---|
+| `security` | No | Sign-in codes, new device sign-in, bank account changed |
+| `transactional` | No | Receipts, refunds, payment problems, group buy result |
+| `account` | No | Verification result, agreement changes, account health warnings |
+| `service` | Yes (some channels) | Replies to your request, saved deal changed |
+| `deals` | Yes | New deals, featured deals, deals near you |
+| `union_news` | Yes | Messages from your union |
+| `partner_news` | Yes (partners) | Platform news for partners |
+| `programmes` | Yes | Programme opening, deadlines |
+
+Owners can add categories. Non-optional categories are fixed in code.
+
+## 3. Channels
+
+All channels implement one interface (`Channel::send(Message, Recipient): DeliveryResult`) and are drivers chosen in Settings → Integrations.
+
+| Channel | Launch | Notes |
+|---|---|---|
+| In-app | On | Stored in `notifications` or `messages`. Shown in the inbox. Free. |
+| Email | On | SMTP or provider API driver. Inbound for replies. |
+| SMS | On for security and critical transactional; off for broadcasts by default | Cost per message shown before sending |
+| WhatsApp | On for flows and transactional templates; broadcasts optional | Needs approved templates outside the 24-hour window |
+| Web push | Off by default | VAPID. Only after the member allows notifications. |
+
+**Fallback:** a notification type can list channels in order with a fallback rule. Example: sign-in code → SMS, then WhatsApp if SMS fails within 30 seconds.
+
+## 4. Inbox
+
+One inbox per person, in the member app, partner portal and union portal.
+- Tabs: **All**, **Messages** (conversations), **Updates** (notifications and broadcasts).
+- Unread badge in the top bar and tab bar, updated by polling every 30 seconds while visible.
+- Items show icon, title, first line, time, and a link to the related item.
+- Swipe or button to archive. Mark all as read.
+- Conversations: thread view, text and attachments (images and PDF, size-limited), read status, "We usually reply within…" note from the SLA.
+- Members cannot message partners or each other directly at launch (safety and spam). Partners reach members only through deals and approved broadcasts.
+
+## 5. Broadcasts
+
+### Who can send
+| Owner | Audience allowed | Approval |
+|---|---|---|
+| Platform staff | Anyone | Optional second approver (setting) |
+| Union admin | Own union's members (and branches below) | Platform approval by default (setting) |
+| Partner | Members who saved or used their deals, in aggregate, through deals channel only | Always reviewed. Off by default (setting). |
+
+### Building a broadcast
+1. **Name and category.**
+2. **Audience:** rules builder over member and partner fields, joined with AND or OR groups. Fields include union, branch, state, LGA, language, status, verified date, last active, purchases in the last N days, saved categories, tags, custom fields, partner type, tier, health band. Live count (cached, refreshed on change). Save as a segment for reuse. Exclusions (for example, "messaged in the last 3 days").
+3. **Channels:** in-app, email, or both. SMS, WhatsApp or push if enabled. The send screen shows estimated cost for paid channels.
+4. **Content** per channel and locale:
+   - In-app: title, body (short rich text), optional image, button (link to a deal, group buy, page or article).
+   - Email: subject, preheader, body (blocks: text, image, button, deal card), plain-text version generated and editable.
+   - SMS: 160-character counter, segment count, cost.
+   - WhatsApp: pick an approved template and fill its variables.
+   - Missing translations fall back to English, with a warning before sending.
+5. **Preview** as a sample recipient from the audience. **Send test** to yourself or a list.
+6. **Schedule:** now or later. Quiet hours (default 9pm to 7am) push sends to the next allowed time. Optional send in batches over N hours.
+7. **Approval** if required. Approvers see content, audience, count and cost. They can approve, reject with a note, or edit.
+
+### Sending pipeline
+1. At send time, the audience query is frozen into `broadcast_recipients` in chunks of 500 (job batch on the `bulk` queue).
+2. Each recipient is checked against preferences, suppressions, frequency caps (`messaging.max_marketing_per_week`) and channel availability (has email, has allowed push).
+3. One delivery job per recipient per channel on the `messages` queue, rate-limited per driver (setting, for example 20 emails per second).
+4. Provider webhooks update `deliveries` (delivered, opened, clicked, bounced, complained). Links are wrapped for click tracking (first-party redirect, no third-party trackers). Open tracking uses a pixel only in email and can be turned off.
+5. Broadcast stats update live on the broadcast page. Sending can be paused or cancelled; unsent deliveries stop.
+
+### Results
+Recipients, sent, delivered, opened, clicked, failed, unsubscribed per channel and locale, plus conversions (for example, group buy joins within 7 days) where the button links to a trackable item.
+
+## 6. Notification types
+
+Each module declares its notification types in the manifest:
+
+```php
+NotificationType::make('commerce.order.fulfilled')
+    ->category('transactional')
+    ->channels(['inapp', 'email'])          // defaults, owners can change optional ones
+    ->variables(['member.first_name', 'order.product', 'order.total', 'order.saved', 'order.receipt_url'])
+    ->template('commerce.order_fulfilled');  // default templates per locale ship with the module
+```
+
+Owners can edit templates and change which channels a type uses (except removing in-app from security, transactional and account types).
+
+Launch types (examples): `identity.code`, `identity.new_device`, `members.verified`, `members.rejected`, `members.recheck_due`, `commerce.order.fulfilled`, `commerce.order.failed`, `commerce.refund.sent`, `offers.saved_partner_new_deal`, `groupbuys.joined`, `groupbuys.target_met`, `groupbuys.missed`, `groupbuys.pickup_reminder`, `partners.application.received`, `partners.review.changes_requested`, `partners.live`, `partners.document_expiring`, `partners.health.warning`, `partners.invoice.issued`, `support.request.replied`, `support.request.solved`, `orgs.statement.ready`, `programmes.decision`.
+
+## 7. Preferences and consent
+
+- Preferences screen: categories × channels, with clear wording (ui-copy.md `messaging.prefs.*`). Non-optional categories are shown as "always on" with a reason.
+- Marketing categories (`deals`, `union_news`, `programmes`) need consent, recorded in `consents` with the wording version. Asked once during joining, in plain words, not pre-ticked.
+- Every marketing email has one-click unsubscribe (`List-Unsubscribe` and `List-Unsubscribe-Post` headers) and a footer link to preferences. SMS marketing includes "Reply STOP to stop" where the provider supports it.
+- Unsubscribes, bounces and complaints go to `suppressions` and are honoured across all broadcasts.
+
+## 8. Deliverability and cost
+
+- Email: SPF, DKIM and DMARC set up through the installer checklist (DEPLOYMENT.md §6). Separate sending subdomains for transactional and marketing mail. Hard bounces suppressed at once; soft bounces after 3.
+- SMS: sender ID registered with the provider. Templates for codes kept short. DND (do-not-disturb) rules respected through the provider's transactional route.
+- Daily spend caps per paid channel (setting). Sending stops and owners are alerted when a cap is reached.
+- Delivery costs recorded per delivery for reporting.
+
+## 9. WhatsApp
+
+- Uses the official WhatsApp Business Platform through a driver (Meta Cloud API directly or a business solution provider).
+- Inbound messages run through flows (ARCHITECTURE.md §14) or open a help request.
+- Outside the 24-hour customer service window, only approved templates can be sent. Templates are created in the admin panel, submitted for approval through the driver, and their status is synced.
+- Opt-in is recorded before any non-transactional WhatsApp message.
+
+## 10. Acceptance checks
+
+| ID | Check |
+|---|---|
+| MSG-01 | A member sees a new receipt in the inbox within 30 seconds of payment, with the unread badge updated. |
+| MSG-03 | A union admin's broadcast to one branch waits for platform approval, then sends in-app and by email only to verified members of that branch who allow `union_news`. |
+| MSG-04 | Turning off `deals` emails stops deal broadcasts by email but not receipts. |
+| MSG-05 | A hard-bounced email address is suppressed and skipped by the next broadcast. |
+| MSG-06 | With SMS turned off for broadcasts, the channel cannot be picked in the builder. |
+| MSG-07 | A member can buy data entirely in WhatsApp using a payment link and gets the receipt in WhatsApp and in-app. |
