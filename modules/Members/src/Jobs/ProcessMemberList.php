@@ -31,7 +31,7 @@ use Throwable;
  * flag, the mapped cells encrypted. Problems are kept as row numbers and problem
  * names (the first 50); a staff number seen on an earlier row is a duplicate and
  * the first row is kept. Too many rows or an unreadable file fails the list and
- * keeps no rows. The file then expires FILE_KEEP_DAYS after processing. Cell
+ * keeps no rows. The file then expires members.lists.file_keep_days after processing. Cell
  * values never reach logs, errors or the audit log.
  */
 final class ProcessMemberList implements ShouldBeUnique, ShouldQueue
@@ -39,9 +39,6 @@ final class ProcessMemberList implements ShouldBeUnique, ShouldQueue
     use Queueable;
 
     public const int BATCH = 500;
-
-    /** Days the uploaded file is kept after processing (S3.05 makes it the setting members.lists.file_keep_days). */
-    public const int FILE_KEEP_DAYS = 30;
 
     public const int STAFF_NO_MAX = 30;
 
@@ -77,7 +74,7 @@ final class ProcessMemberList implements ShouldBeUnique, ShouldQueue
         $list->refresh();
         $media = $list->media;
         if ($media instanceof Media) {
-            $media->expireAt(($list->processed_at ?? CarbonImmutable::now())->addDays(self::FILE_KEEP_DAYS));
+            $media->expireAt(($list->processed_at ?? CarbonImmutable::now())->addDays(self::fileKeepDays()));
         }
 
         $uploader = $list->uploader;
@@ -212,6 +209,13 @@ final class ProcessMemberList implements ShouldBeUnique, ShouldQueue
             'valid_count' => 0,
             'processed_at' => CarbonImmutable::now(),
         ])->save();
+    }
+
+    private static function fileKeepDays(): int
+    {
+        $days = setting('members.lists.file_keep_days');
+
+        return is_int($days) && $days > 0 ? $days : 30;
     }
 
     private static function maxRows(): int

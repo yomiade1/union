@@ -16,4 +16,20 @@ enum ListProblem: string
     case SurnameMissing = 'surname_missing';
     case TooManyRows = 'too_many_rows';
     case Unreadable = 'unreadable';
+
+    /**
+     * The words for a row problem in the report (members.lists.problems.*).
+     */
+    public function label(): string
+    {
+        return __('members.lists.problems.'.$this->value);
+    }
+
+    /**
+     * Why a whole list failed (members.lists.failed.*); :max is the row limit.
+     */
+    public function failureMessage(int $maxRows): string
+    {
+        return __('members.lists.failed.'.$this->value, ['max' => number_format($maxRows)]);
+    }
 }

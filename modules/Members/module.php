@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Members\Jobs\RemindListReupload;
 use Modules\Members\MembersServiceProvider;
 use Modules\Members\Panels\Union\Resources\MemberListResource;
 use Modules\Members\Settings\Schema;
@@ -31,10 +32,14 @@ return [
         'members.lists.manage',
         'members.settings.manage',
     ],
-    'notifications' => ['members.union_suggested', 'members.list.processed'],
+    'notifications' => ['members.union_suggested', 'members.list.processed', 'members.list.reupload_due'],
+    'schedule' => [
+        ['job' => RemindListReupload::class, 'cron' => '40 7 * * *', 'timezone' => 'Africa/Lagos'],
+    ],
     'help_keys' => [
         'members.welcome', 'members.home', 'members.deals', 'members.card', 'members.wallet', 'members.me',
         'members.join.union',
         'members.union.lists', 'members.union.lists.upload', 'members.union.lists.map',
+        'members.union.lists.report',
     ],
 ];

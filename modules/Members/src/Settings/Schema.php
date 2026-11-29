@@ -31,6 +31,12 @@ final class Schema implements SettingsSchema
             // Most rows a member list may have; a longer list fails (S3.04).
             self::make('members.lists.max_rows', 'members.lists')->type(SettingType::Integer)->default(200000)
                 ->rules(['min:1000', 'max:1000000']),
+            // Days an uploaded list file is kept after processing, then purged (S3.05).
+            self::make('members.lists.file_keep_days', 'members.lists')->type(SettingType::Integer)->default(30)
+                ->rules(['min:1', 'max:90']),
+            // Months after a list comes into use before the union is asked for a fresh one; 0 = no reminders (S3.05).
+            self::make('members.lists.reupload_months', 'members.lists')->type(SettingType::Integer)->default(6)
+                ->rules(['min:0', 'max:24'])->scopes(self::UNION_LEVELS)->lockable(),
         ];
     }
 

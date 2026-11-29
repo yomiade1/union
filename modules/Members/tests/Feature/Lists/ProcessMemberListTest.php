@@ -188,6 +188,15 @@ it('sets the file to expire 30 days after processing', function () {
     expect(Media::query()->sole()->expires_at?->equalTo(now()->addDays(30)->startOfSecond()))->toBeTrue();
 });
 
+it('keeps the file for members.lists.file_keep_days', function () {
+    $this->freezeTime();
+    app(UpdateSetting::class)->handle('system', 'members.lists.file_keep_days', 7);
+
+    processList($this->admin, $this->tree['union'], "Staff no,Surname\n1,A\n", new ListMapping(staffNo: 0, surname: 1));
+
+    expect(Media::query()->sole()->expires_at?->equalTo(now()->addDays(7)->startOfSecond()))->toBeTrue();
+});
+
 it('inserts rows 500 at a time', function () {
     $csv = "Staff no,Surname\n";
     foreach (range(1, 1200) as $n) {

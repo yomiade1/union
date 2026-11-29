@@ -102,7 +102,7 @@ The platform is a data controller under the **Nigeria Data Protection Act 2023 (
 | Data | Kept for (default, setting) |
 |---|---|
 | Payslip photos | Deleted 30 days after the verification decision |
-| Member list uploads (raw rows) | Replaced and purged when the next list is processed; file deleted after 30 days |
+| Member list uploads (raw rows) | As built (S3.05): rows deleted at once when the next list is put into use (the old list becomes `replaced`) or the list is discarded; the file expires then too, and otherwise `members.lists.file_keep_days` (30) after it is read. Only the union's own screens show the file name; the report shows row numbers and problem names, never cell values. The union is reminded to upload a fresh list every `members.lists.reupload_months` (6) |
 | Sign-in codes | 24 hours |
 | Orders, payments, ledger, invoices | 6 years after the transaction year (tax and accounting), then deleted |
 | Partner business check records | 6 years after offboarding |

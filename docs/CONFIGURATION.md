@@ -223,6 +223,8 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `members.retired_access` | true: retired members keep member access; off, they count as lapsed. Platform and union, lockable at the platform (S3.02) | union |
 | `members.lists.max_upload_mb` | 10 (1–50) MB, largest member list file a union may upload (S3.04) | platform |
 | `members.lists.max_rows` | 200000 (1000–1000000) rows; a longer list fails with "too many rows" and keeps none (S3.04) | platform |
+| `members.lists.file_keep_days` | 30 (1–90) days an uploaded list file is kept after it is read, then purged by `PurgeExpiredMedia` (S3.05) | platform |
+| `members.lists.reupload_months` | 6 (0–24) months after a list comes into use before the people who manage lists are asked for a fresh one, then again each period; 0 = no reminders (S3.05) | platform, union (lockable) |
 | `members.referral_reward_kobo` | 20000 | platform |
 | `members.family_max` | 4 | union |
 | `identity.app_pin_enabled` | true (members may turn on an app PIN; off hides the row, 404s the PIN routes and never asks) | platform |

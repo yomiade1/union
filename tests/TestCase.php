@@ -27,6 +27,10 @@ use Modules\Identity\Models\User;
 use Modules\Identity\Support\Reauthentication;
 use Modules\Members\Enums\MemberStatus;
 use Modules\Members\Models\Member;
+use Modules\Members\Models\MemberList;
+use Modules\Members\Models\MemberListRow;
+use Modules\Members\Support\PersonName;
+use Modules\Members\Support\StaffNumber;
 use Modules\Messaging\Sms\Drivers\FakeSmsDriver;
 use Modules\Orgs\Actions\CreateOrganisation;
 use Modules\Orgs\Data\OrganisationData;
@@ -304,5 +308,42 @@ abstract class TestCase extends BaseTestCase
         $this->asMember($member->user()->firstOrFail());
 
         return $member;
+    }
+
+    /**
+     * A processed member list for $org with rows made directly (no file): each row is
+     * [staff number, surname, first name?, branch?, retired?]. Active lists get effective_at now.
+     *
+     * @param  list<array{0: string, 1: string, 2?: ?string, 3?: ?string, 4?: bool}>  $rows
+     */
+    protected function memberList(Organisation $org, array $rows, string $status = 'active'): MemberList
+    {
+        $union = $org->union() ?? $org;
+        $list = MemberList::factory()->create([
+            'organisation_id' => $org->id,
+            'status' => $status,
+            'row_count' => count($rows),
+            'valid_count' => count($rows),
+            'processed_at' => now(),
+            'effective_at' => $status === 'active' ? now() : null,
+        ]);
+
+        foreach (array_values($rows) as $i => $row) {
+            $firstName = isset($row[2]) ? PersonName::normalise($row[2]) : '';
+            $branch = isset($row[3]) ? PersonName::normalise($row[3]) : '';
+            MemberListRow::factory()->create([
+                'member_list_id' => $list->id,
+                'organisation_id' => $org->id,
+                'row_number' => $i + 2,
+                'staff_no_hash' => StaffNumber::hash($row[0], $union),
+                'surname_norm' => PersonName::normalise($row[1]),
+                'first_name_norm' => $firstName === '' ? null : $firstName,
+                'branch_ref' => $branch === '' ? null : $branch,
+                'retired' => $row[4] ?? false,
+                'raw' => ['staff_no' => $row[0], 'surname' => $row[1]],
+            ]);
+        }
+
+        return $list;
     }
 }
