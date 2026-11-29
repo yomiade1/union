@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Identity\Support;
 
 use App\Support\Modules\ModuleRegistry;
+use Modules\Identity\Enums\RoleContext;
 
 /**
  * Plain-language names for permissions, from each module's lang file
@@ -23,24 +24,46 @@ final readonly class PermissionLabels
     }
 
     /**
-     * Declared permissions by module label, each permission => its label.
+     * Declared permissions by module label, each permission => its label. A role
+     * for a context other than the platform may only hold that context's
+     * permissions (organisation: the manifests' org_permissions; partner: none yet).
      *
      * @return array<string, array<string, string>>
      */
-    public function grouped(): array
+    public function grouped(RoleContext $context = RoleContext::Platform): array
     {
         $groups = [];
         foreach ($this->modules->enabled() as $manifest) {
-            if ($manifest->permissions === []) {
+            $permissions = match ($context) {
+                RoleContext::Platform => $manifest->permissions,
+                RoleContext::Organisation => $manifest->orgPermissions,
+                RoleContext::Partner => [],
+            };
+            if ($permissions === []) {
                 continue;
             }
             $label = trans()->has($manifest->label) ? (string) __($manifest->label) : $manifest->name;
-            foreach ($manifest->permissions as $permission) {
+            foreach ($permissions as $permission) {
                 $groups[$label][$permission] = $this->label($permission);
             }
         }
 
         return $groups;
+    }
+
+    /**
+     * Every permission a role for the context may hold.
+     *
+     * @return list<string>
+     */
+    public function allowed(RoleContext $context): array
+    {
+        $allowed = [];
+        foreach ($this->grouped($context) as $permissions) {
+            array_push($allowed, ...array_keys($permissions));
+        }
+
+        return $allowed;
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Modules\Identity\Panels\Admin\Resources;
 
 use BackedEnum;
 use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -17,6 +18,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
+use Modules\Identity\Enums\RoleContext;
 use Modules\Identity\Panels\Admin\Reauth;
 use Modules\Identity\Panels\Admin\Resources\RoleResource\Pages\CreateRole;
 use Modules\Identity\Panels\Admin\Resources\RoleResource\Pages\EditRole;
@@ -26,8 +28,10 @@ use Modules\Identity\Support\Roles;
 use Spatie\Permission\Models\Role;
 
 /**
- * Platform roles and their permissions, as a matrix grouped by module
- * (identity.roles.manage). The Owner role always holds every permission.
+ * Roles and their permissions, as a matrix grouped by module
+ * (identity.roles.manage). The Owner role always holds every permission. A role
+ * is for platform staff or for unions and branches (chosen when it is made); the
+ * matrix of an organisation role lists only the manifests' org_permissions.
  */
 final class RoleResource extends Resource
 {
@@ -70,10 +74,11 @@ final class RoleResource extends Resource
     public static function form(Schema $schema): Schema
     {
         $sections = [];
-        foreach (app(PermissionLabels::class)->grouped() as $module => $permissions) {
+        foreach (array_keys(app(PermissionLabels::class)->grouped()) as $module) {
             $sections[] = CheckboxList::make(self::field($module))
                 ->label($module)
-                ->options($permissions)
+                ->options(fn (Get $get): array => app(PermissionLabels::class)->grouped(self::context($get))[$module] ?? [])
+                ->visible(fn (Get $get): bool => (app(PermissionLabels::class)->grouped(self::context($get))[$module] ?? []) !== [])
                 ->columns(2)
                 ->live()
                 ->bulkToggleable();
@@ -82,6 +87,18 @@ final class RoleResource extends Resource
         return $schema->components([
             Section::make()->schema([
                 TextInput::make('name')->label(__('identity.roles.name'))->required()->maxLength(80),
+                Select::make('context')->label(__('identity.roles.context'))
+                    ->helperText(__('identity.roles.context_hint'))
+                    ->native()
+                    ->options([
+                        RoleContext::Platform->value => __('identity.roles.contexts.platform'),
+                        RoleContext::Organisation->value => __('identity.roles.contexts.organisation'),
+                    ])
+                    ->default(RoleContext::Platform->value)
+                    ->selectablePlaceholder(false)
+                    ->required()
+                    ->live()
+                    ->disabledOn('edit'),
                 Text::make(fn (Get $get): string => app(PermissionLabels::class)->summary(self::selected($get)))
                     ->key('summary'),
             ]),
@@ -96,6 +113,8 @@ final class RoleResource extends Resource
             ->defaultSort('name')
             ->columns([
                 TextColumn::make('name')->label(__('identity.roles.name'))->searchable(),
+                TextColumn::make('context')->label(__('identity.roles.context'))->badge()
+                    ->formatStateUsing(fn (Role $record): string => __('identity.roles.contexts.'.RoleContext::of($record)->value)),
                 TextColumn::make('summary')->label(__('identity.roles.can'))->wrap()
                     ->state(fn (Role $record): string => $record->name === Roles::OWNER
                         ? __('identity.roles.owner_summary')
@@ -155,6 +174,28 @@ final class RoleResource extends Resource
         }
 
         return array_values(array_unique($chosen));
+    }
+
+    /**
+     * The context chosen in the form (create) or stored on the role (edit).
+     */
+    public static function context(Get $get): RoleContext
+    {
+        $value = $get('context');
+
+        return is_string($value) ? (RoleContext::tryFrom($value) ?? RoleContext::Platform) : RoleContext::Platform;
+    }
+
+    /**
+     * The context chosen in submitted form data.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function contextFrom(array $data): RoleContext
+    {
+        $value = $data['context'] ?? null;
+
+        return is_string($value) ? (RoleContext::tryFrom($value) ?? RoleContext::Platform) : RoleContext::Platform;
     }
 
     /**

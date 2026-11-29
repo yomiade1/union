@@ -174,15 +174,12 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.welcome.title` | Union members save more, every day. |
 | `members.welcome.body` | Cheaper airtime, medicine, food and transport. Free for members of partner unions. |
 | `members.welcome.language` | Choose your language |
+| `members.welcome.fact_bills` | Airtime, data and bills for less |
+| `members.welcome.fact_deals` | Deals at shops near you |
+| `members.welcome.fact_group` | Buy together, pay less |
+| `members.welcome.change_language` | Change language |
 | `members.welcome.start` | Get started |
 | `members.welcome.have_account` | I already have an account |
-| `members.phone.title` | What's your phone number? |
-| `members.phone.body` | We'll text you a 6-digit code to check it's you. |
-| `members.phone.button` | Send code |
-| `members.code.title` | Enter the code |
-| `members.code.sent_to` | Sent to :phone |
-| `members.code.resend_in` | Send a new code in :time |
-| `members.code.by_whatsapp` | Send by WhatsApp instead |
 | `members.union.title` | Which union are you in? |
 | `members.union.search` | Search for your union |
 | `members.union.missing` | My union is not here |
@@ -221,6 +218,23 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.card.ready` | Ready to show |
 | `members.card.ready_body` | Codes for the deals you saved. Open one at the till. |
 | `members.home.hello` | Hello, :name |
+| `members.home.hello_anon` | Hello |
+| `members.home.empty` | Your savings show here once you start using deals. |
+| `members.tabs.home`, `.deals`, `.card`, `.wallet`, `.me` | Home, Deals, Card, Wallet, Me |
+| `members.deals.title` | Deals |
+| `members.deals.empty` | Deals for your union show here soon. |
+| `members.card.empty` | Your member card shows here once your union confirms you. |
+| `members.wallet.title` | Wallet |
+| `members.wallet.empty` | Your wallet balance and history show here. |
+| `members.me.settings` | Settings |
+| `members.me.language` | Language |
+| `members.me.appearance` | Appearance |
+| `members.me.theme.auto`, `.light`, `.dark` | Match my phone, Light, Dark |
+| `members.me.theme.save` | Save appearance |
+| `members.me.sign_out` | Sign out |
+| `identity.devices.count` | Signed in on :count devices (1: "Signed in on 1 device") |
+| `core.offline.title` | You're offline |
+| `core.offline.body` | Check your data or Wi-Fi, then try again. |
 | `members.home.saved_month` | You saved this month |
 | `members.home.saved_total` | :amount saved since you joined |
 | `members.home.pay_less` | Pay less for |
@@ -288,6 +302,34 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `groupbuys.pickup.title` | Your pickup pass |
 | `groupbuys.pickup.body` | Show this at the union office when you collect. |
 
+### Organisations (`orgs.*`)
+| Key | English |
+|---|---|
+| `orgs.apply.title` | Bring :brand to your union |
+| `orgs.apply.body` | Tell us about your union. It takes about 3 minutes. We'll reply by email within :days working days. |
+| `orgs.apply.can_act` | I can act for this union |
+| `orgs.apply.button` | Send application |
+| `orgs.apply.sent_title` | Application sent |
+| `orgs.apply.sent` | Thanks. We've got your application. We'll reply by email within :days working days. |
+| `orgs.apply.errors.name` | Enter the union name |
+| `orgs.apply.errors.state` | Choose a state |
+| `orgs.apply.errors.contact_email_format` | Enter an email address like name@example.com |
+| `orgs.apply.errors.can_act` | Tick the box to say you can act for this union |
+| `orgs.applications.approve_effect` | We add the union, and email :contact an invitation to be its union admin. The union stays in set-up until they accept the union agreement. |
+| `orgs.applications.reject_effect` | We email the contact with your reason. This cannot be undone. |
+| `orgs.errors.email_other_account` | This email is already used by another kind of account. |
+| `orgs.members.invite` | Invite admin |
+| `orgs.members.invite_send` | Send invitation (the invite form's button; `identity.staff.invite_send` on the staff list) |
+| `orgs.agreement.title` | Accept the union agreement |
+| `orgs.agreement.placeholder` | The full union agreement is still being written. We'll send it to you before your members can join. By accepting, you agree to work with us on the terms we discussed. |
+| `orgs.agreement.name` | Type your full name to sign |
+| `orgs.agreement.confirm` | I accept the union agreement for :union |
+| `orgs.agreement.button` | Accept and continue |
+| `orgs.agreement.waiting` | An admin of :union needs to accept the agreement first. |
+| `orgs.union.dashboard.empty` | Your dashboard fills up as members join. Member approvals start here in the next update. |
+
+The rest of the form labels, hints and errors, and the review screen copy, are in `modules/Orgs/lang/en/orgs.php` (`orgs.apply.*`, `orgs.applications.*`, `orgs.mail.*`).
+
 ### Partners (`partners.*`)
 | Key | English |
 |---|---|
@@ -333,7 +375,67 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `identity.devices.this` | This device |
 | `identity.devices.sign_out_all` | Sign out everywhere |
 | `identity.devices.unknown` | See a device you don't know? Sign out everywhere, then contact us. We will never call to ask for your code. |
+| `identity.devices.active_now` | :device · Active now |
+| `identity.devices.last_used` | Last used :date |
+| `identity.devices.sign_out` | Sign out |
+| `identity.devices.signed_out_one` | Signed out of :device. |
+| `identity.devices.signed_out_others` | Signed out on all other devices. |
+| `identity.devices.signed_out_here` | You were signed out on this device. |
+| `identity.sms.new_device` | :brand: new sign-in on :device at :time. Not you? In the app go to Me, then Security and devices, and choose Sign out everywhere. |
 | `identity.pin.label` | App PIN |
 | `identity.pin.hint` | Ask for a 4-digit PIN when the app opens |
-| `identity.code.never_call` | We will never call to ask for this code. Do not share it with anyone. |
+| `identity.pin.on` | On |
+| `identity.pin.off` | Off |
+| `identity.pin.new` | New PIN |
+| `identity.pin.confirm` | Type it again |
+| `identity.pin.current` | Current PIN |
+| `identity.pin.save` | Save PIN |
+| `identity.pin.turn_off` | Turn off app PIN |
+| `identity.pin.saved` | Your app PIN is on. |
+| `identity.pin.removed` | Your app PIN is off. |
+| `identity.pin.set_new` | Set a new PIN. |
+| `identity.pin.never_share` | Never tell anyone your PIN. We will never ask for it. |
+| `identity.pin.errors.length` | Enter 4 to 6 numbers |
+| `identity.pin.errors.weak` | Choose a PIN that is harder to guess |
+| `identity.pin.errors.mismatch` | The two PINs do not match |
+| `identity.unlock.title` | Enter your app PIN |
+| `identity.unlock.button` | Unlock |
+| `identity.unlock.forgot` | Forgot your PIN? Sign in with a code |
+| `identity.unlock.wrong` | That PIN is not right. You have :count tries left. |
+| `identity.phone.title` | What's your phone number? |
+| `identity.phone.body` | We'll text you a :length-digit code to check it's you. |
+| `identity.phone.label` | Phone number |
+| `identity.phone.hint` | Like 0803 412 7756 |
+| `identity.phone.button` | Send code |
+| `identity.phone.empty` | Enter your phone number |
 | `identity.phone.never_ask` | We will never ask for your bank PIN, card PIN or password. |
+| `identity.code.title` | Enter the code |
+| `identity.code.sent_to` | Sent to :phone |
+| `identity.code.change` | Change number |
+| `identity.code.label` | :length-digit code |
+| `identity.code.resend_in` | Send a new code in :time |
+| `identity.code.resend` | Send a new code |
+| `identity.code.by_whatsapp` | Send by WhatsApp instead |
+| `identity.code.never_call` | We will never call to ask for this code. Do not share it with anyone. |
+| `identity.code.button` | Continue |
+| `identity.code.empty` | Enter the code we sent you |
+| `identity.code.numbers_only` | The code is numbers only. Check the text message and try again. |
+| `identity.code.resent` | We sent you a new code. |
+| `identity.code.sent_whatsapp` | We sent the code to your WhatsApp. |
+
+Sign-in code messages (`identity.codes.refused.*` when a code is not sent, `identity.codes.failed.*` when it is not accepted; one key per reason in `CodeRefusal` and `CodeFailure`):
+
+| Key | English |
+|---|---|
+| `identity.codes.refused.region_not_allowed` | Enter a Nigerian mobile number |
+| `identity.codes.refused.not_mobile` | Enter a mobile number. We cannot send a code to a landline. |
+| `identity.codes.refused.resend_too_soon` | Wait :count seconds, then ask for a new code. |
+| `identity.codes.refused.daily_cap_phone`, `.range_limited` | You've asked for a lot of codes today. Try again tomorrow, or contact us. |
+| `identity.codes.refused.ip_limited`, `identity.codes.failed.too_many_checks` | You've tried too many times. Wait :count minutes, then try again. |
+| `identity.codes.refused.sms_unavailable`, `.channel_unavailable` | We cannot send codes right now. Try again in a few minutes. If it keeps happening, contact us. |
+| `identity.codes.failed.no_code` | We do not have a code for this number. Send a new code. |
+| `identity.codes.failed.expired` | That code has expired. We can send you a new one. |
+| `identity.codes.failed.wrong` | That code is not right. Check the text message and try again. |
+| `identity.codes.failed.too_many_attempts` | You've tried too many times. Send a new code. |
+| `identity.codes.failed.account_suspended` | Your account is paused. Contact us to find out why. |
+| `identity.codes.failed.account_closed`, `.not_member_account` | You cannot sign in here with this number. Contact us if you think you should be able to. |

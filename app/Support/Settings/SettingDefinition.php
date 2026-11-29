@@ -21,6 +21,9 @@ final class SettingDefinition
     /** @var list<mixed> */
     public private(set) array $rules = [];
 
+    /** @var list<mixed> */
+    public private(set) array $itemRules = [];
+
     /** @var list<string> */
     public private(set) array $options = [];
 
@@ -75,6 +78,16 @@ final class SettingDefinition
     public function rules(array $rules): self
     {
         $this->rules = $rules;
+
+        return $this;
+    }
+
+    /**
+     * @param  list<mixed>  $rules  Laravel validation rules for each item of a list, added after the type's item rules
+     */
+    public function itemRules(array $rules): self
+    {
+        $this->itemRules = $rules;
 
         return $this;
     }
@@ -205,7 +218,7 @@ final class SettingDefinition
         };
 
         $value = [$presence, ...$this->type->baseRules(), ...$this->rules];
-        $items = $this->type->itemRules();
+        $items = [...$this->type->itemRules(), ...$this->itemRules];
 
         if ($this->options !== []) {
             if ($this->type === SettingType::MultiSelect) {

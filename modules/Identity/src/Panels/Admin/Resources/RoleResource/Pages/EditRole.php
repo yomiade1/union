@@ -7,6 +7,7 @@ namespace Modules\Identity\Panels\Admin\Resources\RoleResource\Pages;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Identity\Actions\SaveRole;
+use Modules\Identity\Enums\RoleContext;
 use Modules\Identity\Panels\Admin\Reauth;
 use Modules\Identity\Panels\Admin\Resources\RoleResource;
 use Modules\Identity\Panels\Admin\Resources\StaffResource;
@@ -30,7 +31,9 @@ final class EditRole extends EditRecord
         $record = $this->getRecord();
         $permissions = $record instanceof Role ? array_values(array_filter($record->permissions()->pluck('name')->all(), is_string(...))) : [];
 
-        return ['name' => $data['name'] ?? '', ...RoleResource::permissionState($permissions)];
+        $context = $record instanceof Role ? RoleContext::of($record) : RoleContext::Platform;
+
+        return ['name' => $data['name'] ?? '', 'context' => $context->value, ...RoleResource::permissionState($permissions)];
     }
 
     /**

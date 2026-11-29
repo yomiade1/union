@@ -35,13 +35,37 @@ Interface: `catalogue(type): Product[]`, `validate(type, customerRef): Customer`
 - Low float alert when provider balance drops below a setting.
 - Network detection from number prefix, with the member able to override (ported numbers).
 
-## 4. SMS (`Messaging\Channels\Sms`)
+## 4. SMS (`Modules\Messaging\Sms`)
 
-Interface: `send(to, text, route): Result`, `parseDeliveryReport(Request)`.
+Built in M2 (S2.01, ADR-025).
 
-| Candidates | Use |
+```php
+interface SmsDriver
+{
+    public function name(): string;
+    public function send(SmsMessage $message): SmsResult;              // never throws for a provider refusal
+    public function parseDeliveryReport(Request $request): ?SmsDeliveryReport; // null when the signature or body is not valid
+    public function health(): HealthResult;
+}
+```
+
+- `SmsMessage`: `to` (E.164), `text` (1–480 characters), `route` (`SmsRoute::Transactional` or `Marketing`).
+- `SmsResult`: `sent`, `providerRef`, `error` (`not_configured`, `timeout`, `http_5xx`, `http_{status}`, `no_message_id`).
+- `SmsManager` picks the driver in `messaging.sms.driver`. The `fake` driver records messages and is refused in production (`SmsNotConfigured`).
+- `SmsSender::send($toE164, $text, $route)` is the only way to send. It stops at `messaging.sms.daily_cap` messages a day (Africa/Lagos day; `SmsCapReached`), counts only messages the driver accepted, and logs `sms.sent` or `sms.failed` with the driver, the route, a masked number and the provider reference. Never the text. `available()` says whether a send would be refused.
+- `Modules\Messaging\Jobs\SendSms` sends from the queue, encrypted (the text can hold a code). It retries a timeout or a provider 5xx (3 tries, after 5 s and 30 s) and nothing else.
+- `SmsChannel` is a Laravel notification channel: `toSms($notifiable)` text to `routeNotificationFor('sms')`.
+- Locally, `php artisan sms:fake-outbox` prints the fake driver's last 20 messages (local only).
+
+| Driver | Use |
 |---|---|
-| Termii, Africa's Talking | Primary and fallback. Transactional (DND-exempt) route for codes. |
+| `fake` | Default. Tests and local work. Nothing is sent. |
+| `termii` | First real driver. Codes go by Termii's `dnd` channel (reaches DND numbers; Termii must turn it on for the account), marketing by `generic` (not delivered to DND numbers, and not to MTN numbers from 8 pm to 8 am). |
+| Africa's Talking | Candidate second driver, behind the same interface. |
+
+Termii (checked against developers.termii.com in S2.01): `POST {base_url}/api/sms/send` with JSON `api_key`, `to` (international form without `+`), `from` (sender ID), `sms`, `type: plain`, `channel`; the reply has `message_id` (and `message_id_str`, which the driver prefers). `GET {base_url}/api/get-balance?api_key=…` gives `balance` and `currency` for the health check. Event reports are signed in `X-Termii-Signature` with HMAC SHA512 of the body and the account's secret key; `DELIVERED` maps to delivered, `Message Failed`, `Rejected`, `Expired` and `DND Active on Phone Number` to failed, anything else to unknown. The base URL is shown on each account's Termii dashboard. There is no route for reports until the `deliveries` table (M8).
+
+Settings (`messaging.sms.*`): `driver`, `sender_id`, `termii.base_url`, `termii.api_key` (secret), `termii.secret_key` (secret), `timeout_seconds`, `daily_cap`. See [CONFIGURATION.md](CONFIGURATION.md) §14.
 
 ## 5. Email (`Messaging\Channels\Email`)
 

@@ -85,3 +85,12 @@ it('refuses suspended staff at sign-in', function () {
 
     expect(auth()->check())->toBeFalse();
 });
+
+it('writes no audit entry for a member sign-in but records when they were last seen', function () {
+    $member = $this->member();
+
+    auth()->login($member);
+
+    expect(AuditEntry::query()->where('action', 'identity.signin.succeeded')->count())->toBe(0)
+        ->and($member->refresh()->last_seen_at)->not->toBeNull();
+});

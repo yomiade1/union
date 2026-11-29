@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Support\Money\Money;
+use App\Support\Phone\PhoneNumber;
 use App\Support\Settings\SettingScope;
 use App\Support\Settings\SettingsRepository;
 
@@ -56,5 +57,20 @@ if (! function_exists('csp_nonce')) {
     function csp_nonce(): string
     {
         return app(App\Support\Security\CspNonce::class)->value();
+    }
+}
+
+if (! function_exists('phone_display')) {
+    /**
+     * A stored E.164 number for people to read: 0803 412 7756, or the international
+     * form for numbers from other countries. Empty for null.
+     */
+    function phone_display(?string $e164): string
+    {
+        if ($e164 === null || $e164 === '') {
+            return '';
+        }
+
+        return PhoneNumber::tryParse($e164)?->display() ?? $e164;
     }
 }

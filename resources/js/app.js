@@ -121,6 +121,19 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // <form x-data="autoSubmit">: sends the form as soon as one of its controls
+    // changes (a language select, the appearance radios). The form keeps a visible
+    // submit button for people without JavaScript.
+    Alpine.data('autoSubmit', () => ({
+        init() {
+            this.onChange = () => this.$el.requestSubmit();
+            this.$el.addEventListener('change', this.onChange);
+        },
+        destroy() {
+            this.$el.removeEventListener('change', this.onChange);
+        },
+    }));
+
     // Light, dark or follow the device. Sets <html data-theme> and the `theme`
     // cookie, so the next page is served in the same theme.
     Alpine.data('themeToggle', () => ({
@@ -145,3 +158,10 @@ function updateOfflineBars() {
 window.addEventListener('online', updateOfflineBars);
 window.addEventListener('offline', updateOfflineBars);
 document.addEventListener('DOMContentLoaded', updateOfflineBars);
+
+// The member app's service worker (/sw.js): the app shell and the offline page.
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+    });
+}

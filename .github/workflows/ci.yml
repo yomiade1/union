@@ -73,6 +73,11 @@ jobs:
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
           restore-keys: composer-${{ runner.os }}-
 
+      # Without a .env the app boots as production during package:discover
+      # and refuses to start (no HASH_KEY). The local example file avoids that.
+      - name: Local environment file
+        run: cp .env.example .env
+
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
@@ -88,6 +93,7 @@ jobs:
       - name: Test environment file
         run: |
           cp .env.testing.example .env.testing
+          php artisan key:generate --ansi
           php artisan key:generate --env=testing --ansi
 
       - name: Gate
@@ -108,6 +114,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      # The Filament panel themes import CSS from vendor/filament, so the
+      # build needs the PHP packages on disk (no scripts, no autoloader).
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Install PHP packages for their CSS
+        run: composer install --no-interaction --prefer-dist --no-progress --no-dev --no-scripts --no-autoloader --ignore-platform-req=ext-*
 
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
@@ -192,6 +208,11 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Layer sizes (for the record)
+        run: |
+          docker history --no-trunc --format '{{.Size}}\t{{.CreatedBy}}' app:test | cut -c1-200
+          docker run --rm --entrypoint sh app:test -c 'du -sh /var/www/html/vendor /var/www/html/public /usr/local/lib/php /usr/lib 2>/dev/null || true'
+
       - name: Image size (at most 300 MB)
         run: |
           size=$(docker image inspect app:test --format '{{.Size}}')
@@ -210,6 +231,10 @@ jobs:
           for ext in pdo_pgsql redis intl bcmath gd pcntl; do
             grep -qx "${ext}" modules.txt || { echo "Missing PHP extension: ${ext}" >&2; exit 1; }
           done
+          docker run --rm app:test php -r 'exit(function_exists("imagewebp") ? 0 : 1);' || { echo "gd has no WebP" >&2; exit 1; }
+          docker run --rm app:test php -r 'exit(defined("PASSWORD_ARGON2ID") ? 0 : 1);' || { echo "No Argon2id" >&2; exit 1; }
+          docker run --rm app:test php -r 'exit(str_contains(Locale::getDisplayName("yo", "yo"), "Yor") ? 0 : 1);' || { echo "intl has no Yoruba data" >&2; exit 1; }
+          docker run --rm --entrypoint sh app:test -c 'command -v healthcheck-horizon && command -v healthcheck-schedule' || { echo "Missing health check scripts" >&2; exit 1; }
 
       - name: Scan for critical vulnerabilities with a fix
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0

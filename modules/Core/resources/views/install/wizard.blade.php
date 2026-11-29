@@ -110,6 +110,49 @@
             <x-ui.button variant="ghost" wire:click="skipMail">{{ __('core.install.mail.skip') }}</x-ui.button>
             <x-ui.button variant="ghost" wire:click="back">{{ __('core.install.back') }}</x-ui.button>
         </div>
+    @elseif ($step === 'sms' && $sms !== null)
+        <p class="muted">{{ __('core.install.sms.body') }}</p>
+        <form wire:submit="saveSms" class="stack">
+            <x-ui.field id="smsProvider" :label="__('core.install.sms.provider')">
+                <x-ui.select wire:model.live="smsProvider" :options="$smsProviders" :selected="$smsProvider" />
+            </x-ui.field>
+            @if ($smsProvider === 'termii')
+                <x-ui.field id="smsApiKey" :label="__('core.install.sms.api_key')" :hint="$sms['api_key_set'] ? __('core.install.sms.api_key_saved') : null">
+                    <x-ui.input type="password" wire:model="smsApiKey" autocomplete="off" :required="! $sms['api_key_set']" />
+                </x-ui.field>
+                <x-ui.field id="smsSenderId" :label="__('core.install.sms.sender_id')" :hint="__('core.install.sms.sender_id_hint')">
+                    <x-ui.input wire:model="smsSenderId" required maxlength="11" autocomplete="off" />
+                </x-ui.field>
+                <x-ui.field id="smsBaseUrl" :label="__('core.install.sms.base_url')" :hint="__('core.install.sms.base_url_hint')">
+                    <x-ui.input type="url" wire:model="smsBaseUrl" required autocomplete="off" />
+                </x-ui.field>
+            @endif
+            <x-ui.button type="submit">{{ __('core.install.sms.save') }}</x-ui.button>
+        </form>
+        @if ($sms['provider'] === 'termii' && $sms['api_key_set'] && $smsProvider === 'termii')
+            @if ($smsState === 'saved')
+                <x-ui.banner variant="info">
+                    <p>{{ __('core.install.sms.saved') }}</p>
+                </x-ui.banner>
+            @endif
+            <form wire:submit="sendSmsTest" class="stack">
+                <x-ui.field id="smsTestPhone" :label="__('core.install.sms.test_phone')">
+                    <x-ui.input type="tel" wire:model="smsTestPhone" required autocomplete="tel" inputmode="tel" />
+                </x-ui.field>
+                <x-ui.button type="submit" variant="outline">{{ __('core.install.sms.send') }}</x-ui.button>
+            </form>
+        @endif
+        @if ($smsState === 'sent' && $smsSentTo !== null)
+            <x-ui.banner variant="info">
+                <p>{{ __('core.install.sms.sent', ['phone' => $smsSentTo]) }}</p>
+            </x-ui.banner>
+            <x-ui.button wire:click="confirmSms(true)">{{ __('core.install.sms.yes') }}</x-ui.button>
+        @endif
+        <div class="stack s-sm">
+            <p class="small muted">{{ __('core.install.sms.later') }}</p>
+            <x-ui.button variant="ghost" wire:click="confirmSms(false)">{{ __('core.install.sms.skip') }}</x-ui.button>
+            <x-ui.button variant="ghost" wire:click="back">{{ __('core.install.back') }}</x-ui.button>
+        </div>
     @elseif ($step === 'finish' && $summary !== null)
         <p class="muted">{{ __('core.install.finish.intro') }}</p>
         <x-ui.key-value :items="[

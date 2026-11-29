@@ -35,7 +35,7 @@ This is the production image. The development tools image (`docker/dev/Dockerfil
 Multi-stage `Dockerfile`:
 1. `vendor` (`composer:2`): `composer install --no-dev --no-scripts --prefer-dist --no-autoloader`, then, with the source copied, `composer dump-autoload --no-dev --optimize --classmap-authoritative`. PHP extensions are checked in the final stage, which has them.
 2. `assets` (`node:22-alpine`): `npm ci`, then only what the build reads (`resources`, `modules`, `app`, the build and budget scripts, `vite.config.js`, `budgets.json`, `.gitignore`, and Filament's CSS from the `vendor` stage), then `npm run build && npm run budget`. A budget over its limit fails the build.
-3. `app` (`serversideup/php:8.4-fpm-nginx`, Debian): extra extensions `intl bcmath gd redis pcntl` (`install-php-extensions`); `docker/php/conf.d/zz-app.ini` (OPcache with `validate_timestamps=0`, 192 MB, 20,000 files; realpath cache 4096K; `memory_limit` 256M; uploads 8M, posts 10M; `expose_php` off; strict session ids); the app (minus `.dockerignore`), `vendor`, `public/build` and `public/fonts`; then `package:discover` and `filament:assets` with `APP_ENV=build`. Runs as `www-data`. Defaults: `PHP_OPCACHE_ENABLE=1`, `AUTORUN_ENABLED=false`, `SSL_MODE=off` (TLS ends at the proxy). Nginx listens on **8080**. No Node, no Composer, no dev tools. Size limit 300 MB (checked by CI).
+3. `app` (`serversideup/php:8.4-fpm-nginx-alpine`, Alpine, ADR-029): extra extensions `intl bcmath gd redis pcntl` (`install-php-extensions`) and `icu-data-full` (ICU data for every locale); `docker/php/conf.d/zz-app.ini` (OPcache with `validate_timestamps=0`, 192 MB, 20,000 files; realpath cache 4096K; `memory_limit` 256M; uploads 8M, posts 10M; `expose_php` off; strict session ids); the app (minus `.dockerignore`), `vendor`, `public/build` and `public/fonts`; then `package:discover` and `filament:assets` with `APP_ENV=build`. Runs as `www-data`. Defaults: `PHP_OPCACHE_ENABLE=1`, `AUTORUN_ENABLED=false`, `SSL_MODE=off` (TLS ends at the proxy). Nginx listens on **8080**. No Node, no Composer, no dev tools. Size limit 300 MB (checked by CI).
 
 The image holds no secrets and no environment. The app will not boot as production without `APP_KEY` and `HASH_KEY`, so nothing at build time caches config or boots it as production. To try an image by hand: `docker run --rm -e APP_KEY=base64:... -e HASH_KEY=base64:... app:test php artisan --version`.
 
@@ -49,7 +49,7 @@ Start-up (`docker-compose.coolify.yml`):
 
 All three read the same variables (§5); Coolify passes only the variables named in the compose file. With `FILESYSTEM_DISK=local`, uncomment the shared `app-storage` volume in the compose file so all three see the same files.
 
-The hosted CI `image` job builds the image (not pushed), fails over 300 MB, checks `php artisan --version` and the extensions, and scans it with Trivy, failing on critical vulnerabilities that have a fix.
+The hosted CI `image` job builds the image (not pushed), fails over 300 MB, checks `php artisan --version`, the extensions, WebP, Argon2id, Yoruba ICU data and the health check scripts, and scans it with Trivy, failing on critical vulnerabilities that have a fix.
 
 ## 4. First-time setup (the only terminal work)
 
@@ -63,7 +63,8 @@ The hosted CI `image` job builds the image (not pushed), fails over 300 MB, chec
    - Server check: database, cache, disk space, email, `APP_KEY`, `HASH_KEY` (base64, 32+ bytes), file storage (write and delete on each disk), queue worker (a test job on each queue, run within 10 seconds), scheduled tasks (a warning only) and HTTPS. A failed check blocks Next.
    - Your account: name, email and password. It becomes the Owner, with every permission.
    - The brand: name, short name, code for member IDs (suggested from the name), help email address and default language. All can be changed later in Settings → Brand.
-   - Email: shows the mail settings from the server and sends a test email to the owner. Skipping leaves a warning on System → Health. (The SMS test arrives with the SMS driver in M2.)
+   - Email: shows the mail settings from the server and sends a test email to the owner. Skipping leaves a warning on System → Health.
+   - Text messages: choose Termii (API key, sender ID registered with Termii, base URL from the Termii dashboard) or Set up later. The API key is saved encrypted at once and never shown again. Send a test message (at most 3 per setup session) to a phone number you type, then choose "Yes, it came" or "Skip for now". Skipping, or Set up later, leaves a warning on System → Health; with Set up later members cannot sign in until text messages are set up in Settings → Messaging.
    - Finish: records `core.installed_at`, after which `/install` answers 404. Sign in at `/admin`; the panel asks for an authenticator app first.
 7. Remove `INSTALL_TOKEN` from Coolify and redeploy.
 

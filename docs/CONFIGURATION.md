@@ -51,6 +51,8 @@ Resolution order: **branch → council → union → platform → code default**
 
 Union admins see only settings their role allows, for their own organisation.
 
+As built (M2 S2.08): organisations are setting levels (`Modules\Orgs\Models\Organisation` implements `SettingScope`); the chain is the organisation, its ancestors, then the platform. Federations are in the tree but hold no settings: no definition allows the `federation` scope, so the cascade skips them. A definition's `scopes` list where it can be set; `lockable()` definitions get a "Lock for the levels below" checkbox, and a value locked at a level wins over every value below it and blocks saving below (`SettingLocked`). `SettingsRepository::source($key, $scope)` names the level whose value wins (null for the default). Settings pages show "Set here", "Inherited from :name" or "Using the default" per field, and "Locked by :name. Levels below cannot change it." on a field locked above. Platform staff edit an organisation's settings at Admin → Unions → Organisations → Settings; the page lists every definition whose scopes allow the organisation's type. The cached value is per (key, level, id) and the cascade reads the ancestors when it fills the cache: safe only because a parent never changes (ADR-027).
+
 ## 4. Brand and theme
 
 ### The brand is data, not code
@@ -205,6 +207,14 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `identity.code_ttl_minutes` | 10 | platform |
 | `identity.code_max_attempts` | 5 | platform |
 | `identity.code_resend_seconds` | 60 | platform |
+| `identity.code.daily_cap_per_phone` | 10 (1–50) codes per phone in 24 hours | platform |
+| `identity.code.per_ip_per_hour` | 20 (1–1000) | platform |
+| `identity.code.per_ip_range_per_day` | 100 (1–10000), per IPv4 /24 or IPv6 /48 | platform |
+| `identity.code.checks_per_ip_per_minute` | 10 (1–100) | platform |
+| `identity.code.allowed_regions` | `['NG']` (two-letter country codes) | platform |
+| `identity.code.whatsapp_enabled` | false (needs a WhatsApp sender, M8) | platform |
+| `identity.member.trusted_days` | 90 (1–365) days a code sign-in trusts the device | platform |
+| `identity.device.seen_every_minutes` | 5 (1–60) minutes between `devices.last_seen_at` updates | platform |
 | `identity.staff_2fa_required` | true | platform |
 | `members.verification.auto_approve` | list_match | union |
 | `members.verification.payslip_enabled` | true | union |
@@ -213,7 +223,10 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `members.retired_access` | true | union |
 | `members.referral_reward_kobo` | 20000 | platform |
 | `members.family_max` | 4 | union |
-| `identity.app_pin_enabled` | true | platform |
+| `identity.app_pin_enabled` | true (members may turn on an app PIN; off hides the row, 404s the PIN routes and never asks) | platform |
+| `identity.app_pin.max_attempts` | 5 (3–10) wrong PINs before the PIN locks | platform |
+| `identity.app_pin.lock_minutes` | 15 (1–1440) | platform |
+| `identity.app_pin.idle_minutes` | 15 (1–1440) minutes without a request before the PIN is asked again | platform |
 | `offers.rotating_code_minutes` | 30 | platform |
 | `offers.min_discount_bps` | 500 | platform |
 | `offers.auto_approve_trusted` | true | platform |
@@ -226,9 +239,20 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `groupbuys.refund_window_days` | 5 | platform |
 | `groupbuys.tiers_enabled` | true | platform |
 | `orgs.revenue_share_auto_payout` | false | platform |
+| `orgs.applications.reply_days` | 5 (1–60) working days promised on the union application form and in its emails | platform |
+| `orgs.union_agreement.version`, `orgs.union_agreement.summary` | `draft-1`; empty (the portal shows placeholder text until M4) | platform |
+| `core.forms.min_fill_seconds`, `core.forms.per_ip_per_hour` | 3 (0–60); 5 (1–1000) posts per address an hour on public forms (`throttle:public-form`) | platform |
+| `core.hosts.union` | empty (the union portal is at `/union` on the main host) | platform |
 | `programmes.payouts_enabled` | false | platform |
 | `partners.review_sla_hours` | 48 (working) | platform |
 | `partners.health.pause_below` | 40 | platform |
+| `messaging.sms.driver` | `fake` (`fake`, `termii`; the fake is refused in production) | platform |
+| `messaging.sms.sender_id` | empty (3–11 letters, numbers or spaces) | platform |
+| `messaging.sms.termii.base_url` | `https://api.ng.termii.com` (copy it from the Termii dashboard) | platform |
+| `messaging.sms.termii.api_key`, `messaging.sms.termii.secret_key` | empty (secret) | platform |
+| `messaging.sms.timeout_seconds` | 5 (1–30) | platform |
+| `messaging.sms.daily_cap` | 2000 (1–1000000); sending stops for the day when reached, and staff with `core.health.view` get one notice that day | platform |
+| `messaging.sms.test_skipped` | false; true when the owner skipped the installer's test text message or chose Set up later (System → Health warns) | platform |
 | `messaging.quiet_hours` | 21:00–07:00 | platform |
 | `messaging.max_marketing_per_week` | 3 | platform |
 | `messaging.union_broadcast_approval` | true | platform |

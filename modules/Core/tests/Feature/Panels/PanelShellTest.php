@@ -47,3 +47,17 @@ it('shows only the pages a user may open in the navigation', function () {
         ->assertDontSee('Feature flags')
         ->assertDontSee('Maintenance');
 });
+
+it('registers only what the module manifests declare in the union panel', function () {
+    $declared = [];
+    foreach (app(ModuleRegistry::class)->enabled() as $manifest) {
+        $declared = [...$declared, ...($manifest->panels['union'] ?? [])];
+    }
+    $panel = Filament::getPanel('union');
+    $registered = [...$panel->getResources(), ...$panel->getPages()];
+
+    sort($declared);
+    sort($registered);
+    expect($registered)->toBe($declared)->not->toBeEmpty()
+        ->and($panel->hasDatabaseNotifications())->toBeFalse();
+});

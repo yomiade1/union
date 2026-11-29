@@ -12,8 +12,8 @@ final class Mask
     /** Keys whose values are always masked, wherever they appear. */
     public const string SENSITIVE_KEY = '/(pass(word)?|token|secret|code|otp|pin|authori[sz]ation|cookie|staff_no|ippis|tin|account_no|bvn|nin|api_key)/i';
 
-    /** Nigerian mobile numbers, local or international form. */
-    public const string PHONE = '/(\+?234|0)[789][01]\d{8}/';
+    /** Nigerian mobile numbers, local or international form, with or without spaces or dashes. */
+    public const string PHONE = '/(\+?234[ -]?|0)[789][01]\d(?:[ -]?\d){7}/';
 
     public const string EMAIL = '/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/';
 
@@ -21,10 +21,11 @@ final class Mask
 
     /**
      * Hides the four digits before the last three: 08034127756 → 0803****756.
+     * Spaces and dashes are dropped first: 0803 412 7756 → 0803****756.
      */
     public static function phone(string $phone): string
     {
-        $phone = trim($phone);
+        $phone = (string) preg_replace('/[\s-]+/', '', $phone);
         if (strlen($phone) < 8) {
             return self::HIDDEN;
         }

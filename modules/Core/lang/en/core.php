@@ -7,6 +7,21 @@ return [
         'label' => 'Core',
     ],
 
+    'phone' => [
+        'invalid' => 'Enter a phone number like 0803 412 7756',
+        'region' => 'Enter a Nigerian mobile number',
+        'mobile' => 'Enter a mobile number. We cannot send a code to a landline.',
+    ],
+
+    'offline' => [
+        'title' => "You're offline",
+        'body' => 'Check your data or Wi-Fi, then try again.',
+    ],
+
+    'theme_mode' => [
+        'invalid' => 'Choose Match my phone, Light or Dark',
+    ],
+
     'locales' => [
         'en' => 'English',
         'pcm' => 'Nigerian Pidgin',
@@ -47,6 +62,7 @@ return [
             'failed_jobs' => 'Failed jobs',
             'error_groups' => 'Errors',
             'mail' => 'Email',
+            'sms' => 'Text messages',
         ],
         'messages' => [
             'check_error' => 'The check itself stopped with an error. See Errors.',
@@ -99,6 +115,7 @@ return [
             'owner' => 'Your account',
             'brand' => 'Name and contact',
             'mail' => 'Email',
+            'sms' => 'Set up text messages',
             'finish' => 'Finish',
         ],
         'back' => 'Back',
@@ -182,6 +199,31 @@ return [
             'confirmed' => 'Email works.',
             'skipped' => 'You skipped the test email. System → Health will show a warning.',
         ],
+        'sms' => [
+            'body' => 'Members sign in with a code we send by text message.',
+            'provider' => 'Text message provider',
+            'providers' => [
+                'termii' => 'Termii',
+                'later' => 'Set up later',
+            ],
+            'api_key' => 'API key',
+            'api_key_saved' => 'An API key is saved. Leave this empty to keep it.',
+            'sender_id' => 'Sender ID',
+            'sender_id_hint' => 'The name members see as the sender. 3 to 11 letters or numbers. Register it with Termii first.',
+            'sender_id_rule' => 'Use 3 to 11 letters or numbers, such as LMW.',
+            'base_url' => 'Termii base URL',
+            'base_url_hint' => 'Copy it from your Termii dashboard.',
+            'save' => 'Save and continue',
+            'saved' => 'Saved. Now send a test message to check it works.',
+            'test_phone' => 'Phone number for a test message',
+            'send' => 'Send test message',
+            'sent' => 'We sent a test message to :phone. Did you get it?',
+            'yes' => 'Yes, it came',
+            'skip' => 'Skip for now',
+            'later' => 'Members cannot sign in until text messages work. You can set them up later in Settings → Messaging.',
+            'failed' => 'We could not send the test message. Check the API key and sender ID, then try again.',
+            'test_limit' => 'You have sent 3 test messages. Check the details, or choose Skip for now and test later.',
+        ],
         'finish' => [
             'intro' => 'Check these details, then finish setup.',
             'owner' => 'Owner',
@@ -211,6 +253,9 @@ return [
         'core_locales' => 'Languages people can choose',
         'core_default_locale' => 'Default language',
         'core_hosts_admin' => 'Admin panel web address',
+        'core_forms_min_fill_seconds' => 'Least time to fill in a public form (seconds)',
+        'core_forms_per_ip_per_hour' => 'Public form posts per internet address an hour',
+        'core_hosts_union' => 'Union portal web address',
         'core_announcement_enabled' => 'Show the announcement',
         'core_announcement_text' => 'Announcement text',
         'core_announcement_level' => 'Announcement type',
@@ -237,6 +282,14 @@ return [
         'theme_radius' => 'Corner roundness (pixels)',
         'theme_font' => 'Font',
         'theme_default_mode' => 'Light or dark',
+        // Where a value comes from, on settings pages (CONFIGURATION.md §3).
+        'default' => 'Using the default',
+        'inherited_from' => 'Inherited from :name',
+        'lock' => 'Lock for the levels below',
+        'locked_by' => 'Locked by :name. Levels below cannot change it.',
+        'levels' => [
+            'platform' => 'the platform',
+        ],
     ],
 
     'permissions' => [
@@ -354,9 +407,15 @@ return [
                 'core_security' => 'Security',
                 'core_errors' => 'Errors',
                 'core_health' => 'Health',
+                'core_forms' => 'Public forms',
+                'orgs_applications' => 'Union applications',
+                'orgs_union_agreement' => 'Union agreement',
                 'brand' => 'Brand',
                 'theme' => 'Theme',
                 'identity_security' => 'Sign-in and security',
+                'identity_codes' => 'Sign-in codes',
+                'identity_app_pin' => 'App PIN',
+                'messaging_sms' => 'Text messages',
             ],
             'options' => [
                 'en' => 'English',
@@ -372,6 +431,8 @@ return [
                 'auto' => 'Follow the device',
                 'light' => 'Light',
                 'dark' => 'Dark',
+                'fake' => 'Test driver (nothing is sent)',
+                'termii' => 'Termii',
             ],
         ],
         'brand' => [

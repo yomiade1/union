@@ -6,6 +6,8 @@ namespace Tests;
 
 use App\Support\Modules\ModuleLoader;
 use App\Support\Modules\ModuleRegistry;
+use App\Support\Permissions\PlatformPermission;
+use App\Support\Phone\PhoneNumber;
 use App\Support\Settings\SettingsRegistry;
 use App\Support\Settings\SettingsRepository;
 use Closure;
@@ -13,14 +15,30 @@ use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Modules\Core\Install\InstallState;
+use Modules\Identity\Actions\SignInMember;
+use Modules\Identity\Enums\RoleContext;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\Reauthentication;
+use Modules\Messaging\Sms\Drivers\FakeSmsDriver;
+use Modules\Orgs\Actions\CreateOrganisation;
+use Modules\Orgs\Data\OrganisationData;
+use Modules\Orgs\Enums\OrganisationStatus;
+use Modules\Orgs\Enums\OrganisationType;
+use Modules\Orgs\Models\Organisation;
+use Modules\Orgs\Models\OrgUser;
+use Spatie\Permission\Models\Role;
+use Tests\Concerns\OrgScopeAssertions;
 
 abstract class TestCase extends BaseTestCase
 {
+    use OrgScopeAssertions;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -32,6 +50,20 @@ abstract class TestCase extends BaseTestCase
 
         // Built assets are not needed to render pages, and a fresh clone has none until the build.
         $this->withoutVite();
+
+        // No test talks to the network: drivers are tested with Http::fake().
+        Http::preventStrayRequests();
+
+        // Text messages go to a fake that records them (the default driver is fake too).
+        $this->app->instance(FakeSmsDriver::class, $this->app->make(FakeSmsDriver::class));
+    }
+
+    /**
+     * The fake text message driver every test uses.
+     */
+    protected function fakeSms(): FakeSmsDriver
+    {
+        return $this->app->make(FakeSmsDriver::class);
     }
 
     /**
@@ -86,6 +118,76 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
+     * An active union account with an authenticator app, in org_user for $org, holding a
+     * throwaway organisation role with the given permissions at $org (ADR-028).
+     *
+     * @param  list<string>  $permissions
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function orgUser(Organisation $org, array $permissions, array $attributes = []): User
+    {
+        Artisan::call('permissions:sync');
+
+        $role = Role::findOrCreate('Test role '.Str::lower(Str::random(8)), 'web');
+        $role->forceFill(['context' => RoleContext::Organisation->value])->save();
+        $role->givePermissionTo($permissions);
+
+        $user = User::factory()->union()->withMfa()->create($attributes);
+        OrgUser::query()->withoutGlobalScopes()->create(['organisation_id' => $org->id, 'user_id' => $user->id]);
+        PlatformPermission::asTeam($user, $org->id, fn () => $user->assignRole($role));
+
+        return $user;
+    }
+
+    /**
+     * Signs in as a union account holding orgs.portal.access and orgs.dashboard.view (plus $permissions)
+     * at $org, and makes the union panel current with $org as the tenant.
+     *
+     * @param  list<string>  $permissions
+     */
+    protected function asUnionAdmin(Organisation $org, array $permissions = []): User
+    {
+        $user = $this->orgUser($org, array_values(array_unique(['orgs.portal.access', 'orgs.dashboard.view', ...$permissions])));
+        $this->actingAs($user);
+        Filament::setCurrentPanel(Filament::getPanel('union'));
+        Filament::setTenant($org);
+
+        return $user;
+    }
+
+    /**
+     * An active member with a phone number (0803 412 7756 unless $attributes has another phone_e164).
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function member(array $attributes = []): User
+    {
+        $e164 = $attributes['phone_e164'] ?? '+2348034127756';
+        unset($attributes['phone_e164']);
+
+        $user = User::factory()->member()->make(['email' => null, ...$attributes]);
+        $user->setPhone(PhoneNumber::fromE164(is_string($e164) ? $e164 : '+2348034127756'));
+        $user->save();
+
+        return $user;
+    }
+
+    /**
+     * Signs in as a member through SignInMember, so the session has a device row
+     * and member-app routes let the member in. Makes an active member when none is given.
+     */
+    protected function asMember(?User $user = null): User
+    {
+        $user ??= $this->member();
+
+        $request = Request::create('/sign-in/code', 'POST', server: ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_USER_AGENT' => 'Mozilla/5.0 (Linux; Android 13; TECNO KI5k Build/TP1A)']);
+        $request->setLaravelSession($this->app['session']->driver());
+        $this->app->make(SignInMember::class)->handle($request, $user);
+
+        return $user;
+    }
+
+    /**
      * Signs in as staff with the given permissions (and core.admin.access) and makes
      * the admin panel current, for panel page and Livewire tests.
      *
@@ -122,5 +224,41 @@ abstract class TestCase extends BaseTestCase
         $this->app->forgetInstance(SettingsRepository::class);
 
         return $registry;
+    }
+
+    /**
+     * An active organisation tree, made through CreateOrganisation: federation → union → council → branch,
+     * plus a sibling union with its own branch. All in Lagos (LA).
+     *
+     * @return array{federation: Organisation, union: Organisation, council: Organisation, branch: Organisation, other_union: Organisation, other_branch: Organisation}
+     */
+    protected function organisationTree(): array
+    {
+        $make = function (OrganisationType $type, string $name, ?Organisation $parent = null): Organisation {
+            $org = $this->app->make(CreateOrganisation::class)
+                ->handle('system', new OrganisationData(type: $type, name: $name, parent: $parent, state: 'LA'));
+            // Active unions have accepted the union agreement (S2.11); UnionAgreementTest undoes it.
+            $org->forceFill(['status' => OrganisationStatus::Active] + ($type === OrganisationType::Union
+                ? ['agreement_version' => 'draft-1', 'agreement_accepted_at' => now()]
+                : []))->save();
+
+            return $org;
+        };
+
+        $federation = $make(OrganisationType::Federation, 'Nigeria Labour Congress');
+        $union = $make(OrganisationType::Union, 'Medical and Health Workers Union', $federation);
+        $council = $make(OrganisationType::Council, 'Lagos State Council', $union);
+        $branch = $make(OrganisationType::Branch, 'LASUTH Branch', $council);
+        $otherUnion = $make(OrganisationType::Union, 'Nigeria Union of Teachers', $federation);
+        $otherBranch = $make(OrganisationType::Branch, 'Ikeja Branch', $otherUnion);
+
+        return [
+            'federation' => $federation,
+            'union' => $union,
+            'council' => $council,
+            'branch' => $branch,
+            'other_union' => $otherUnion,
+            'other_branch' => $otherBranch,
+        ];
     }
 }

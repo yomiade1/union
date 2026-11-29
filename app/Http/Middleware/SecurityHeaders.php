@@ -93,6 +93,9 @@ final readonly class SecurityHeaders
             'img-src' => $img,
             'font-src' => $font,
             'connect-src' => $connect,
+            // With 'strict-dynamic', script-src 'self' does not cover the service worker: it needs its own directive.
+            'worker-src' => ["'self'"],
+            'manifest-src' => ["'self'"],
             'frame-ancestors' => ["'none'"],
             'base-uri' => ["'self'"],
             'form-action' => ["'self'"],

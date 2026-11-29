@@ -1,11 +1,14 @@
 {{--
     "There is a problem" box at the top of a failed form. Lists each error as a link
     to its field and takes focus when the page loads (unless :focus="false"). `errors`: field id => message,
-    or a MessageBag (the first message for each field).
+    or a MessageBag or the view's $errors (the first message for each field).
 --}}
 @props(['errors', 'title' => null, 'focus' => true])
 @php
     $list = [];
+    if ($errors instanceof \Illuminate\Support\ViewErrorBag) {
+        $errors = $errors->getBag('default');
+    }
     if ($errors instanceof \Illuminate\Contracts\Support\MessageBag) {
         foreach ($errors->keys() as $key) {
             $list[$key] = $errors->first($key);

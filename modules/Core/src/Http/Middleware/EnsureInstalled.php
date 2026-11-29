@@ -17,8 +17,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class EnsureInstalled
 {
-    /** Paths that work before setup: the health check, built assets, fonts and the language choice. */
-    public const array OPEN = ['up', 'build/*', 'fonts/*', 'locale/*'];
+    /** Paths that work before setup: the health check, built assets, fonts, the language choice and the app's manifest, icons, service worker and offline page. */
+    public const array OPEN = ['up', 'build/*', 'fonts/*', 'locale', 'locale/*', 'manifest.webmanifest', 'sw.js', 'app-icon*', 'offline'];
 
     public function __construct(private InstallState $state) {}
 

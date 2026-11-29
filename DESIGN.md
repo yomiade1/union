@@ -196,6 +196,7 @@ Only to show cause and effect: sheet slide (200 ms), toast fade, progress fill. 
 - Service worker: caches the app shell, icons, member card and the last 20 receipts. Network-first for everything else. No offline writes except queued "save deal".
 - **Data saver** setting (on by default when the browser reports `Save-Data`): no deal images, no font download, smaller pages.
 - Install prompt shown after the first successful purchase or redemption, never on first visit.
+- As built in M2 (S2.12): the service worker precaches only the app shell (`/offline`, the built `app.css` and `app.js`, the icon sprite, `/app-icon.svg`) in `app-shell-{version}` and drops older `app-shell-*` caches on activate. Same-origin GET only, never `/admin`, `/union`, `/livewire`, `/install` or `/sign-in*`. Page loads are network-first and fall back to the cached `/offline` page; `/build/*` and app icons are cache-first; everything else goes to the network. No offline writes. The member card joins the cache in M3, receipts in M6.
 - Works in Opera Mini's server mode at a basic level: content readable, forms submit without JavaScript where possible.
 
 ## 9. Accessibility

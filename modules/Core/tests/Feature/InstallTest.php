@@ -148,6 +148,8 @@ it('runs the whole setup', function () {
         ->call('sendTestMail')
         ->assertSee(__('core.install.mail.sent', ['email' => 'ada@example.test']))
         ->call('confirmMail')
+        ->assertSet('step', 'sms')
+        ->call('confirmSms', false)
         ->assertSet('step', 'finish')
         ->call('finish')
         ->assertHasNoErrors()
@@ -166,6 +168,7 @@ it('runs the whole setup', function () {
         ->and(setting('brand.support_email'))->toBe('help@example.test')
         ->and(setting('core.installed_at'))->toBeString()
         ->and(setting('core.mail.test_skipped'))->toBeFalse()
+        ->and(setting('messaging.sms.test_skipped'))->toBeTrue()
         ->and(session('core.install'))->toBeNull();
 
     $actions = AuditEntry::query()->pluck('action')->all();
@@ -176,7 +179,7 @@ it('runs the whole setup', function () {
 });
 
 it('keeps a warning when the test email is skipped', function () {
-    fillBrand(pastOwner())->call('saveBrand')->call('skipMail')->assertSet('step', 'finish')->call('finish');
+    fillBrand(pastOwner())->call('saveBrand')->call('skipMail')->assertSet('step', 'sms')->call('confirmSms', false)->assertSet('step', 'finish')->call('finish');
 
     expect(setting('core.mail.test_skipped'))->toBeTrue()
         ->and(app(Modules\Core\Health\Checks\Mail::class)->run()->message)->toBe('core.health.messages.mail_unconfirmed');
@@ -194,7 +197,7 @@ it('checks the brand step and shows the name on the sign-in page', function () {
     $this->travel(61)->seconds();
 
     fillBrand($wizard, ['brandName' => 'Ikeja Traders Union'])->set('code', 'ITU')->call('saveBrand')->assertHasNoErrors()
-        ->call('skipMail')->call('finish');
+        ->call('skipMail')->call('confirmSms', false)->call('finish');
 
     $this->get('/admin/login')->assertOk()->assertSee('<title>', false)->assertSee('Ikeja Traders Union');
 });
@@ -218,7 +221,7 @@ it('goes back without losing the owner', function () {
 });
 
 it('is gone after setup', function () {
-    fillBrand(pastOwner())->call('saveBrand')->call('skipMail')->call('finish');
+    fillBrand(pastOwner())->call('saveBrand')->call('skipMail')->call('confirmSms', false)->call('finish');
 
     $this->get('/install')->assertNotFound();
     $this->get('/')->assertOk();
@@ -260,7 +263,7 @@ it('creates one owner when two windows finish at once', function () {
 });
 
 it('asks the owner to set up an authenticator app at first sign-in', function () {
-    fillBrand(pastOwner())->call('saveBrand')->call('skipMail')->call('finish');
+    fillBrand(pastOwner())->call('saveBrand')->call('skipMail')->call('confirmSms', false)->call('finish');
 
     $this->actingAs(User::query()->sole())->get('/admin')
         ->assertRedirect(route('filament.admin.auth.multi-factor-authentication.set-up-required'));

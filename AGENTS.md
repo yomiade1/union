@@ -144,6 +144,7 @@ scripts/run.sh php artisan permissions:sync     # permissions from manifests, Ow
 scripts/run.sh php artisan audit:verify         # check the audit hash chain
 scripts/run.sh php artisan modules:cache        # cache module manifests (part of optimize)
 scripts/run.sh php artisan lang:missing         # list untranslated keys per locale (--locale=pcm, --fail)
+scripts/run.sh php artisan sms:fake-outbox      # local only: print the fake text messages (sign-in codes)
 scripts/run.sh php artisan horizon              # queue workers (the production worker command)
 scripts/run.sh npm run build                    # build assets
 scripts/run.sh npm run budget                   # check size budgets
