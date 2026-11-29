@@ -28,6 +28,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Modules\Core\Http\Middleware\EnsureInstalled;
 use Modules\Core\Http\Middleware\SetLocale;
 use Modules\Core\Theme\Colour;
 use Modules\Core\Theme\ThemeCss;
@@ -68,6 +69,7 @@ final class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::PAGE_START, fn (array $scopes): string => self::helpMarker($scopes))
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn (array $scopes): string => self::helpMarker($scopes))
             ->middleware([
+                EnsureInstalled::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,

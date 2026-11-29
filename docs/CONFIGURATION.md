@@ -197,6 +197,8 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | Key | Default | Scope |
 |---|---|---|
 | `brand.name`, `brand.short_name`, `brand.code` | set in the installer | platform |
+| `core.installed_at` | set when the installer finishes; while empty every page goes to `/install` | platform |
+| `core.mail.test_skipped` | false; true when the owner skipped the installer's test email (System → Health warns) | platform |
 | `theme.primary`, `theme.link`, `theme.accent` | `#14213D`, `#1D42C2`, `#FFD21F` | platform |
 | `theme.radius`, `theme.font`, `theme.default_mode` | 10, `system`, `auto` | platform |
 | `identity.code_length` | 6 | platform |

@@ -12,7 +12,10 @@ use App\Support\Settings\SettingsRegistry;
 use App\Support\Settings\SettingsRepository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 use Modules\Core\Flags\FeatureFlags;
+use Modules\Core\Install\InstallState;
+use Modules\Core\Install\InstallWizard;
 
 /**
  * Bindings for the Core module. Routes, views, translations, listeners and
@@ -34,10 +37,13 @@ final class CoreServiceProvider extends ServiceProvider
         ));
 
         $this->app->singleton(FeatureFlags::class);
+        $this->app->singleton(InstallState::class, fn (): InstallState => InstallState::fromSettings());
     }
 
     public function boot(): void
     {
+        Livewire::component('core.install-wizard', InstallWizard::class);
+
         if ($this->app->runningInConsole()) {
             $this->commands([AuditVerifyCommand::class, SettingsSyncCommand::class, LangMissingCommand::class]);
         }

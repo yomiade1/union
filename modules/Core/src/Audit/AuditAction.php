@@ -29,4 +29,8 @@ interface AuditAction
     public const string TRANSLATION_UPDATED = 'core.translation.updated';
 
     public const string SYSTEM_ERROR_RESOLVED = 'core.system_error.resolved';
+
+    public const string INSTALL_OWNER_SAVED = 'core.install.owner_saved';
+
+    public const string INSTALL_COMPLETED = 'core.install.completed';
 }

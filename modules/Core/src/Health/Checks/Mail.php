@@ -10,7 +10,8 @@ use Modules\Core\Health\HealthCheck;
 use Modules\Core\Health\HealthResult;
 
 /**
- * A mailer is set up, and in production it is one that delivers mail.
+ * A mailer is set up, and in production it is one that delivers mail. Warns
+ * while the test email from setup was skipped (core.mail.test_skipped).
  */
 final readonly class Mail implements HealthCheck
 {
@@ -34,6 +35,10 @@ final readonly class Mail implements HealthCheck
         $transport = $this->config->get('mail.mailers.'.$mailer.'.transport');
         if ($this->app->isProduction() && in_array($transport, self::NOT_SENDING, true)) {
             return HealthResult::warning('core.health.messages.mail_not_sending', ['mailer' => $mailer]);
+        }
+
+        if (setting('core.mail.test_skipped') === true) {
+            return HealthResult::warning('core.health.messages.mail_unconfirmed', ['mailer' => $mailer]);
         }
 
         return HealthResult::ok('core.health.messages.mail_ok', ['mailer' => $mailer]);

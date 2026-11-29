@@ -10,6 +10,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Modules\Core\Errors\ErrorRecorder;
+use Modules\Core\Http\Middleware\EnsureInstalled;
 use Modules\Core\Http\Middleware\SetLocale;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -19,7 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [SetLocale::class, SecurityHeaders::class, 'throttle:web']);
+        // Until setup has finished, pages send people to /install; after, /install is 404.
+        $middleware->web(prepend: [EnsureInstalled::class], append: [SetLocale::class, SecurityHeaders::class, 'throttle:web']);
 
         // The maintenance check runs before cookies are decrypted, so its bypass cookie stays plain.
         // `theme` (light, dark or auto) is written by the themeToggle script in the browser.

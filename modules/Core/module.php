@@ -93,5 +93,12 @@ return [
         'core.layout.site_footer',
         'core.layout.auth',
         'core.ui.top_bar',
+        'core.install.wizard',
+        'core.install.wizard.token',
+        'core.install.wizard.environment',
+        'core.install.wizard.owner',
+        'core.install.wizard.brand',
+        'core.install.wizard.mail',
+        'core.install.wizard.finish',
     ],
 ];

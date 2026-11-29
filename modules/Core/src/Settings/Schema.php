@@ -22,6 +22,9 @@ final class Schema implements SettingsSchema
     {
         return [
             self::core('core.installed_at', 'core.system')->permission('core.system.manage'),
+            // Set by the installer when the owner skipped the test email; System → Health warns until it is cleared.
+            self::core('core.mail.test_skipped', 'core.system')->type(SettingType::Boolean)->default(false)
+                ->permission('core.system.manage'),
             self::core('core.locales', 'core.general')->type(SettingType::MultiSelect)
                 ->options(self::LOCALES)->default(self::LOCALES)->rules(['min:1']),
             self::core('core.default_locale', 'core.general')->type(SettingType::Select)

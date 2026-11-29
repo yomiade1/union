@@ -15,6 +15,7 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Modules\Core\Install\InstallState;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\Reauthentication;
 
@@ -26,8 +27,19 @@ abstract class TestCase extends BaseTestCase
 
         Model::shouldBeStrict();
 
+        // Tests start from a set-up app; the installer tests call notInstalled().
+        $this->app->instance(InstallState::class, InstallState::assumeInstalled());
+
         // Built assets are not needed to render pages, and a fresh clone has none until the build.
         $this->withoutVite();
+    }
+
+    /**
+     * Uses the real install state (core.installed_at), which starts empty.
+     */
+    protected function notInstalled(): void
+    {
+        $this->app->instance(InstallState::class, InstallState::fromSettings());
     }
 
     /**
