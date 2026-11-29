@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Modules\Members\Events\MemberRejected;
+use Modules\Members\Events\MemberVerified;
 use Modules\Members\Jobs\RemindListReupload;
 use Modules\Members\MembersServiceProvider;
 use Modules\Members\Panels\Union\Resources\MemberListResource;
@@ -32,7 +34,15 @@ return [
         'members.lists.manage',
         'members.settings.manage',
     ],
-    'notifications' => ['members.union_suggested', 'members.list.processed', 'members.list.reupload_due'],
+    'notifications' => [
+        'members.union_suggested', 'members.list.processed', 'members.list.reupload_due',
+        'members.verified', 'members.rejected',
+    ],
+    // Listeners come with referrals (S3.19).
+    'events' => [
+        MemberVerified::class => [],
+        MemberRejected::class => [],
+    ],
     'schedule' => [
         ['job' => RemindListReupload::class, 'cron' => '40 7 * * *', 'timezone' => 'Africa/Lagos'],
     ],

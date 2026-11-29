@@ -153,6 +153,8 @@ There is no general workflow engine (too heavy). Instead, each process has a con
 | Programmes | Form, eligibility, review steps, decision templates, budget |
 | Data retention | Retention period per data type, within the limits in SECURITY.md §6 |
 
+As built (M3 S3.07), member verification: `Modules\Members\Matching\MemberMatcher` decides approve, review or reject for a staff number and names, from the `active` member lists of the member's organisation and each level above it up to the union, nearest first (the nearest list holding the staff number gives the row). The rules come from `MatchRules::at($org)`, read with `setting($key, $org)` at the member's own organisation, so the cascade and locks apply. Steps, in order: the staff number is used by another verified, retired or pending member of the union (review, `staff_no_in_use`); no active list (review, `no_list`); not on any list (`members.matching.not_on_list`); surname exact, or close when `members.matching.surname` is `close` (a close name under `exact` goes to review as `surname_close`; a different one follows `members.matching.on_mismatch`); first name and branch only when chosen in `members.matching.fields` (first name follows `on_mismatch`, branch goes to review); retired on the list (approve as retired while `members.retired_access` is on, else review); otherwise matched. `members.verification.auto_approve` = `never` turns every approve into review. Every attempt is a `member_verifications` row; `SubmitStaffNumber` counts attempts per person per Lagos day (`members.verification.attempts_per_day`, staff number and payslip together) and decides approve and reject outcomes at once as `system`. An automatic reject is always `no_match`, so a person never learns whether a staff number is on the list (ADR-031). When a list comes into use, `RematchAfterListChange` re-runs the matcher for people in the list's tree waiting with `no_list` or `not_on_list` and approves those who now match.
+
 Automation rules (helpdesk and partner onboarding) use a simple format: trigger, conditions (all or any), actions. Triggers and actions are registered by modules, so the list grows without core changes.
 
 ## 8. Custom fields and taxonomies
@@ -216,7 +218,12 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `identity.member.trusted_days` | 90 (1–365) days a code sign-in trusts the device | platform |
 | `identity.device.seen_every_minutes` | 5 (1–60) minutes between `devices.last_seen_at` updates | platform |
 | `identity.staff_2fa_required` | true | platform |
-| `members.verification.auto_approve` | list_match | union |
+| `members.verification.auto_approve` | `list_match` (`list_match`, `never`): approve people at once when the matcher says so; `never` sends everyone to the approvals queue (S3.07) | platform, union (lockable) |
+| `members.matching.fields` | `['surname']` (`surname`, `first_name`, `branch`): details that must match the list; the staff number always does (S3.07) | platform, union (lockable) |
+| `members.matching.surname` | `exact` (`exact`, `close`): close allows one letter different in names of 5 letters or more, or one part of a double name (S3.07) | platform, union (lockable) |
+| `members.matching.on_mismatch` | `review` (`review`, `reject`): what happens when the staff number is on the list but a chosen name does not match (S3.07) | platform, union (lockable) |
+| `members.matching.not_on_list` | `review` (`review`, `reject`): what happens when no active list holds the staff number (S3.07) | platform, union (lockable) |
+| `members.verification.attempts_per_day` | 5 (1–20) proofs (staff number and payslip together) one person may send in a Lagos day (S3.07) | platform |
 | `members.verification.payslip_enabled` | true | union |
 | `members.verification.payslip_retention_days` | 30 | platform |
 | `members.recheck_months` | 12 (0–60; 0 = never). Platform and union, lockable at the platform (S3.02) | union |

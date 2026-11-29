@@ -7,6 +7,8 @@ namespace Modules\Members\Settings;
 use App\Support\Settings\SettingDefinition;
 use App\Support\Settings\SettingsSchema;
 use App\Support\Settings\SettingType;
+use Modules\Members\Enums\MatchOutcome;
+use Modules\Members\Matching\MatchRules;
 
 /**
  * Members settings (M3). Union-level values are set at the platform or by a union
@@ -37,6 +39,25 @@ final class Schema implements SettingsSchema
             // Months after a list comes into use before the union is asked for a fresh one; 0 = no reminders (S3.05).
             self::make('members.lists.reupload_months', 'members.lists')->type(SettingType::Integer)->default(6)
                 ->rules(['min:0', 'max:24'])->scopes(self::UNION_LEVELS)->lockable(),
+            // Matching rules (S3.07, CONFIGURATION §7), read at the member's organisation.
+            self::make('members.verification.auto_approve', 'members.matching')->type(SettingType::Select)
+                ->options([MatchRules::AUTO_LIST_MATCH, MatchRules::AUTO_NEVER])->default(MatchRules::AUTO_LIST_MATCH)
+                ->scopes(self::UNION_LEVELS)->lockable(),
+            self::make('members.matching.fields', 'members.matching')->type(SettingType::MultiSelect)
+                ->options([MatchRules::FIELD_SURNAME, MatchRules::FIELD_FIRST_NAME, MatchRules::FIELD_BRANCH])
+                ->default([MatchRules::FIELD_SURNAME])->scopes(self::UNION_LEVELS)->lockable(),
+            self::make('members.matching.surname', 'members.matching')->type(SettingType::Select)
+                ->options([MatchRules::SURNAME_EXACT, MatchRules::SURNAME_CLOSE])->default(MatchRules::SURNAME_EXACT)
+                ->scopes(self::UNION_LEVELS)->lockable(),
+            self::make('members.matching.on_mismatch', 'members.matching')->type(SettingType::Select)
+                ->options([MatchOutcome::Review->value, MatchOutcome::Reject->value])->default(MatchOutcome::Review->value)
+                ->scopes(self::UNION_LEVELS)->lockable(),
+            self::make('members.matching.not_on_list', 'members.matching')->type(SettingType::Select)
+                ->options([MatchOutcome::Review->value, MatchOutcome::Reject->value])->default(MatchOutcome::Review->value)
+                ->scopes(self::UNION_LEVELS)->lockable(),
+            // Proofs (staff number and payslip together) one person may send in a Lagos day.
+            self::make('members.verification.attempts_per_day', 'members.matching')->type(SettingType::Integer)->default(5)
+                ->rules(['min:1', 'max:20']),
         ];
     }
 

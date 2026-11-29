@@ -6,6 +6,8 @@ namespace Modules\Members;
 
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Modules\Members\Matching\DatabaseMatchSource;
+use Modules\Members\Matching\MatchSource;
 use Modules\Members\Models\Member;
 use Modules\Members\Models\MemberList;
 use Modules\Members\Policies\MemberListPolicy;
@@ -17,7 +19,10 @@ use Modules\Members\Policies\MemberPolicy;
  */
 final class MembersServiceProvider extends ServiceProvider
 {
-    public function register(): void {}
+    public function register(): void
+    {
+        $this->app->bind(MatchSource::class, DatabaseMatchSource::class);
+    }
 
     public function boot(): void
     {

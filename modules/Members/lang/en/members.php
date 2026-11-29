@@ -43,6 +43,17 @@ return [
         'members_lists_max_rows' => 'Most rows in a member list',
         'members_lists_file_keep_days' => 'Days to keep an uploaded member list file after it is read',
         'members_lists_reupload_months' => 'Months before we ask for a fresh member list (0 for never)',
+        'members_verification_auto_approve' => 'Approve people at once when they match your member list',
+        'members_matching_fields' => 'Details that must match your member list (the staff number always does)',
+        'members_matching_surname' => 'How closely the surname must match',
+        'members_matching_on_mismatch' => 'When the staff number is on the list but a name does not match',
+        'members_matching_not_on_list' => 'When the staff number is not on the list',
+        'members_verification_attempts_per_day' => 'Times a person may try to prove membership in a day',
+    ],
+
+    'sms' => [
+        'verified' => ':brand: :union confirmed you. Your member card is ready in the app.',
+        'rejected' => ':brand: your union could not confirm you yet. Open the app to see why and what you can do.',
     ],
 
     'lists' => [
