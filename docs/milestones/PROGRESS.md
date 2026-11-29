@@ -8,11 +8,13 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m1 work)
-Next: S1.02 Environment files and composer scripts
-State: clean, skeleton tests green (2 tests)
+Next: S1.03 Quality gates
+State: clean, tests green (8 tests), migrations run on pgsql
 Notes: S1.01 ran in native mode only; docker mode is written but not yet run.
   composer platform php is 8.4.1, not 8.4.0 (see S1.01 notes).
   Pest needs -W (as S1.03 step 1 already says): resolves to Pest 4.7.8.
+  phpunit.xml still forces sqlite :memory:; S1.03 step 4 moves it to .env.testing (pgsql).
+  tests/Feature/EnvironmentConfigTest.php is PHPUnit style; convert it to Pest in S1.03.
 ```
 
 ## M1 Foundation — status: approved, in progress
@@ -20,7 +22,7 @@ Notes: S1.01 ran in native mode only; docker mode is written but not yet run.
 | Slice | Status | Date | Ran in | Tests | Notes |
 |---|---|---|---|---|---|
 | S1.01 Environment and repo bootstrap | done | 2026-11-29 | cloud | 2 | Native mode run; docker mode not run yet. composer `config.platform.php` set to 8.4.1 (and doctor checks >= 8.4.1): Symfony 8.1+ needs PHP >= 8.4.1, so 8.4.0 locked Symfony 8.0 with 14 security advisories. Removed from the skeleton: `laravel/pao` (output reformatter for coding assistants, rule 1), `.github/` (skeleton's own workflows; CI is S1.04), `.styleci.yml`, `CHANGELOG.md`, and two tool folder lines in `.gitignore`. `public/robots.txt` field written as `User-Agent` so the terms check passes. `package-lock.json` created with `npm install` so `npm ci` works on a fresh clone. |
-| S1.02 Environment files and composer scripts | todo | | | | |
+| S1.02 Environment files and composer scripts | done | 2026-11-29 | cloud | 8 | `.env.example` mirrors DEPLOYMENT.md §5 plus the MAIL_* local values; `.env.testing.example` with a fixed, plainly fake test `HASH_KEY`. Cache, Redis and session prefixes fixed to `app-cache-`, `app-database-`, `app-session`. `config/hashing.php` published (argon2id), `config/platform.php` added. Removed skeleton packages not on the allowlist: `laravel/tinker`, `laravel/pail` (composer) and `@laravel/multiplex` (npm, used only by the old `artisan dev` script), plus the sqlite `post-create-project-cmd` and `post-root-package-install` scripts. `composer dev` no longer tails logs with pail; `LOG_CHANNEL=stderr` shows them in the server output. The users migration `user_agent` column is left for S1.10. |
 | S1.03 Quality gates | todo | | | | |
 | S1.04 Hosted CI (runs on request) and supply-chain checks | todo | | | | |
 | S1.05 Module system | todo | | | | |
