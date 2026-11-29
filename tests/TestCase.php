@@ -12,7 +12,9 @@ use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Modules\Identity\Models\User;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -47,6 +49,23 @@ abstract class TestCase extends BaseTestCase
             count($queries),
             sprintf("Expected at most %d queries, ran %d:\n%s", $max, count($queries), implode("\n", $queries)),
         );
+    }
+
+    /**
+     * An active staff user with an authenticator app set up and the given permissions
+     * (synced from the manifests first).
+     *
+     * @param  list<string>  $permissions
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function staff(array $permissions = ['core.admin.access'], array $attributes = []): User
+    {
+        Artisan::call('permissions:sync');
+
+        $user = User::factory()->withMfa()->create($attributes);
+        $user->givePermissionTo($permissions);
+
+        return $user;
     }
 
     /**

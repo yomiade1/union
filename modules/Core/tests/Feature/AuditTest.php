@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Audit\Audit;
 use Modules\Core\Audit\AuditEntry;
+use Modules\Identity\Models\User;
 
 it('records the action with the actor label', function () {
     $entry = app(Audit::class)->by('installer')->record('core.setting.updated', after: ['value' => 'x']);

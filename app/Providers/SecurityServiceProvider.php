@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Support\Security\CspNonce;
+use App\Support\Session\DatabaseSessionHandler;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Rate limiters, the CSP nonce and trusted proxies (docs/SECURITY.md).
+ * Rate limiters, the CSP nonce, trusted proxies and the database session handler (docs/SECURITY.md).
  */
 final class SecurityServiceProvider extends ServiceProvider
 {
@@ -30,6 +33,19 @@ final class SecurityServiceProvider extends ServiceProvider
         }
 
         $this->rateLimiters();
+
+        // Database sessions store the User-Agent header as `ua`.
+        Session::extend('database', function (Application $app): DatabaseSessionHandler {
+            $config = $app->make('config');
+            $connection = $config->get('session.connection');
+
+            return new DatabaseSessionHandler(
+                $app->make('db')->connection(is_string($connection) ? $connection : null),
+                (string) $config->get('session.table', 'sessions'),
+                (int) $config->get('session.lifetime', 120),
+                $app,
+            );
+        });
     }
 
     private function rateLimiters(): void

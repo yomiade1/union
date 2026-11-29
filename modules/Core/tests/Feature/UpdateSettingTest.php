@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Models\User;
 use App\Support\Settings\InvalidSettingValue;
 use App\Support\Settings\SettingLocked;
 use App\Support\Settings\SettingsRepository;
@@ -13,6 +12,7 @@ use Modules\Core\Actions\RevertSetting;
 use Modules\Core\Actions\UpdateSetting;
 use Modules\Core\Audit\AuditEntry;
 use Modules\Core\Events\SettingChanged;
+use Modules\Identity\Models\User;
 use Tests\Fixtures\Settings\FakeScope;
 
 beforeEach(function () {

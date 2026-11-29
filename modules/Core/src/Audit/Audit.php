@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Core\Audit;
 
-use App\Models\User;
 use App\Support\Security\Mask;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
@@ -16,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
+use Modules\Identity\Models\User;
 
 /**
  * Writes the append-only, hash-chained audit log (docs/SECURITY.md §8).
@@ -59,7 +59,8 @@ final class Audit
      */
     public function record(string $action, ?Model $subject = null, array $before = [], array $after = [], array $meta = []): AuditEntry
     {
-        $organisation = $subject?->getAttribute('organisation_id');
+        // Read from the raw attributes: strict models throw for a column the subject does not have.
+        $organisation = $subject?->getAttributes()['organisation_id'] ?? null;
         $key = $subject?->getKey();
 
         return $this->write(

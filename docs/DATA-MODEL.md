@@ -18,13 +18,13 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 
 | Table | Key columns |
 |---|---|
-| `settings` | key, scope_type (platform, union, council, branch), scope_id, value jsonb (sensitive values as `{"enc": …}`), locked, version, updated_by, orphaned_at. Unique (key, scope_type, scope_id) NULLS NOT DISTINCT. |
-| `setting_revisions` | setting_id, value jsonb, changed_by, created_at |
+| `settings` | key, scope_type (platform, union, council, branch), scope_id, value jsonb (sensitive values as `{"enc": …}`), locked, version, updated_by (users, null on delete), orphaned_at. Unique (key, scope_type, scope_id) NULLS NOT DISTINCT. |
+| `setting_revisions` | setting_id, value jsonb, changed_by (users, null on delete), created_at |
 | `modules` | name, enabled, version, installed_at |
 | `feature_flags` | Pennant tables |
 | `translations` | locale, key, value, updated_by. Overrides lang files. |
 | `media` | ulid, disk, path, mime, size, width, height, variants jsonb, owner_type, owner_id, purpose, visibility, expires_at |
-| `audit_logs` | ulid, actor_id, actor_label, action, subject_type, subject_id, before jsonb, after jsonb, meta jsonb, organisation_id, ip inet, ua, created_at, prev_hash, hash. `subject_type` and `subject_id` are nullable text (a model's morph class and key, or a name such as `module` / `Blog`). Append only (trigger refuses UPDATE, and DELETE or TRUNCATE unless `app.audit_purge` is `on`), hash-chained. |
+| `audit_logs` | ulid, actor_id (users, restrict on delete), actor_label, action, subject_type, subject_id, before jsonb, after jsonb, meta jsonb, organisation_id, ip inet, ua, created_at, prev_hash, hash. `subject_type` and `subject_id` are nullable text (a model's morph class and key, or a name such as `module` / `Blog`). Append only (trigger refuses UPDATE, and DELETE or TRUNCATE unless `app.audit_purge` is `on`), hash-chained. |
 | `help_keys` | key, module, surface, description, last_seen_at |
 | `field_definitions` | entity, key, label (lang key), type, options jsonb, rules jsonb, visibility (who can see/edit), sort, organisation_id (null = platform) |
 | `taxonomies`, `terms` | taxonomy (category, tag, partner_type…), term name per locale jsonb, slug, parent_id, sort, icon |
@@ -35,13 +35,13 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 
 | Table | Key columns |
 |---|---|
-| `users` | ulid, type (staff, member, partner, union), name, phone_e164 (unique, nullable for staff), phone_hash, email (nullable, unique), email_verified_at, password (nullable for phone-only members), locale, status (invited, active, suspended, deleted), app_pin_hash (nullable), theme (auto, light, dark), app_authentication_secret 🔒, app_authentication_recovery_codes 🔒, last_seen_at, deleted_at |
+| `users` | ulid, type (staff, member, partner, union; text + check), name, phone_e164 (unique, nullable for staff), phone_hash, email (nullable, unique), email_verified_at, password (nullable for phone-only members), locale, status (invited, active, suspended, deleted; text + check), app_pin_hash (nullable), theme (auto, light, dark), app_authentication_secret 🔒, app_authentication_recovery_codes 🔒, last_seen_at, deleted_at |
 | `devices` | user_id, device_hash, label (from `ua`, such as "Tecno Spark"), trusted_until, last_seen_at, last_ip inet, last_place, signed_out_at. One row per browser a user has signed in on. |
 | `sign_in_codes` | user_id or phone_hash, code_hash, channel (sms, whatsapp, email), attempts, expires_at, used_at |
-| `roles`, `permissions`, `model_has_roles`, `role_has_permissions` | spatie/laravel-permission, with `organisation_id` team scoping |
+| `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions` | spatie/laravel-permission, with `organisation_id` team scoping. `organisation_id` is nullable (null = platform-wide); the pivots use a unique index with NULLS NOT DISTINCT instead of the package's composite primary key. |
 | `org_user` | organisation_id, user_id, role context, title, is_primary |
 | `partner_user` | partner_id, user_id, role (owner, manager, cashier, finance, developer), location_ids jsonb (null = all) |
-| `sessions`, `personal_access_tokens` | Laravel defaults (sessions in Valkey in production) |
+| `sessions`, `personal_access_tokens` | Laravel defaults (sessions in Valkey in production). The database sessions table stores the User-Agent header as `ua` (`App\Support\Session\DatabaseSessionHandler`). |
 | `impersonations` | staff_id, user_id, reason, started_at, ended_at |
 | `consents` | user_id, purpose, version, granted (bool), source, ip, created_at. Append only. |
 | `data_requests` | user_id, type (export, delete, correct), status, due_at, completed_at, file_media_id |

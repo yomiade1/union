@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Modules;
 
-use App\Models\User;
 use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\QueryException;
@@ -13,6 +12,7 @@ use InvalidArgumentException;
 use LogicException;
 use Modules\Core\Audit\Audit;
 use Modules\Core\Audit\AuditAction;
+use Modules\Identity\Models\User;
 use PDOException;
 
 /**

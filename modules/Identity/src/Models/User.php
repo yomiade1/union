@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Identity\Models;
+
+use Database\Factories\UserFactory;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecovery;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
+use Modules\Identity\Enums\UserStatus;
+use Modules\Identity\Enums\UserType;
+use Spatie\Permission\Traits\HasRoles;
+
+/**
+ * Everyone who signs in (docs/DATA-MODEL.md, Identity). `ulid` is the only key shown outside the app.
+ *
+ * @property int $id
+ * @property string $ulid
+ * @property UserType $type
+ * @property string $name
+ * @property string|null $email
+ * @property Carbon|null $email_verified_at
+ * @property string|null $password
+ * @property string $locale
+ * @property UserStatus $status
+ * @property Carbon|null $last_seen_at
+ */
+#[Fillable(['name', 'email', 'locale'])]
+#[Hidden(['password', 'remember_token', 'app_pin_hash', 'app_authentication_secret', 'app_authentication_recovery_codes'])]
+#[UseFactory(UserFactory::class)]
+final class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasName, MustVerifyEmail
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory;
+
+    use HasRoles;
+    use HasUlids;
+    use InteractsWithAppAuthentication;
+    use InteractsWithAppAuthenticationRecovery;
+    use Notifiable;
+    use SoftDeletes;
+
+    /** spatie/laravel-permission checks the web guard. */
+    protected string $guard_name = 'web';
+
+    /**
+     * @return list<string>
+     */
+    public function uniqueIds(): array
+    {
+        return ['ulid'];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'ulid';
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return match ($panel->getId()) {
+            'admin' => $this->isActiveStaff() && $this->can('core.admin.access'),
+            default => false,
+        };
+    }
+
+    public function isActiveStaff(): bool
+    {
+        return $this->type === UserType::Staff && $this->status === UserStatus::Active;
+    }
+
+    public function getFilamentName(): string
+    {
+        return $this->name;
+    }
+
+    public function getAppAuthenticationHolderName(): string
+    {
+        return (string) $this->email;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'type' => UserType::class,
+            'status' => UserStatus::class,
+            'email_verified_at' => 'datetime',
+            'last_seen_at' => 'datetime',
+            'password' => 'hashed',
+            'app_authentication_secret' => 'encrypted',
+            'app_authentication_recovery_codes' => 'encrypted:array',
+        ];
+    }
+}

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Models\User;
 use App\Providers\ModulesServiceProvider;
 use App\Support\Modules\ModuleInUse;
 use App\Support\Modules\ModuleLoader;
 use App\Support\Modules\ModuleRegistry;
 use Illuminate\Database\ConnectionResolverInterface;
 use Modules\Core\Audit\AuditEntry;
+use Modules\Identity\Models\User;
 
 beforeEach(function () {
     $this->registry = new ModuleRegistry(

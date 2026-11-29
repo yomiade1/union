@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Core\Actions;
 
-use App\Models\User;
 use App\Support\Settings\PlatformScope;
 use App\Support\Settings\SettingScope;
 use App\Support\Settings\SettingsRepository;
 use Illuminate\Database\ConnectionResolverInterface;
 use InvalidArgumentException;
+use Modules\Identity\Models\User;
 
 /**
  * Saves an earlier revision's value again, through UpdateSetting (so it is

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Core\Actions;
 
-use App\Models\User;
 use App\Support\Settings\InvalidSettingValue;
 use App\Support\Settings\PlatformScope;
 use App\Support\Settings\SettingLocked;
@@ -21,6 +20,7 @@ use LogicException;
 use Modules\Core\Audit\Audit;
 use Modules\Core\Audit\AuditAction;
 use Modules\Core\Events\SettingChanged;
+use Modules\Identity\Models\User;
 
 /**
  * The only way a setting is written (docs/CONFIGURATION.md §2): checks who may
