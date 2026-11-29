@@ -8,8 +8,10 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m1 work)
-Next: M1 pull request from this branch to main (S1.17 step 7): first hosted CI run, record it under Hosted CI runs, fix
-  anything it finds in new commits, then merge (merge commit) and tag m1 as in milestones/README.md §8. Then plan M2.
+Next: M1 pull request yomiade1/union#3 is open. Its first hosted CI run (2026-11-29) did not start: every job failed in
+  about 3 s with no runner and no logs, which points at Actions minutes or billing on the account. The owner checks GitHub
+  Settings -> Billing and Actions, then re-runs CI from the Actions tab. If CI cannot run, record "CI not run" and rely on
+  the fresh-clone gate (README §8.4). Merge (merge commit) and tag m1 only when a person approves. Then plan M2.
 State: S1.17 steps 1-6 done. M1 status: done (pending PR and hosted CI). composer check green (449 tests) here and in a fresh
   clone; composer audit and npm audit clean. Acceptance checks: all 11 pass (table under M1); paste it into the PR body.
   The gate has run in the cloud workspace only: no local (Windows) run yet, Docker mode never run.
@@ -142,7 +144,7 @@ Not planned yet. Each gets its table here when its plan is written.
 
 | Date | Trigger | Result | Notes |
 |---|---|---|---|
-| — | — | not yet run | No hosted run during M1. The first run is the M1 pull request (S1.17 step 7). |
+| 2026-11-29 | pull request #3 (M1) | did not start | Run 46240533951 at 9e10cac: php, assets, secrets, terms and image each failed in about 3 s with no runner assigned and no logs. Not a code failure; points at Actions minutes or billing. Fresh-clone gate green (449 tests). |
 
 ## Blockers
 
