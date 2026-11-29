@@ -8,12 +8,12 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m1 work)
-Next: S1.04 Hosted CI (runs on request) and supply-chain checks
-State: S1.03 done. composer check is green (validate, terms, pint, phpstan level 8, pest).
+Next: S1.05 Module system
+State: S1.04 done. composer check is green (18 tests).
+  .github/workflows/ci.yml is written but has never run (first run is the M1 pull request, S1.17).
   modules/ exists with a .gitkeep so phpstan accepts the path; S1.05 fills it.
 Notes: S1.01 ran in native mode only; docker mode is written but not yet run.
   composer platform php is 8.4.1, not 8.4.0 (see S1.01 notes).
-  Skeleton migrations were reformatted by pint (declare strict_types, braces) in S1.03; no schema change.
   Cloud: setup-env builds the phpstan/phpstan zip from git into Composer's cache (Environment notes).
 ```
 
@@ -24,7 +24,7 @@ Notes: S1.01 ran in native mode only; docker mode is written but not yet run.
 | S1.01 Environment and repo bootstrap | done | 2026-11-29 | cloud | 2 | Native mode run; docker mode not run yet. composer `config.platform.php` set to 8.4.1 (and doctor checks >= 8.4.1): Symfony 8.1+ needs PHP >= 8.4.1, so 8.4.0 locked Symfony 8.0 with 14 security advisories. Removed from the skeleton: `laravel/pao` (output reformatter for coding assistants, rule 1), `.github/` (skeleton's own workflows; CI is S1.04), `.styleci.yml`, `CHANGELOG.md`, and two tool folder lines in `.gitignore`. `public/robots.txt` field written as `User-Agent` so the terms check passes. `package-lock.json` created with `npm install` so `npm ci` works on a fresh clone. |
 | S1.02 Environment files and composer scripts | done | 2026-11-29 | cloud | 8 | `.env.example` mirrors DEPLOYMENT.md §5 plus the MAIL_* local values; `.env.testing.example` with a fixed, plainly fake test `HASH_KEY`. Cache, Redis and session prefixes fixed to `app-cache-`, `app-database-`, `app-session`. `config/hashing.php` published (argon2id), `config/platform.php` added. Removed skeleton packages not on the allowlist: `laravel/tinker`, `laravel/pail` (composer) and `@laravel/multiplex` (npm, used only by the old `artisan dev` script), plus the sqlite `post-create-project-cmd` and `post-root-package-install` scripts. `composer dev` no longer tails logs with pail; `LOG_CHANNEL=stderr` shows them in the server output. The users migration `user_agent` column is left for S1.10. |
 | S1.03 Quality gates | done | 2026-11-29 | cloud | 18 | Pest 4.7.8, pest-plugin-laravel 4.1.0, larastan 3.15.0 with phpstan 2.3.7 (installed with `-W`). composer.json and composer.lock are normal Packagist entries. phpstan level 8 found one skeleton error: `config/filesystems.php` passed `env()` (bool\|string) to `rtrim`; now cast to string. No ignores, no baseline. Added `modules/.gitkeep`. `tests/Pest.php` limits the `App\` and `Modules\` PSR-4 prefixes to non-vendor folders, so a source-installed package that ships its own `App\` folder (laravel/pint) is not scanned by the arch tests; project files are still checked (a file without strict types under `app/` still fails). `scripts/setup-env.sh` (native mode) gained a step for GitHub dist-only packages (see Environment notes). |
-| S1.04 Hosted CI (runs on request) and supply-chain checks | todo | | | | |
+| S1.04 Hosted CI (runs on request) and supply-chain checks | done | 2026-11-29 | cloud | 18 | `ci.yml` with jobs `php`, `assets`, `secrets`, `terms`, each behind the ADR-019 condition. Actions pinned to commit SHAs looked up with `git ls-remote` (peeled commit for annotated tags): actions/checkout v6.1.0, shivammathur/setup-php 2.40.0, actions/cache v5.1.0, actions/setup-node v6.5.0, gitleaks/gitleaks-action v2.3.9. Postgres service runs as user `app` / `secret` with database `app_test`, matching `.env.testing.example` (the image superuser can create the parallel test databases). YAML parsed with python3 yaml. Not run on GitHub yet. Local `composer audit --locked`: no advisories; `npm audit --omit=dev --audit-level=high`: 0 vulnerabilities. CODEOWNERS names the repository owner as placeholder. |
 | S1.05 Module system | todo | | | | |
 | S1.06 Core value objects and log masking | todo | | | | |
 | S1.07 Audit log | todo | | | | |
