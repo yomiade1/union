@@ -7,9 +7,8 @@ Updated in the same commit as each slice. Status values: `todo`, `in_progress`, 
 Keep this current. It is the first thing the next session reads.
 
 ```
-Branch: y/gallant-einstein-f3ppcv (milestone/m2 work). M1 merged to main 2026-11-29 as 053b34d (pull request #3).
-M2 done; pull request #4 open, hosted CI green at daf2f01, waiting for the owner to merge. S2.13 steps 1 to 6 are done; step 7 (pull request to main with the acceptance table,
-  hosted CI, merge commit, tag m2) is next and is done by whoever opens the pull request. composer check green (834 tests).
+Branch: y/gallant-einstein-f3ppcv (milestone/m3 work). M1 merged as 053b34d (#3), M2 merged as 24198a7 (#4), both 2026-11-29.
+Next: write the M3 plan; the owner approved it in advance ("merge it and continue"). Hosted CI on #4 green on all five jobs.
   Tags: neither m1 (on 053b34d) nor m2 is pushed; the owner asked to leave tagging for now.
   Next after the merge: write the M3 plan (docs/milestones/README.md §1); no code until it is approved.
   Open questions from the M2 review: Q16 (client address behind Cloudflare: per-IP sign-in limits see Cloudflare's servers
@@ -233,7 +232,7 @@ Also found and fixed in the smoke: `ff5d703` the two-factor set-up modal's Next 
 
 Not run: hosted CI (first run is this pull request), Docker mode, the production image build (first build is the hosted `image` job), and any local (Windows) session.
 
-## M2 Identity and organisations — status: done (PR #4, hosted CI green)
+## M2 Identity and organisations — status: done (merged 2026-11-29 as 24198a7)
 
 | Slice | Status | Date | Ran in | Commit | Tests | Notes |
 |---|---|---|---|---|---|---|
