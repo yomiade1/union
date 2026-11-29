@@ -156,6 +156,10 @@ final class ProveController
         if ($member !== null && in_array($member->status, [MemberStatus::Verified, MemberStatus::Retired], true)) {
             return redirect()->route('members.home');
         }
+        // Back from "Your union is checking" or "could not confirm you": the union comes from the member row.
+        if ($member !== null) {
+            $this->join->resume($request, $member);
+        }
 
         $union = $this->join->union($request);
         if ($union === null) {

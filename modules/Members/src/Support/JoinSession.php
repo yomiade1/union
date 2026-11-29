@@ -6,6 +6,7 @@ namespace Modules\Members\Support;
 
 use Illuminate\Http\Request;
 use InvalidArgumentException;
+use Modules\Members\Models\Member;
 use Modules\Orgs\Models\Organisation;
 use Modules\Orgs\Support\UnionSearch;
 
@@ -65,6 +66,34 @@ final class JoinSession
         }
 
         return $union;
+    }
+
+    /**
+     * Picks up the union and branch from the person's member row when the session
+     * holds none (S3.11: "Change what you sent" and "Try again" come back here
+     * after the joining session was forgotten). A union that can no longer be
+     * joined, or a branch that is no longer usable, is left out.
+     */
+    public function resume(Request $request, Member $member): void
+    {
+        if ($this->get($request)['union'] !== null) {
+            return;
+        }
+
+        $union = $this->search->findById($member->union_id);
+        if ($union === null) {
+            return;
+        }
+
+        $this->chooseUnion($request, $union);
+        $branch = $member->organisation;
+        if ($branch !== null && $branch->id !== $union->id) {
+            try {
+                $this->chooseBranch($request, $branch);
+            } catch (InvalidArgumentException) {
+                // The branch is gone: the picker asks again.
+            }
+        }
     }
 
     public function forget(Request $request): void

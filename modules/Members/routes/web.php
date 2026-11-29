@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Members\Http\Controllers\ContactController;
 use Modules\Members\Http\Controllers\Join\ConsentController;
 use Modules\Members\Http\Controllers\Join\ProveController;
+use Modules\Members\Http\Controllers\Join\ResultController;
 use Modules\Members\Http\Controllers\Join\UnionController;
 use Modules\Members\Http\Controllers\TabController;
 use Modules\Members\Http\Controllers\WelcomeController;
@@ -14,7 +16,8 @@ Route::get('/welcome', WelcomeController::class)->middleware('guest')->name('mem
 
 // The member app's five tabs (prototype tab bar). M3 fills them.
 Route::middleware('member-app')->group(function (): void {
-    Route::get('/app', [TabController::class, 'home'])->name('members.home');
+    // A person with no member record is sent to the union picker (S3.11).
+    Route::get('/app', [TabController::class, 'home'])->middleware('member.joined')->name('members.home');
     Route::get('/app/deals', [TabController::class, 'deals'])->name('members.deals');
     Route::get('/app/card', [TabController::class, 'card'])->name('members.card');
     Route::get('/app/wallet', [TabController::class, 'wallet'])->name('members.wallet');
@@ -36,4 +39,12 @@ Route::middleware('member-app')->group(function (): void {
     });
     Route::get('/app/join/consent', [ConsentController::class, 'show'])->name('members.join.consent');
     Route::post('/app/join/consent', [ConsentController::class, 'store'])->name('members.join.consent.store');
+
+    // Joining (S3.11): where the person stands (prototype "Your union is checking", "Union could not confirm you", "You're in").
+    Route::get('/app/join/pending', [ResultController::class, 'pending'])->name('members.join.pending');
+    Route::get('/app/join/rejected', [ResultController::class, 'rejected'])->name('members.join.rejected');
+    Route::get('/app/join/done', [ResultController::class, 'done'])->name('members.join.done');
+
+    // Contact us (S3.11): the brand's contact details until the help centre (M9).
+    Route::get('/app/contact', ContactController::class)->name('members.contact');
 });

@@ -242,17 +242,42 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.consent.skip` | Skip for now |
 | `members.pending.title` | Your union is checking |
 | `members.pending.body` | This usually takes less than 24 hours. We'll text you when it's done. |
+| `members.pending.step_phone` | Phone number confirmed (meta: `members.when.today` "Today, :time" or `members.when.date` ":date, :time", Lagos time) |
+| `members.pending.step_sent` | Details sent to your union |
+| `members.pending.step_list` | :union checks its member list (a payslip: `step_photo` ":union checks your payslip photo") |
+| `members.pending.usually` | Usually less than 24 hours |
+| `members.pending.step_card` | Your member card is ready |
+| `members.pending.while_title` | While you wait |
 | `members.pending.while` | You can look at deals now. You can use them once your union confirms you. |
+| `members.pending.wrong` | Sent the wrong details? |
 | `members.pending.change` | Change what you sent |
-| `members.verified.title` | You're in, :name! |
+| `members.pending.deals` | Look at deals |
+| `members.verified.title` | You're in, :name! (no name: `title_anon` "You're in!"; page title `short_title` "You're in") |
 | `members.verified.body` | :union confirmed you. Here's your member card. |
+| `members.verified.offline` | Your card works without data. Find it under Card at any time. |
 | `members.verified.button` | Start saving |
 | `members.rejected.title` | Your union could not confirm you |
 | `members.rejected.body` | Reason: :reason. |
+| `members.rejected.reasons.no_match` | your details do not match your union's member list |
+| `members.rejected.reasons.not_on_list` | your union cannot find you on its member list |
+| `members.rejected.reasons.details_mismatch` | your details do not match your union's records |
+| `members.rejected.reasons.payslip_unclear` | your union could not read your payslip photo |
+| `members.rejected.reasons.not_member` | your union says you are no longer a member |
+| `members.rejected.reasons.recheck_expired` | your union could not confirm you're still a member |
+| `members.rejected.note` | Your union says: :note |
+| `members.rejected.what` | What you can do |
+| `members.rejected.try_again` | Check the number on your payslip and try again. |
+| `members.rejected.send_photo` | Send a payslip photo. A person at your union will check it. (only while payslips are on) |
+| `members.rejected.ask_branch` | Ask your branch secretary to add you to the member list. |
 | `members.rejected.retry` | Try again with different details |
+| `members.rejected.contact` | Contact us |
 | `members.rejected.not_charged` | You have not been charged. Joining is free. |
+| `members.contact.title` | Contact us |
+| `members.contact.phone`, `.whatsapp`, `.email` | Call us, WhatsApp, Email |
+| `members.contact.none` | Contact details are coming soon. |
 | `members.card.title` | Your card |
 | `members.card.confirmed` | Confirmed member |
+| `members.card.member_id`, `.valid_until` | Member ID, Valid until |
 | `members.card.offline` | Your card works without data. |
 | `members.card.show` | Show this when a shop or your union asks for your member card. |
 | `members.card.ready` | Ready to show |

@@ -272,6 +272,68 @@ return [
     'card' => [
         'title' => 'Your card',
         'empty' => 'Your member card shows here once your union confirms you.',
+        'confirmed' => 'Confirmed member',
+        'member_id' => 'Member ID',
+        'valid_until' => 'Valid until',
+    ],
+
+    'when' => [
+        'today' => 'Today, :time',
+        'date' => ':date, :time',
+    ],
+
+    'pending' => [
+        'title' => 'Your union is checking',
+        'body' => 'This usually takes less than 24 hours. We\'ll text you when it\'s done.',
+        'step_phone' => 'Phone number confirmed',
+        'step_sent' => 'Details sent to your union',
+        'step_list' => ':union checks its member list',
+        'step_photo' => ':union checks your payslip photo',
+        'usually' => 'Usually less than 24 hours',
+        'step_card' => 'Your member card is ready',
+        'while_title' => 'While you wait',
+        'while' => 'You can look at deals now. You can use them once your union confirms you.',
+        'wrong' => 'Sent the wrong details?',
+        'change' => 'Change what you sent',
+        'deals' => 'Look at deals',
+    ],
+
+    'rejected' => [
+        'title' => 'Your union could not confirm you',
+        'body' => 'Reason: :reason.',
+        'reasons' => [
+            'no_match' => 'your details do not match your union\'s member list',
+            'not_on_list' => 'your union cannot find you on its member list',
+            'details_mismatch' => 'your details do not match your union\'s records',
+            'payslip_unclear' => 'your union could not read your payslip photo',
+            'not_member' => 'your union says you are no longer a member',
+            'recheck_expired' => 'your union could not confirm you\'re still a member',
+        ],
+        'note' => 'Your union says: :note',
+        'what' => 'What you can do',
+        'try_again' => 'Check the number on your payslip and try again.',
+        'send_photo' => 'Send a payslip photo. A person at your union will check it.',
+        'ask_branch' => 'Ask your branch secretary to add you to the member list.',
+        'not_charged' => 'You have not been charged. Joining is free.',
+        'retry' => 'Try again with different details',
+        'contact' => 'Contact us',
+    ],
+
+    'verified' => [
+        'short_title' => 'You\'re in',
+        'title' => 'You\'re in, :name!',
+        'title_anon' => 'You\'re in!',
+        'body' => ':union confirmed you. Here\'s your member card.',
+        'offline' => 'Your card works without data. Find it under Card at any time.',
+        'button' => 'Start saving',
+    ],
+
+    'contact' => [
+        'title' => 'Contact us',
+        'phone' => 'Call us',
+        'whatsapp' => 'WhatsApp',
+        'email' => 'Email',
+        'none' => 'Contact details are coming soon.',
     ],
 
     'wallet' => [
