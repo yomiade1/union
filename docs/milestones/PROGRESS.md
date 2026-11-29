@@ -155,6 +155,11 @@ M3 notes (as built):
     once()). Filament's assertNotified pulls notifications: assert one per bulk call. Local `app` DB after the walk:
     member 2 rejected (details_mismatch), 3 approved, 4 rejected (not_member), 5 still waiting (payslip); 26 temporary
     "Walk Page" items were added for the pagination check and removed.
+  Fix after S3.12 (fix(core): readable nav badges): panel nav badges use the accent pair from the panel theme
+    (resources/css/filament/admin/theme.css: --app-accent / --app-on-accent on the rail, swapped on the active item), so
+    any badge colour a resource returns is drawn the same. Measured (computed colours, headless Chromium): active item
+    dark 1.17:1 before, 11.02:1 after; inactive 4.85 (light) / 6.94 (dark) before, 11.02 after; admin panel the same with
+    injected badges (it has none yet). ThemeContrastTest checks the two rules and the default pair.
 M2 notes:
   S2.01: send text messages only through Modules\Messaging\Sms\SmsSender (or the SendSms job / SmsChannel). Tests get the fake
     with $this->fakeSms(); TestCase::setUp calls Http::preventStrayRequests(), so test drivers with Http::fake(). Settings

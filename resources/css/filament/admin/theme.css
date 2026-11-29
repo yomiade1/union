@@ -75,6 +75,23 @@
     background: var(--app-on-accent);
 }
 
+/*
+ * Nav badges (counts such as Approvals): the accent pair on the rail, swapped on the
+ * highlighted item. Filament's coloured badge is see-through in the dark theme and
+ * vanishes on the highlighter. Tokens keeps --app-on-accent on --app-accent at 4.5:1.
+ */
+.fi-sidebar .fi-sidebar-item-badge-ctn .fi-badge {
+    background: var(--app-accent);
+    color: var(--app-on-accent);
+    --tw-ring-color: transparent;
+    font-weight: 700;
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-badge-ctn .fi-badge {
+    background: var(--app-on-accent);
+    color: var(--app-accent);
+}
+
 .fi-sidebar :focus-visible {
     outline: 2px solid #FFD21F;
     outline-offset: 2px;
