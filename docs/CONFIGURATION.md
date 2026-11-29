@@ -176,6 +176,7 @@ Each driver declares its own settings (credentials, mode, options) and a "Test c
 
 - Modules page: enable or disable, version, dependencies, link to settings.
 - Feature flags (Pennant): on, off, percentage rollout, or for chosen unions, partners or users. Used for gradual launches and pilots.
+- Built so far (S1.11): modules define flags with `app(Modules\Core\Flags\FeatureFlags::class)->define($name, $labelKey, $default)` in their service provider; Admin → Feature flags sets each to the module default, on, off or chosen users (audited). Percentage rollout and union or partner targeting come with organisations and partners.
 
 ## 12. Moving configuration between environments
 

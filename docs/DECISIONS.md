@@ -146,6 +146,12 @@ Context: The product will launch under a name that is not yet final, and the own
 Decision: No brand name in code, views, lang files, seeders, tests or infrastructure names. The brand is a group of settings read through `brand()`, `:brand` and `brand.*` template variables. The manifest for the home screen app is a route. An old working name is on the restricted terms list.
 Consequences: A rename is a settings change. Things registered outside the platform (sender IDs, domains, approved message templates) still need their own change; the admin panel lists them.
 
+## ADR-023 Filament under the CSP-safe Alpine build
+Status: accepted
+Context: ADR-014 runs Livewire's CSP-safe build and forbids `'unsafe-eval'`. Filament 5 is written for the standard build: some of its Alpine expressions call `JSON.parse`, use arrow functions or `if` statements, and its JavaScript select cannot be parsed at all. Checked in a headless browser on every admin screen (S1.11).
+Decision: Keep the CSP. The admin panel adds one nonce'd script (`resources/views/filament/admin/csp-scope.blade.php`) that gives Alpine a document-scope `JSON` helper (parse and stringify only) and `Alpine.data()` components. Four Filament views are copied to `resources/views/vendor/` with the marked change only; `tests/Feature/Security/FilamentViewOverridesTest.php` pins the hash of each original, so a Filament update that changes one fails the gate. Panel code uses native selects and checkbox lists instead of the JavaScript select. Avatars are inline SVG initials. No broadcast channel.
+Consequences: Each Filament update needs the copied views checked and the browser sweep (S1.11 notes) repeated. Searchable and multiple selects, broadcast notifications and SPA mode are not available in panels until Filament supports the CSP build. Rejected: the standard Livewire build with `'unsafe-eval'` for panel routes only, because the admin panel is the most valuable place to attack.
+
 ---
 
 ## Open questions (yes or no)

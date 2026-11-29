@@ -6,7 +6,9 @@ namespace Modules\Core\Audit;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
+use Modules\Identity\Models\User;
 
 /**
  * One audit log row. Read-only: rows are written by Audit::record() and the
@@ -28,6 +30,7 @@ use LogicException;
  * @property CarbonImmutable $created_at
  * @property string $prev_hash
  * @property string $hash
+ * @property-read User|null $actor
  */
 final class AuditEntry extends Model
 {
@@ -46,6 +49,19 @@ final class AuditEntry extends Model
         self::creating($refuse);
         self::updating($refuse);
         self::deleting($refuse);
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'ulid';
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function actor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'actor_id')->withTrashed();
     }
 
     /**

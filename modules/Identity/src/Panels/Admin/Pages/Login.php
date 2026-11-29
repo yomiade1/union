@@ -16,6 +16,19 @@ use Modules\Identity\Support\SignInLock;
  */
 final class Login extends BaseLogin
 {
+    /** Marks the screen for the help system (rendered by AdminPanelProvider). */
+    public const string HELP_KEY = 'identity.signin.form';
+
+    public function getTitle(): string
+    {
+        return __('identity.signin.title');
+    }
+
+    public function getHeading(): string
+    {
+        return __('identity.signin.heading', ['brand' => brand('name')]);
+    }
+
     public function authenticate(): ?LoginResponse
     {
         if (! $this->isSubmittingMultiFactorChallenge()) {

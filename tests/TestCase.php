@@ -9,12 +9,14 @@ use App\Support\Modules\ModuleRegistry;
 use App\Support\Settings\SettingsRegistry;
 use App\Support\Settings\SettingsRepository;
 use Closure;
+use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Modules\Identity\Models\User;
+use Modules\Identity\Support\Reauthentication;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -66,6 +68,29 @@ abstract class TestCase extends BaseTestCase
         $user->givePermissionTo($permissions);
 
         return $user;
+    }
+
+    /**
+     * Signs in as staff with the given permissions (and core.admin.access) and makes
+     * the admin panel current, for panel page and Livewire tests.
+     *
+     * @param  list<string>  $permissions
+     */
+    protected function asStaff(array $permissions = []): User
+    {
+        $user = $this->staff(array_values(array_unique(['core.admin.access', ...$permissions])));
+        $this->actingAs($user);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        return $user;
+    }
+
+    /**
+     * Marks the password as entered just now, for actions that need re-authentication.
+     */
+    protected function reauthenticated(): void
+    {
+        session()->put(Reauthentication::SESSION_KEY, now()->unix());
     }
 
     /**

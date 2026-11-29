@@ -19,4 +19,10 @@ interface AuditAction
     public const string SETTING_UPDATED = 'core.setting.updated';
 
     public const string ADMIN_ACCESS_BLOCKED = 'core.admin_access.blocked';
+
+    public const string MAINTENANCE_ENABLED = 'core.maintenance.enabled';
+
+    public const string MAINTENANCE_DISABLED = 'core.maintenance.disabled';
+
+    public const string FLAG_UPDATED = 'core.flag.updated';
 }

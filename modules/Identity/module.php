@@ -7,6 +7,8 @@ use Illuminate\Auth\Events\Login;
 use Modules\Identity\IdentityServiceProvider;
 use Modules\Identity\Listeners\RecordFailedSignIn;
 use Modules\Identity\Listeners\RecordSignIn;
+use Modules\Identity\Panels\Admin\Resources\RoleResource;
+use Modules\Identity\Panels\Admin\Resources\StaffResource;
 use Modules\Identity\Settings\Schema;
 
 return [
@@ -17,6 +19,7 @@ return [
     'can_disable' => false,
     'providers' => [IdentityServiceProvider::class],
     'routes' => ['web' => 'routes/web.php'],
+    'panels' => ['admin' => [StaffResource::class, RoleResource::class]],
     'settings' => Schema::class,
     'permissions' => [
         'identity.staff.view',
@@ -29,5 +32,5 @@ return [
         Login::class => [RecordSignIn::class],
         Failed::class => [RecordFailedSignIn::class],
     ],
-    'help_keys' => ['identity.invitation.accept'],
+    'help_keys' => ['identity.invitation.accept', 'identity.signin.form', 'identity.admin.staff', 'identity.admin.roles'],
 ];

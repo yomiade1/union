@@ -30,6 +30,7 @@
 - Blade components get data through props. No queries in Blade. No inline styles except CSS variables. No `@php` blocks with logic.
 - Alpine: small inline `x-data` objects; shared behaviour as `Alpine.data()` registrations in `resources/js/app.js`. No other JS libraries.
 - Livewire runs in CSP-safe mode (`csp_safe => true`, ADR-014). Inline Alpine expressions must be simple: no arrow functions, template literals, object spread or dynamic property access. Put that logic in `Alpine.data()` components (use getters) or Livewire methods.
+- Admin panels (Filament) run under the same CSP (ADR-023): use `->native()` selects and `CheckboxList` for several choices, never the searchable or multiple JavaScript select. Logic that a panel view needs goes in `resources/views/filament/admin/csp-scope.blade.php`. A changed Filament view is copied to `resources/views/vendor/` with its hash pinned in `FilamentViewOverridesTest`.
 - Forms work without JavaScript where the flow allows it (progressive enhancement), especially sign-in and checkout fallbacks.
 
 ## 4. CSS

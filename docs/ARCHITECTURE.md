@@ -88,6 +88,8 @@ return [
 ];
 ```
 
+The admin panel (`app/Providers/Filament/AdminPanelProvider.php`) registers exactly the classes in the enabled modules' `panels.admin` and `widgets.admin` lists. Each page or resource sets its own navigation group, label, sort and access check (its permission), and a `HELP_KEY` constant that the panel renders as a `data-help` marker. Settings pages are generated: one per module with settings (`admin/settings/{module}`), plus Brand.
+
 Disabling a module (Admin → Modules) hides its routes, nav, blocks, widgets and settings, and stops its scheduled jobs. Data is kept. Module routes also carry the `EnsureModuleEnabled` middleware, so a module disabled while routes are cached answers 404 at once; run `php artisan optimize` again after enabling a module on a server with cached routes. Manifests are cached in `bootstrap/cache/modules.php` by `modules:cache` (part of `php artisan optimize`).
 
 ## 4. Extension points

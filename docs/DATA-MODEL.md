@@ -21,7 +21,7 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 | `settings` | key, scope_type (platform, union, council, branch), scope_id, value jsonb (sensitive values as `{"enc": …}`), locked, version, updated_by (users, null on delete), orphaned_at. Unique (key, scope_type, scope_id) NULLS NOT DISTINCT. |
 | `setting_revisions` | setting_id, value jsonb, changed_by (users, null on delete), created_at |
 | `modules` | name, enabled, version, installed_at |
-| `feature_flags` | Pennant tables |
+| `feature_flags` | Pennant's `features` table (name, scope, value). The rule an owner sets for a flag (module default, on, off, or chosen users) is the row with scope `__rule`; other rows are values Pennant stored and are cleared when the rule changes. |
 | `translations` | locale, key, value, updated_by. Overrides lang files. |
 | `media` | ulid, disk, path, mime, size, width, height, variants jsonb, owner_type, owner_id, purpose, visibility, expires_at |
 | `audit_logs` | ulid, actor_id (users, restrict on delete), actor_label, action, subject_type, subject_id, before jsonb, after jsonb, meta jsonb, organisation_id, ip inet, ua, created_at, prev_hash, hash. `subject_type` and `subject_id` are nullable text (a model's morph class and key, or a name such as `module` / `Blog`). Append only (trigger refuses UPDATE, and DELETE or TRUNCATE unless `app.audit_purge` is `on`), hash-chained. |
@@ -123,7 +123,7 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 
 | Table | Key columns |
 |---|---|
-| `notifications` | Laravel database notifications (in-app items). Plus `category`, `read_at`, `archived_at`. |
+| `notifications` | Laravel database notifications (in-app items), `data` jsonb. Created in M1 for the admin panel; `category` and `archived_at` arrive with messaging (M8). |
 | `conversations` | ulid, subject, type (support, partner, union, system), status, last_message_at |
 | `conversation_participants` | conversation_id, participant_type, participant_id, role, last_read_at, muted |
 | `messages` | conversation_id, sender_type, sender_id, body, attachments jsonb, internal (bool), created_at |

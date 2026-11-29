@@ -11,6 +11,7 @@ use App\Support\Settings\SettingsRegistry;
 use App\Support\Settings\SettingsRepository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
+use Modules\Core\Flags\FeatureFlags;
 
 /**
  * Bindings for the Core module. Routes, views, translations, listeners and
@@ -30,6 +31,8 @@ final class CoreServiceProvider extends ServiceProvider
             $app->make('cache.store'),
             $app->make('encrypter'),
         ));
+
+        $this->app->singleton(FeatureFlags::class);
     }
 
     public function boot(): void

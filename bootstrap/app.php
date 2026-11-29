@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SecurityHeaders::class, 'throttle:web']);
 
+        // The maintenance check runs before cookies are decrypted, so its bypass cookie stays plain.
+        $middleware->encryptCookies(except: ['laravel_maintenance']);
+
         $middleware->alias([
             'admin-ip' => AdminIpAllowlist::class,
             'permissions-policy' => PermissionsPolicy::class,

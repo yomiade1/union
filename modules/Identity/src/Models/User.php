@@ -89,6 +89,15 @@ final class User extends Authenticatable implements FilamentUser, HasAppAuthenti
         return $this->name;
     }
 
+    /**
+     * No broadcast channel: there is no websocket server, and the panel's broadcast
+     * listener is an @script block that the CSP-safe build cannot run (ADR-014).
+     */
+    public function receivesBroadcastNotificationsOn(mixed $notification = null): null
+    {
+        return null;
+    }
+
     public function getAppAuthenticationHolderName(): string
     {
         return (string) $this->email;

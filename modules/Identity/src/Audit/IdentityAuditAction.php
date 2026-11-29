@@ -21,4 +21,8 @@ interface IdentityAuditAction extends AuditAction
     public const string ROLES_ASSIGNED = 'identity.user_roles.updated';
 
     public const string USER_SUSPENDED = 'identity.user.suspended';
+
+    public const string ROLE_CREATED = 'identity.role.created';
+
+    public const string ROLE_UPDATED = 'identity.role.updated';
 }

@@ -9,6 +9,7 @@
         @endif
     </head>
     <body data-help="identity.invitation.accept">
+        <x-announcement />
         <main>
             <h1>{{ __('identity.invitation.heading', ['brand' => brand('name')]) }}</h1>
             <p>{{ __('identity.invitation.intro', ['name' => $user->name]) }}</p>

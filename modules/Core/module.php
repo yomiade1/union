@@ -3,6 +3,14 @@
 declare(strict_types=1);
 
 use Modules\Core\CoreServiceProvider;
+use Modules\Core\Panels\Admin\Pages\BrandPage;
+use Modules\Core\Panels\Admin\Pages\Dashboard;
+use Modules\Core\Panels\Admin\Pages\FeatureFlagsPage;
+use Modules\Core\Panels\Admin\Pages\MaintenancePage;
+use Modules\Core\Panels\Admin\Pages\ModulesPage;
+use Modules\Core\Panels\Admin\Pages\SettingsPage;
+use Modules\Core\Panels\Admin\Resources\AuditLogResource;
+use Modules\Core\Panels\Admin\Widgets\SystemStatusWidget;
 use Modules\Core\Settings\Schema;
 
 return [
@@ -12,6 +20,18 @@ return [
     'requires' => [],
     'can_disable' => false,
     'providers' => [CoreServiceProvider::class],
+    'panels' => [
+        'admin' => [
+            Dashboard::class,
+            BrandPage::class,
+            SettingsPage::class,
+            ModulesPage::class,
+            FeatureFlagsPage::class,
+            MaintenancePage::class,
+            AuditLogResource::class,
+        ],
+    ],
+    'widgets' => ['admin' => [SystemStatusWidget::class]],
     'settings' => Schema::class,
     'permissions' => [
         'core.admin.access',
@@ -28,5 +48,16 @@ return [
         'core.ui.view',
         'core.maintenance.manage',
     ],
-    'help_keys' => ['core.admin.dashboard'],
+    'help_keys' => [
+        'core.admin.dashboard',
+        'core.admin.brand',
+        'core.admin.settings',
+        'core.admin.modules',
+        'core.admin.flags',
+        'core.admin.maintenance',
+        'core.admin.audit',
+        'core.settings.history',
+        'core.audit.diff',
+        'core.announcement.banner',
+    ],
 ];

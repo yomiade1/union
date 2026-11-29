@@ -15,9 +15,14 @@ return [
 
     'reauth' => [
         'required' => 'Enter your password again to do this.',
+        'label' => 'Your password',
+        'help' => 'We ask again before changes like this.',
+        'wrong' => 'That password is not right. Nothing was changed.',
     ],
 
     'signin' => [
+        'title' => 'Sign in',
+        'heading' => 'Sign in to :brand',
         'locked' => 'This account is locked for a short time after too many wrong passwords. Try again later.',
     ],
 
@@ -55,5 +60,55 @@ return [
         'identity_signin_max_failures' => 'Wrong passwords before an account is locked',
         'identity_signin_lock_minutes' => 'Minutes an account stays locked',
         'identity_reauth_minutes' => 'Minutes before staff must enter their password again for sensitive changes',
+    ],
+
+    'permissions' => [
+        'staff_view' => 'see staff accounts',
+        'staff_manage' => 'invite, change and suspend staff',
+        'roles_manage' => 'change roles and what they can do',
+        'sessions_manage' => 'sign people out',
+    ],
+
+    'nav' => [
+        'people' => 'People',
+    ],
+
+    'staff' => [
+        'title' => 'Staff',
+        'one' => 'staff member',
+        'name' => 'Name',
+        'email' => 'Email address',
+        'status' => 'Status',
+        'roles' => 'Roles',
+        'statuses' => [
+            'invited' => 'Invited',
+            'active' => 'Active',
+            'suspended' => 'Suspended',
+            'deleted' => 'Deleted',
+        ],
+        'invite' => 'Invite someone',
+        'invited' => 'We emailed an invitation to :email',
+        'change_roles' => 'Change roles',
+        'roles_saved' => 'Roles saved',
+        'suspend' => 'Suspend',
+        'suspend_effects' => 'They are signed out at once and cannot sign in until an owner lets them back in.',
+        'suspended' => 'Account suspended',
+    ],
+
+    'roles' => [
+        'title' => 'Roles',
+        'one' => 'role',
+        'create' => 'Add a role',
+        'edit' => 'Change a role',
+        'name' => 'Name',
+        'can' => 'What they can do',
+        'permissions' => 'What this role can do',
+        'summary' => 'Can :list.',
+        'summary_none' => 'Cannot do anything yet.',
+        'and' => 'and',
+        'owner_summary' => 'Can do everything.',
+        'owner_locked' => 'The Owner role can always do everything, so you cannot change it.',
+        'name_taken' => 'There is already a role with this name.',
+        'unknown_permission' => 'Choose permissions from the list.',
     ],
 ];
