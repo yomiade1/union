@@ -576,6 +576,7 @@ return [
         'stepper' => ['step' => 'Step :current of :total'],
         'steps' => ['done' => 'done', 'now' => 'in progress', 'todo' => 'not started'],
         'progress' => ['of' => ':value of :max'],
+        'chart' => ['label' => 'Label', 'value' => 'Value'],
         'copy' => ['copy' => 'Copy', 'copied' => 'Copied', 'copy_what' => 'Copy :what'],
         'sheet' => ['close' => 'Close'],
         'top_bar' => [

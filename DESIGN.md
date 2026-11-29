@@ -167,7 +167,7 @@ Blade components live in `resources/views/components/ui/`. Livewire is used only
 | `coupon` | A `ticket` with the code in monospace, the QR code, time left and the member's name and card ending |
 | `result` | Cashier result: accepted (success) or not (danger), with an icon, a heading and what to do |
 | `stat` | Label, value, change. For dashboards. Sits on a ruled line. |
-| `bar-chart`, `spark` | Inline SVG, server rendered, one colour, 4 px rounded tops, a label on the latest value only, a table for screen readers |
+| `bar-chart`, `spark` | Inline SVG, server rendered, one colour, 4 px rounded tops, a label on the latest value only, a table for screen readers. As built (S3.17): `<x-ui.bar-chart :items :caption>` with `items` a list of `{label, value: int, display}` (and optional `label-head`, `value-head` for the table); `viewBox` 0 0 264 84, `aria-hidden`, 26 px bars with a 4 px minimum height, every bar but the last `.dim`, a `<title>` per bar, then `table.sr` with the caption. Heights are SVG attributes, never inline style. In the savings `book` on Home (`--bar` is ink there). |
 | `table` | Back-office tables outside Filament: ruled header, row headers, scrolls sideways inside a focusable region |
 | `tab-bar`, `top-bar` | App chrome |
 | `install-prompt` | "Add :brand to your home screen" card, shown after the first purchase or redemption |

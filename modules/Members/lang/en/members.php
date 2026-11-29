@@ -264,6 +264,13 @@ return [
     ],
 
     'status' => [
+        'badge' => [
+            'verified' => 'Confirmed member',
+            'retired' => 'Retired member',
+            'pending' => 'Waiting for your union',
+            'rejected' => 'Not confirmed',
+            'lapsed' => 'Card stopped',
+        ],
         'pending' => 'Waiting',
         'verified' => 'Confirmed',
         'rejected' => 'Not confirmed',
@@ -373,6 +380,19 @@ return [
         'hello' => 'Hello, :name',
         'hello_anon' => 'Hello',
         'empty' => 'Your savings show here once you start using deals.',
+        'pending' => 'Your union is checking your details.',
+        'pending_link' => 'See where it is',
+        'rejected' => 'Your union could not confirm you.',
+        'rejected_link' => 'See what you can do',
+        'lapsed' => 'Your card has stopped.',
+        'lapsed_link' => 'Confirm you\'re still a member',
+        'saved_month' => 'You saved this month',
+        'saved_total' => ':amount saved since you joined',
+        'chart_caption' => 'Money saved by month',
+        'chart_month' => 'Month',
+        'chart_saved' => 'Saved',
+        'wallet' => 'Wallet balance :amount',
+        'history' => 'See history',
     ],
 
     'deals' => [
@@ -471,6 +491,8 @@ return [
 
     'me' => [
         'title' => 'Me',
+        'account' => 'Your account',
+        'card' => 'Member card',
         'settings' => 'Settings',
         'language' => 'Language',
         'appearance' => 'Appearance',

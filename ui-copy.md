@@ -335,7 +335,7 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.approvals.payslip_alt` | Payslip photo from :name |
 | `members.home.hello` | Hello, :name |
 | `members.home.hello_anon` | Hello |
-| `members.home.empty` | Your savings show here once you start using deals. |
+| `members.home.empty` | Your savings show here once you start using deals. (not shown since S3.17: Home shows the savings record) |
 | `members.tabs.home`, `.deals`, `.card`, `.wallet`, `.me` | Home, Deals, Card, Wallet, Me |
 | `members.deals.title` | Deals |
 | `members.deals.empty` | Deals for your union show here soon. |
@@ -353,6 +353,16 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `core.offline.body` | Check your data or Wi-Fi, then try again. |
 | `members.home.saved_month` | You saved this month |
 | `members.home.saved_total` | :amount saved since you joined |
+| `members.home.pending`, `.pending_link` | Your union is checking your details.; See where it is (standing card on Home, S3.17) |
+| `members.home.rejected`, `.rejected_link` | Your union could not confirm you.; See what you can do |
+| `members.home.lapsed`, `.lapsed_link` | Your card has stopped.; Confirm you're still a member |
+| `members.home.chart_caption` | Money saved by month (table columns `chart_month` "Month", `chart_saved` "Saved") |
+| `members.home.wallet` | Wallet balance :amount |
+| `members.home.history` | See history |
+| `members.me.account` | Your account (Me heading when there is no name) |
+| `members.me.card` | Member card (Me row for a confirmed member, meta the member ID) |
+| `members.status.badge.verified`, `.retired`, `.pending`, `.rejected`, `.lapsed` | Confirmed member, Retired member, Waiting for your union, Not confirmed, Card stopped (Me badge) |
+| `core.ui.chart.label`, `.value` | Label, Value (default `x-ui.bar-chart` table headings) |
 | `members.home.pay_less` | Pay less for |
 | `members.family.title` | Family members |
 | `members.family.body` | Add up to :max people. They can use deals and buy at member prices. They cannot see your wallet or history. |

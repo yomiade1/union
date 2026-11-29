@@ -20,3 +20,8 @@ bookmark
 users
 # member card tab (empty states)
 idcard
+# home standing card (S3.17)
+clock
+alert
+# Me screen rows (MeMenu)
+globe

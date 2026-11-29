@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Members\Support;
+
+use Illuminate\Support\Facades\App;
+use Modules\Identity\Models\Device;
+use Modules\Identity\Models\User;
+use Modules\Members\Enums\MemberStanding;
+
+/**
+ * The rows of the Me screen (prototype meBody), in the prototype's order. Each
+ * slice adds its own rows: account `card` (S3.17), `family` (S3.18), `invite`
+ * (S3.19); settings `messages` and `data` (S3.20) around `security` and `language`.
+ */
+final class MeMenu
+{
+    /**
+     * @return array{account: list<MenuRow>, settings: list<MenuRow>}
+     */
+    public static function for(User $user): array
+    {
+        $account = [];
+        $member = MemberAccess::member($user);
+        if (MemberAccess::standing($user) === MemberStanding::Verified && $member !== null) {
+            $account[] = new MenuRow('card', 'idcard', (string) __('members.me.card'), $member->member_no, route('members.card'));
+        }
+
+        $devices = Device::query()->where('user_id', $user->id)->whereNull('signed_out_at')->count();
+
+        $settings = [
+            new MenuRow('security', 'lock', (string) __('identity.devices.title'),
+                trans_choice('identity.devices.count', $devices, ['count' => $devices]), route('identity.security')),
+            new MenuRow('language', 'globe', (string) __('members.me.language'),
+                (string) __('core.locales.'.App::getLocale()), route('members.welcome')),
+        ];
+
+        return ['account' => $account, 'settings' => $settings];
+    }
+}

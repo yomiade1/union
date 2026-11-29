@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-{{-- Prototype "Me" (meBody): the Settings list and Sign out. Profile, card and help rows arrive with M3, M8 and M9. --}}
+{{-- Prototype "Me" (meBody): who you are, your account rows, Settings, appearance and Sign out (S3.17).
+     The Help rows (help centre, messages) arrive with M8 and M9. --}}
 @section('title', __('members.me.title'))
 @section('help', 'members.me')
 @section('top-bar') @include('members::partials.top-bar') @endsection
@@ -8,15 +9,35 @@
 
 @section('content')
     <h1 class="sr" tabindex="-1">{{ __('members.me.title') }}</h1>
+    <div class="row">
+        <x-ui.avatar :name="$name ?? ''" class="avatar-lg" />
+        <div class="grow stack s-xs">
+            <h2 class="h2">{{ $name ?? __('members.me.account') }}</h2>
+            @if ($place !== null)
+                <p class="small muted">{{ $place }}</p>
+            @endif
+            @if ($badge !== null)
+                <p><x-ui.badge :variant="$badge['variant']" :icon="$badge['variant'] === 'success' ? 'check' : null">{{ $badge['text'] }}</x-ui.badge></p>
+            @endif
+        </div>
+    </div>
+    @if ($menu['account'] !== [])
+        <x-ui.list>
+            @foreach ($menu['account'] as $row)
+                <x-ui.list-item :title="$row->title" :meta="$row->meta" :href="$row->href" data-me="{{ $row->key }}">
+                    <x-slot:lead><x-ui.tile :icon="$row->icon" /></x-slot:lead>
+                </x-ui.list-item>
+            @endforeach
+        </x-ui.list>
+    @endif
     <section class="stack s-sm" aria-labelledby="me-settings">
         <h2 class="h3" id="me-settings">{{ __('members.me.settings') }}</h2>
         <x-ui.list>
-            <x-ui.list-item :title="__('identity.devices.title')" :meta="trans_choice('identity.devices.count', $devices, ['count' => $devices])" :href="route('identity.security')">
-                <x-slot:lead><x-ui.tile icon="lock" /></x-slot:lead>
-            </x-ui.list-item>
-            <x-ui.list-item :title="__('members.me.language')" :meta="$language" :href="route('members.welcome')">
-                <x-slot:lead><x-ui.tile icon="globe" /></x-slot:lead>
-            </x-ui.list-item>
+            @foreach ($menu['settings'] as $row)
+                <x-ui.list-item :title="$row->title" :meta="$row->meta" :href="$row->href" data-me="{{ $row->key }}">
+                    <x-slot:lead><x-ui.tile :icon="$row->icon" /></x-slot:lead>
+                </x-ui.list-item>
+            @endforeach
         </x-ui.list>
     </section>
     <form method="post" action="{{ route('core.theme') }}" class="stack s-sm" x-data="autoSubmit">

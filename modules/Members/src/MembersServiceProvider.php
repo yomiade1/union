@@ -16,6 +16,8 @@ use Modules\Members\Models\Member;
 use Modules\Members\Models\MemberList;
 use Modules\Members\Policies\MemberListPolicy;
 use Modules\Members\Policies\MemberPolicy;
+use Modules\Members\Savings\NoSavingsYet;
+use Modules\Members\Savings\SavingsSource;
 
 /**
  * Bindings, middleware aliases and the x-members component path for the Members
@@ -27,6 +29,8 @@ final class MembersServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(MatchSource::class, DatabaseMatchSource::class);
+        // Zero figures until M6 binds a source that reads orders and redemptions.
+        $this->app->bind(SavingsSource::class, NoSavingsYet::class);
     }
 
     public function boot(): void

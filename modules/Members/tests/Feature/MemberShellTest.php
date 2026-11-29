@@ -62,7 +62,8 @@ it('shows each placeholder text', function () {
     $user->forceFill(['name' => 'Amina Okafor'])->save();
     $this->asMember($user);
 
-    $this->get('/app')->assertSee('Hello, Amina Okafor')->assertSee('Your savings show here once you start using deals.');
+    // S3.17: Home greets by first name and shows the savings record instead of the placeholder.
+    $this->get('/app')->assertSee('Hello, Amina')->assertSee('You saved this month');
     $this->get('/app/deals')->assertSee('<h1', false)->assertSee('Deals for your union show here soon.');
     $this->get('/app/card')->assertSee('Your card')->assertSee('class="mcard"', false);
     $this->get('/app/wallet')->assertSee('Wallet')->assertSee('Your wallet balance and history show here.');
