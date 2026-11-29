@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Members\Http\Controllers\Join\UnionController;
 use Modules\Members\Http\Controllers\TabController;
 use Modules\Members\Http\Controllers\WelcomeController;
 
@@ -16,4 +17,11 @@ Route::middleware('member-app')->group(function (): void {
     Route::get('/app/card', [TabController::class, 'card'])->name('members.card');
     Route::get('/app/wallet', [TabController::class, 'wallet'])->name('members.wallet');
     Route::get('/app/me', [TabController::class, 'me'])->name('members.me');
+
+    // Joining (S3.01): find your union and branch (prototype "Find your union").
+    Route::get('/app/join/union', [UnionController::class, 'show'])->name('members.join.union');
+    Route::post('/app/join/union', [UnionController::class, 'choose'])->name('members.join.union.choose');
+    Route::post('/app/join/branch', [UnionController::class, 'branch'])->name('members.join.branch');
+    Route::post('/app/join/union/missing', [UnionController::class, 'missing'])
+        ->middleware('throttle:public-form')->name('members.join.union_missing');
 });

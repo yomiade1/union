@@ -8,7 +8,7 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m3 work). M1 merged as 053b34d (#3), M2 merged as 24198a7 (#4), both 2026-11-29.
-Next: S3.01 Union and branch picker with typo-tolerant search (pg_trgm). The M3 plan (docs/milestones/M3-members.md)
+Next: S3.02 Member records, statuses, standing, member numbers and card numbers. The M3 plan (docs/milestones/M3-members.md)
   is approved in advance by the owner; ADR-030 to ADR-036 were added with it. Run the gate first (README §1).
   Tags: neither m1 (on 053b34d) nor m2 is pushed; the owner asked to leave tagging for now.
   Open questions from the M2 review: Q16 (client address behind Cloudflare: per-IP sign-in limits see Cloudflare's servers
@@ -23,6 +23,19 @@ M3 notes (plan):
     the dry run fails); S3.15 runs node --test from Pest; S3.11 and S3.12 change two M2 tests (named in the slices).
   Audit keys must avoid the masked substrings (code, tin, pin, token, secret, staff_no, ippis, setting): waiting, listing,
     existing and rating all contain "tin".
+M3 notes (as built):
+  S3.01: pg_trgm enabled by modules/Core/database/migrations/2026_12_14_000001 (trusted extension: the non-superuser owner
+    `app` creates it natively; Docker and CI connect as the image's superuser `app`). Modules\Orgs\Support\UnionSearch:
+    search($q) (eligible = union, active, agreement accepted, not deleted, nothing above suspended; LIMIT 8), find($ulid),
+    findById($id), branchesOf($union) (usable branches at any depth, by name), label($union) (members.union.meta; search()
+    sets the attribute UnionSearch::BRANCH_COUNT on each result in one grouped query). Setting orgs.union_search.min_similarity.
+    JoinSession (session key members.join = [union id, branch id]; union() forgets a union that can no longer be joined;
+    chooseBranch throws InvalidArgumentException for a branch outside the union). Routes members.join.union (GET, ?q=, ?change=1),
+    members.join.union.choose, members.join.branch (redirects to UnionController::NEXT = /app/join/prove, 404 until S3.10),
+    members.join.union_missing (throttle:public-form) -> Actions\SuggestUnion -> Notifications\UnionSuggested (name and state only).
+    x-ui.option has an optional `lead` slot. The "already a member" redirect waits for MemberAccess (S3.02).
+    Union search plan on the local app DB (15 organisations): Seq Scan on organisations with a Nested Loop Anti Join against
+    the suspended ancestors (Seq Scan); no index, as planned.
 M2 notes:
   S2.01: send text messages only through Modules\Messaging\Sms\SmsSender (or the SendSms job / SmsChannel). Tests get the fake
     with $this->fakeSms(); TestCase::setUp calls Http::preventStrayRequests(), so test drivers with Http::fake(). Settings
@@ -277,13 +290,13 @@ Gate: `composer check` green with 834 tests in the cloud workspace checkout; fre
 
 Not run: hosted CI (not yet run for M2), Docker mode, the production image build, and any local (Windows) session.
 
-## M3 Members — status: approved (in advance), not started
+## M3 Members — status: approved (in advance), in progress
 
 Plan: [M3-members.md](M3-members.md) (written 2026-11-29, approved in advance by the owner).
 
 | Slice | Status | Date | Ran in | Commit | Tests | Notes |
 |---|---|---|---|---|---|---|
-| S3.01 Union and branch picker with typo-tolerant search (`pg_trgm`) | todo | | | | | |
+| S3.01 Union and branch picker with typo-tolerant search (`pg_trgm`) | done | 2026-11-29 | cloud | this commit | 873 | As planned, plus: `Modules\Members\Actions\SuggestUnion` (sends `UnionSuggested`; not in the file list, so the controller holds no rule), `UnionSearch::find()`/`findById()`/`BRANCH_COUNT`, `JoinSession::union()`/`KEY`, an optional `lead` slot on `x-ui.option` (the plan's building tile on each union option), setting group label `core.panels.settings.groups.orgs_union_search`. `pg_trgm`: the native user `app` is not a superuser but owns `app` and `app_test` and created the extension (trusted since PostgreSQL 13), checked on both databases; the Docker and CI postgres services create `app` as the image's superuser; no `setup-env.sh` change. The "My union is not here" form sits below the results as its own small form (fields `missing_name`, `missing_state`); it is hidden once a union is chosen. A single result is pre-selected. Copy beyond the plan: `members.union.find`, `.chosen`, `.branch_choose`, `.national`, `.missing_state`, `.missing_state_choose`, `.errors.missing_name(_long)`, `.errors.missing_state`, `members.mail.union_suggested.*`. **Browser walk** (headless Chromium, `php -S` + queue worker on a scratch database `app_walk`, Redis DBs 6 and 7, dropped after): signed in with a code, searched "Teachrs" (typo) and got Allied Teachers Union first, empty state for "zzqx", chose a union and a branch with the keyboard only, Continue with no branch showed the error summary and field error, change union, sent "My union is not here" (toast); 360 and 1280 px, light and dark: no CSP violations, console errors (other than the expected 404 of `/app/join/prove`, S3.10), horizontal scroll or targets under 44 px; focus ring on the options. |
 | S3.02 Member records, statuses, standing, member numbers and card numbers | todo | | | | | |
 | S3.03 Private files (`media`), purge job, union portal tenant routes | todo | | | | | |
 | S3.04 Member list import I: upload, column mapping, processing (CSV) | todo | | | | | |
@@ -332,6 +345,7 @@ Record here anything installed or configured to make an environment work (versio
 | Resolved package versions | | Laravel 13.44.1. S1.14: laravel/horizon 5.52.0. Installed in S1.10 (from git source, no workaround needed): filament/filament 5.12.1, livewire/livewire 4.4.10, spatie/laravel-permission 8.5.1. S1.11: laravel/pennant 1.28. Dry runs: filament/filament 5.12.1, livewire/livewire 4.4.10, laravel/horizon 5.52.0, laravel/pennant 1.28.0, spatie/laravel-permission 8.5.1 (resolve as written); pestphp/pest 4.7.8, pestphp/pest-plugin-laravel 4.1.0, larastan/larastan 3.15.0, phpstan/phpstan 2.3.7 (resolve only with `-W`: the skeleton's root `phpunit/phpunit ^12.5.12` blocks Pest 5, and phpunit drops 12.5.45 to 12.5.33) |
 | Services and versions | | Ubuntu 24.04. PHP 8.4.28 (ppa:ondrej/php), Composer 2.8.12 (preinstalled), Node 22.23.5 (preinstalled), PostgreSQL 17.12 (apt.postgresql.org) on 5432, redis-server 7.0.15 on 6379 (Ubuntu's valkey-server is 7.2, so not used) |
 | Full gate | Not run yet. Docker mode (`ENV_MODE=docker`) has never run. | `composer check` green at the end of M1 (449 tests) and of M2 (834 tests in the checkout; 832 in a fresh clone at `aadfc2d`, S2.13), each in the session checkout and in a fresh clone of the branch. |
+| PostgreSQL extensions | Docker mode: the `postgres:17` service creates `app` as a superuser, so the S3.01 migration can create `pg_trgm`. | `pg_trgm` 1.6 (S3.01 migration). The native role `app` (login, createdb, not a superuser) owns `app` and `app_test` and creates it itself: it is a trusted extension. CI's `postgres:17` service also makes `app` a superuser. Nothing added to `setup-env.sh`. |
 | Production image | Never built: the first build is the hosted `image` job on the M1 pull request, or the next local session with Docker (S1.16 notes). | No Docker in the workspace. |
 | Browser checks | | Playwright 1.63 is installed globally (`NODE_PATH=/opt/node22/lib/node_modules node script.cjs`) with its Chromium; scripts live outside the repo. Filament's one-time-code field submits by itself when six digits are typed. `php artisan serve` drops environment overrides such as `DB_DATABASE`: to smoke against a scratch database, run `php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php` from `public/` with the variables set (S2.13). `sms:fake-outbox` lists the newest message first. |
 | Workarounds | Not yet run locally. Expected: none for phpstan, because zipball downloads work there; the setup-env dist-cache step runs in native mode only and skips reachable zipballs. | The workspace ships PostgreSQL 16 on 5432; setup-env moves that cluster to port 5440 (stopped) and runs 17/main on 5432. php8.4 has no sqlite driver; nothing needs it. Workspace runs as root: `scripts/run.sh` sets `COMPOSER_ALLOW_SUPERUSER=1` in native mode. GitHub API zipballs are refused (403), so composer installs every package from git source. `phpstan/phpstan` has no git source (its composer.json blanks `source`, so a `vcs` repository entry does not help either), so `setup-env.sh` native mode fetches the locked commit with `git fetch --depth 1` and writes `git archive` output to Composer's files cache under the key Composer uses for that zipball URL; composer install then loads it from cache. The step skips packages already cached or whose zipball is reachable. Source installs bring whole package trees: `vendor/laravel/pint/app` registers a second `App\` folder; `tests/Pest.php` drops vendor folders from the `App\`/`Modules\` prefixes so the arch tests scan project code only. Composer prints an ambiguous-class warning for `App\Providers\AppServiceProvider` for the same reason; the project file wins. `google-chrome` is preinstalled: the S1.11 browser sweep ran it headless with `--remote-debugging-port` and a short Node 22 script (built-in WebSocket) that signs in (TOTP from the user's secret with pragmarx/google2fa), opens each admin URL and prints console messages, exceptions and CSP violations (`Log.entryAdded`, source `security`); the script is not in the repo. redis-server can leave `dump.rdb` in the repo root; it is gitignored. |

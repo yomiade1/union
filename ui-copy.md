@@ -184,6 +184,21 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.union.search` | Search for your union |
 | `members.union.missing` | My union is not here |
 | `members.union.missing_body` | Tell us and we'll get in touch with them |
+| `members.union.find` | Find |
+| `members.union.results` | Unions that match (for screen readers) |
+| `members.union.choose` | This is my union |
+| `members.union.none` | We cannot find a union called “:query”. Check the spelling, or tell us about it below. |
+| `members.union.meta` | :state · :count branches (1: ":state · 1 branch"); `members.union.national` "National" when the union has no state |
+| `members.union.change` | Change union |
+| `members.union.branch` | Your branch |
+| `members.union.branch_choose` | Choose a branch |
+| `members.union.continue` | Continue |
+| `members.union.missing_name` | Union name |
+| `members.union.missing_send` | Tell us |
+| `members.union.missing_thanks` | Thanks. We'll get in touch with them. |
+| `members.union.errors.pick` | Choose your union from the list |
+| `members.union.errors.branch` | Choose your branch |
+| `members.union.errors.missing_name` | Enter the name of your union |
 | `members.verify.title` | Confirm you're a member |
 | `members.verify.body` | :union checks this against its member list. |
 | `members.verify.staff_no` | Staff or IPPIS number |

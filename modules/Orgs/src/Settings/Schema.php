@@ -9,7 +9,8 @@ use App\Support\Settings\SettingsSchema;
 use App\Support\Settings\SettingType;
 
 /**
- * Union applications and the union agreement (ORG-02). Platform scope only.
+ * Union applications and the union agreement (ORG-02), and the union search
+ * (S3.01). Platform scope only.
  */
 final class Schema implements SettingsSchema
 {
@@ -22,6 +23,9 @@ final class Schema implements SettingsSchema
                 ->rules(['required', 'max:40']),
             // Null: the placeholder text (orgs.agreement.placeholder) is shown.
             self::make('orgs.union_agreement.summary', 'orgs.union_agreement')->type(SettingType::Text)->rules(['max:5000']),
+            // pg_trgm word similarity, in hundredths, a union name must reach to be listed (UnionSearch).
+            self::make('orgs.union_search.min_similarity', 'orgs.union_search')->type(SettingType::Integer)->default(30)
+                ->rules(['min:10', 'max:90']),
         ];
     }
 

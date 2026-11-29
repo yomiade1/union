@@ -241,6 +241,7 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `orgs.revenue_share_auto_payout` | false | platform |
 | `orgs.applications.reply_days` | 5 (1–60) working days promised on the union application form and in its emails | platform |
 | `orgs.union_agreement.version`, `orgs.union_agreement.summary` | `draft-1`; empty (the portal shows placeholder text until M4) | platform |
+| `orgs.union_search.min_similarity` | 30 (10–90): the `pg_trgm` word similarity, in hundredths, a union name or short name must reach to be listed in the member union search (a name that contains the search text is always listed) | platform |
 | `core.forms.min_fill_seconds`, `core.forms.per_ip_per_hour` | 3 (0–60); 5 (1–1000) posts per address an hour on public forms (`throttle:public-form`) | platform |
 | `core.hosts.union` | empty (the union portal is at `/union` on the main host) | platform |
 | `programmes.payouts_enabled` | false | platform |
