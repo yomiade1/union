@@ -20,7 +20,7 @@ final class CsvReader implements ListReader
 {
     public const int MAX_COLUMNS = 50;
 
-    public const int MAX_CELL = 200;
+    public const int MAX_CELL = Cell::MAX;
 
     public const int MAX_LINE_BYTES = 65536;
 
@@ -128,11 +128,7 @@ final class CsvReader implements ListReader
             if ($convert) {
                 $cell = (string) mb_convert_encoding($cell, 'UTF-8', 'Windows-1252');
             }
-            $cell = str_replace("\r\n", "\n", $cell);
-            // Control, format and private-use characters (zero-width, bidi overrides) go; line breaks inside a cell stay.
-            $cell = (string) preg_replace('/[^\P{C}\n]/u', '', $cell);
-            $cell = trim($cell);
-            $cell = mb_substr($cell, 0, self::MAX_CELL);
+            $cell = Cell::clean($cell);
             $blank = $blank && $cell === '';
             $clean[] = $cell;
         }

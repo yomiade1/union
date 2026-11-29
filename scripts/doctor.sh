@@ -60,7 +60,7 @@ redis_ok() { [ "$(redis-cli -h "$redis_host" -p "$redis_port" ping 2> /dev/null)
 hooks_ok() { [ "$(git config core.hooksPath)" = ".githooks" ]; }
 
 check "php >= 8.4.1" php_ok
-for ext in pdo_pgsql redis intl bcmath mbstring gd zip pcntl sodium; do
+for ext in pdo_pgsql redis intl bcmath mbstring gd zip xmlreader pcntl sodium; do
   check "php extension $ext" php_ext "$ext"
 done
 check "gd with WebP" gd_webp

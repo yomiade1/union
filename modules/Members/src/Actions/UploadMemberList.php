@@ -45,7 +45,7 @@ final readonly class UploadMemberList
             throw new AuthorizationException(__('core.errors.not_allowed'));
         }
 
-        $format = ListFormat::fromMime(ListFormat::sniff((string) $file->getRealPath()));
+        $format = ListFormat::detect((string) $file->getRealPath());
         if ($format === null) {
             throw new InvalidArgumentException('The file is not a member list format.');
         }

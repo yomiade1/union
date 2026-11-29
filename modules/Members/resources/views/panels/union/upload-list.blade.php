@@ -27,7 +27,7 @@
                     id="file"
                     name="file"
                     type="file"
-                    accept=".csv,text/csv"
+                    accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                     required
                     aria-describedby="file-hint{{ $uploadErrors->has('file') ? ' file-error' : '' }}"
                     @if ($uploadErrors->has('file')) aria-invalid="true" @endif

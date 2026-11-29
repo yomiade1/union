@@ -89,7 +89,7 @@ it('refuses an image renamed to .csv', function () {
     $png = (string) ob_get_clean();
 
     $this->post(uploadUrl($this->tree['union']), ['file' => csvUpload('members.csv', $png)])
-        ->assertSessionHasErrors(['file' => 'The file must be a CSV file']);
+        ->assertSessionHasErrors(['file' => 'The file must be a CSV or Excel (.xlsx) file']);
 
     expect(MemberList::query()->count())->toBe(0);
 });

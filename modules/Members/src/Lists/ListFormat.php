@@ -5,16 +5,23 @@ declare(strict_types=1);
 namespace Modules\Members\Lists;
 
 use finfo;
+use ZipArchive;
 
 /**
- * File formats a member list can be in. XLSX arrives in S3.06 (ADR-032).
+ * File formats a member list can be in: CSV, and Excel .xlsx (S3.06, ADR-032).
  */
 enum ListFormat: string
 {
     case Csv = 'csv';
+    case Xlsx = 'xlsx';
 
     /** Sniffed types (finfo) accepted for each format. */
     public const array CSV_MIMES = ['text/plain', 'text/csv'];
+
+    public const string XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+    /** A zip that finfo does not name as a workbook is one when it holds this part. */
+    public const string XLSX_WORKBOOK = 'xl/workbook.xml';
 
     /**
      * The type of a file from its contents (finfo), never from its name or the browser's claim.
@@ -28,12 +35,40 @@ enum ListFormat: string
 
     public static function fromMime(string $mime): ?self
     {
-        return in_array($mime, self::CSV_MIMES, true) ? self::Csv : null;
+        return match (true) {
+            in_array($mime, self::CSV_MIMES, true) => self::Csv,
+            $mime === self::XLSX_MIME => self::Xlsx,
+            default => null,
+        };
+    }
+
+    /**
+     * The format of the file at $path from its contents: the sniffed type, or a zip holding a workbook.
+     */
+    public static function detect(string $path): ?self
+    {
+        $mime = self::sniff($path);
+        $format = self::fromMime($mime);
+        if ($format !== null || $mime !== 'application/zip') {
+            return $format;
+        }
+
+        $zip = new ZipArchive;
+        if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+            return null;
+        }
+        $workbook = $zip->locateName(self::XLSX_WORKBOOK) !== false;
+        $zip->close();
+
+        return $workbook ? self::Xlsx : null;
     }
 
     public function mime(): string
     {
-        return 'text/csv';
+        return match ($this) {
+            self::Csv => 'text/csv',
+            self::Xlsx => self::XLSX_MIME,
+        };
     }
 
     public function extension(): string
@@ -43,6 +78,9 @@ enum ListFormat: string
 
     public function reader(): ListReader
     {
-        return new CsvReader;
+        return match ($this) {
+            self::Csv => new CsvReader,
+            self::Xlsx => new XlsxReader,
+        };
     }
 }

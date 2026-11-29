@@ -45,7 +45,7 @@ RUN npm run build && npm run budget
 FROM serversideup/php:8.4-fpm-nginx-alpine AS app
 
 USER root
-RUN install-php-extensions intl bcmath gd redis pcntl \
+RUN install-php-extensions intl bcmath gd redis pcntl zip \
     && apk add --no-cache icu-data-full
 COPY docker/php/conf.d/zz-app.ini /usr/local/etc/php/conf.d/zz-app.ini
 COPY --chmod=755 docker/entrypoint.d/ /etc/entrypoint.d/

@@ -65,7 +65,7 @@ return [
         'map_action' => 'Choose columns',
         'upload_title' => 'Upload a member list',
         'file_label' => 'Member list file',
-        'upload_hint' => 'A CSV file with one row per member and at least a staff number and a surname. Up to :mb MB.',
+        'upload_hint' => 'A CSV or Excel (.xlsx) file with one row per member and at least a staff number and a surname. Up to :mb MB.',
         'has_header' => 'The first row has column names',
         'upload_button' => 'Upload list',
         'map_title' => 'Choose the columns',
@@ -89,7 +89,7 @@ return [
         'errors' => [
             'file_required' => 'Choose a member list to upload',
             'too_large' => 'The file must be :mb MB or smaller',
-            'not_csv' => 'The file must be a CSV file',
+            'not_csv' => 'The file must be a CSV or Excel (.xlsx) file',
             'empty' => 'The file is empty',
             'field_required' => 'Choose the column with the :field',
             'same_column' => 'Each column can be used once',
