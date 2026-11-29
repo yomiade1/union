@@ -47,6 +47,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $phone_e164
  * @property string|null $phone_hash
  * @property string $locale
+ * @property string|null $theme auto, light or dark; null = not chosen (theme.default_mode)
  * @property UserStatus $status
  * @property Carbon|null $last_seen_at
  */

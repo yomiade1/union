@@ -85,6 +85,13 @@ it('sends the report-only header when the setting is on', function () {
         ->assertHeader('Content-Security-Policy-Report-Only');
 });
 
+it('lets the service worker and manifest load from this origin', function () {
+    $csp = cspDirectives((string) $this->get('/')->headers->get('Content-Security-Policy'));
+
+    expect($csp['worker-src'])->toBe(["'self'"])
+        ->and($csp['manifest-src'])->toBe(["'self'"]);
+});
+
 it('never allows unsafe-eval', function () {
     $response = $this->get('/');
 

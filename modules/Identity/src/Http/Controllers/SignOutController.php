@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Modules\Identity\Actions\SignOutMember;
 
 /**
- * POST /sign-out: signs out on this device.
+ * POST /sign-out: signs out on this device, then shows the welcome screen.
  */
 final class SignOutController
 {
@@ -17,6 +17,7 @@ final class SignOutController
     {
         $signOut->handle($request);
 
-        return redirect()->route('identity.sign_in');
+        // Prototype: Sign out → Welcome.
+        return redirect()->to('/welcome');
     }
 }

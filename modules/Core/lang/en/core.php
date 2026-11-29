@@ -13,6 +13,15 @@ return [
         'mobile' => 'Enter a mobile number. We cannot send a code to a landline.',
     ],
 
+    'offline' => [
+        'title' => "You're offline",
+        'body' => 'Check your data or Wi-Fi, then try again.',
+    ],
+
+    'theme_mode' => [
+        'invalid' => 'Choose Match my phone, Light or Dark',
+    ],
+
     'locales' => [
         'en' => 'English',
         'pcm' => 'Nigerian Pidgin',

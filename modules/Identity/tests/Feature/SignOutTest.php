@@ -70,7 +70,7 @@ it('signs out here: ends the session and forgets the token, keeps the device coo
     $device = Device::query()->sole();
     $this->forgetQueuedCookies();
 
-    $response = $this->post('/sign-out')->assertRedirect('/sign-in');
+    $response = $this->post('/sign-out')->assertRedirect('/welcome');
 
     $this->assertGuest();
     expect($device->refresh()->signed_out_at)->not->toBeNull()

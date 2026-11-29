@@ -6,6 +6,7 @@ namespace Modules\Core\Theme;
 
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Http\Request;
+use Modules\Identity\Models\User;
 
 /**
  * The theme compiler (DESIGN.md §2, CONFIGURATION.md §4): turns the theme.* settings
@@ -82,13 +83,20 @@ final readonly class ThemeCss
     }
 
     /**
-     * light, dark or auto for <html data-theme>: the member's cookie, else theme.default_mode.
+     * light, dark or auto for <html data-theme>: the `theme` cookie, else the signed-in
+     * person's saved choice (users.theme, when not null), else theme.default_mode.
      */
     public function mode(?Request $request = null): string
     {
         $cookie = $request?->cookies->get(self::COOKIE);
         if (is_string($cookie) && in_array($cookie, self::MODES, true)) {
             return $cookie;
+        }
+
+        $user = $request?->user();
+        $chosen = $user instanceof User ? ($user->getAttributes()['theme'] ?? null) : null;
+        if (is_string($chosen) && in_array($chosen, self::MODES, true)) {
+            return $chosen;
         }
 
         $mode = $this->values()['theme.default_mode'];

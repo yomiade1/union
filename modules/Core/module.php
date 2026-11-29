@@ -76,6 +76,7 @@ return [
         'core.maintenance.manage',
     ],
     'help_keys' => [
+        'core.offline',
         'core.admin.dashboard',
         'core.admin.brand',
         'core.admin.theme',

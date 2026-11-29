@@ -137,6 +137,7 @@ return [
     ],
 
     'devices' => [
+        'count' => '{1} Signed in on 1 device|[2,*] Signed in on :count devices',
         'title' => 'Security and devices',
         'where' => "Where you're signed in",
         'this' => 'This device',

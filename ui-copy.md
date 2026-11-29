@@ -174,6 +174,10 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.welcome.title` | Union members save more, every day. |
 | `members.welcome.body` | Cheaper airtime, medicine, food and transport. Free for members of partner unions. |
 | `members.welcome.language` | Choose your language |
+| `members.welcome.fact_bills` | Airtime, data and bills for less |
+| `members.welcome.fact_deals` | Deals at shops near you |
+| `members.welcome.fact_group` | Buy together, pay less |
+| `members.welcome.change_language` | Change language |
 | `members.welcome.start` | Get started |
 | `members.welcome.have_account` | I already have an account |
 | `members.union.title` | Which union are you in? |
@@ -214,6 +218,23 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.card.ready` | Ready to show |
 | `members.card.ready_body` | Codes for the deals you saved. Open one at the till. |
 | `members.home.hello` | Hello, :name |
+| `members.home.hello_anon` | Hello |
+| `members.home.empty` | Your savings show here once you start using deals. |
+| `members.tabs.home`, `.deals`, `.card`, `.wallet`, `.me` | Home, Deals, Card, Wallet, Me |
+| `members.deals.title` | Deals |
+| `members.deals.empty` | Deals for your union show here soon. |
+| `members.card.empty` | Your member card shows here once your union confirms you. |
+| `members.wallet.title` | Wallet |
+| `members.wallet.empty` | Your wallet balance and history show here. |
+| `members.me.settings` | Settings |
+| `members.me.language` | Language |
+| `members.me.appearance` | Appearance |
+| `members.me.theme.auto`, `.light`, `.dark` | Match my phone, Light, Dark |
+| `members.me.theme.save` | Save appearance |
+| `members.me.sign_out` | Sign out |
+| `identity.devices.count` | Signed in on :count devices (1: "Signed in on 1 device") |
+| `core.offline.title` | You're offline |
+| `core.offline.body` | Check your data or Wi-Fi, then try again. |
 | `members.home.saved_month` | You saved this month |
 | `members.home.saved_total` | :amount saved since you joined |
 | `members.home.pay_less` | Pay less for |
