@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Core\Audit;
+
+/**
+ * Audit action names, written `module.subject.verb`. Each module declares its own
+ * names as constants on an interface that extends this one.
+ */
+interface AuditAction
+{
+    public const string FORMAT = '/^[a-z]+\.[a-z_]+\.[a-z_]+$/';
+
+    public const string MODULE_ENABLED = 'core.module.enabled';
+
+    public const string MODULE_DISABLED = 'core.module.disabled';
+}

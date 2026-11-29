@@ -8,6 +8,7 @@ use App\Support\Modules\ModuleInUse;
 use App\Support\Modules\ModuleLoader;
 use App\Support\Modules\ModuleRegistry;
 use Illuminate\Database\ConnectionResolverInterface;
+use Modules\Core\Audit\AuditEntry;
 
 beforeEach(function () {
     $this->registry = new ModuleRegistry(
@@ -60,4 +61,20 @@ it('restores the route when the module is enabled again', function () {
 
     expect($this->registry->isEnabled('Blog'))->toBeTrue();
     $this->get('/fixture-blog')->assertOk();
+});
+
+it('writes an audit entry when a module is toggled', function () {
+    $this->registry->disable('Blog', $this->actor);
+    $this->registry->enable('Blog', $this->actor);
+
+    $entries = AuditEntry::query()->orderBy('id')->get();
+
+    expect($entries)->toHaveCount(2)
+        ->and($entries[0]->action)->toBe('core.module.disabled')
+        ->and($entries[0]->actor_id)->toBe($this->actor->id)
+        ->and($entries[0]->subject_type)->toBe('module')
+        ->and($entries[0]->subject_id)->toBe('Blog')
+        ->and($entries[0]->before)->toBe(['enabled' => true])
+        ->and($entries[0]->after)->toBe(['enabled' => false])
+        ->and($entries[1]->action)->toBe('core.module.enabled');
 });

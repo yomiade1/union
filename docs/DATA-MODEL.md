@@ -24,7 +24,7 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 | `feature_flags` | Pennant tables |
 | `translations` | locale, key, value, updated_by. Overrides lang files. |
 | `media` | ulid, disk, path, mime, size, width, height, variants jsonb, owner_type, owner_id, purpose, visibility, expires_at |
-| `audit_logs` | ulid, actor_id, actor_label, action, subject_type, subject_id, before jsonb, after jsonb, meta jsonb, organisation_id, ip inet, ua, created_at, prev_hash, hash. Append only (trigger), hash-chained. |
+| `audit_logs` | ulid, actor_id, actor_label, action, subject_type, subject_id, before jsonb, after jsonb, meta jsonb, organisation_id, ip inet, ua, created_at, prev_hash, hash. `subject_type` and `subject_id` are nullable text (a model's morph class and key, or a name such as `module` / `Blog`). Append only (trigger refuses UPDATE, and DELETE or TRUNCATE unless `app.audit_purge` is `on`), hash-chained. |
 | `help_keys` | key, module, surface, description, last_seen_at |
 | `field_definitions` | entity, key, label (lang key), type, options jsonb, rules jsonb, visibility (who can see/edit), sort, organisation_id (null = platform) |
 | `taxonomies`, `terms` | taxonomy (category, tag, partner_type…), term name per locale jsonb, slug, parent_id, sort, icon |

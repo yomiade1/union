@@ -11,6 +11,8 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 use LogicException;
+use Modules\Core\Audit\Audit;
+use Modules\Core\Audit\AuditAction;
 use PDOException;
 
 /**
@@ -28,6 +30,7 @@ final class ModuleRegistry
     public function __construct(
         private readonly ModuleLoader $loader,
         private readonly ConnectionResolverInterface $db,
+        private readonly ?Audit $audit = null,
     ) {}
 
     /**
@@ -75,8 +78,7 @@ final class ModuleRegistry
 
     public function enable(string $name, User $actor): void
     {
-        $this->write($this->get($name), true);
-        // audit: S1.07
+        $this->toggle($this->get($name), true, $actor);
     }
 
     /**
@@ -97,8 +99,7 @@ final class ModuleRegistry
             throw ModuleInUse::requiredBy($name, $dependents);
         }
 
-        $this->write($manifest, false);
-        // audit: S1.07
+        $this->toggle($manifest, false, $actor);
     }
 
     /**
@@ -107,6 +108,28 @@ final class ModuleRegistry
     public function refresh(): void
     {
         $this->state = null;
+    }
+
+    /**
+     * Writes the new state and its audit entry in one transaction.
+     */
+    private function toggle(ModuleManifest $manifest, bool $enabled, User $actor): void
+    {
+        $was = $this->isEnabled($manifest->name);
+
+        $this->connection()->transaction(function () use ($manifest, $enabled, $actor, $was): void {
+            $this->write($manifest, $enabled);
+
+            ($this->audit ?? app(Audit::class))->by($actor)->recordFor(
+                $enabled ? AuditAction::MODULE_ENABLED : AuditAction::MODULE_DISABLED,
+                'module',
+                $manifest->name,
+                ['enabled' => $was],
+                ['enabled' => $enabled],
+            );
+        });
+
+        $this->refresh();
     }
 
     private function write(ModuleManifest $manifest, bool $enabled): void

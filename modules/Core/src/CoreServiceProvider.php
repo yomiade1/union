@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Core;
 
+use App\Console\Commands\AuditVerifyCommand;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -14,5 +15,10 @@ final class CoreServiceProvider extends ServiceProvider
 {
     public function register(): void {}
 
-    public function boot(): void {}
+    public function boot(): void
+    {
+        if ($this->app->runningInConsole()) {
+            $this->commands([AuditVerifyCommand::class]);
+        }
+    }
 }
