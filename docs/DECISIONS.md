@@ -146,6 +146,18 @@ Context: The product will launch under a name that is not yet final, and the own
 Decision: No brand name in code, views, lang files, seeders, tests or infrastructure names. The brand is a group of settings read through `brand()`, `:brand` and `brand.*` template variables. The manifest for the home screen app is a route. An old working name is on the restricted terms list.
 Consequences: A rename is a settings change. Things registered outside the platform (sender IDs, domains, approved message templates) still need their own change; the admin panel lists them.
 
+## ADR-023 Filament under the CSP-safe Alpine build
+Status: accepted
+Context: ADR-014 runs Livewire's CSP-safe build and forbids `'unsafe-eval'`. Filament 5 is written for the standard build: some of its Alpine expressions call `JSON.parse`, use arrow functions or `if` statements, and its JavaScript select cannot be parsed at all. Checked in a headless browser on every admin screen (S1.11).
+Decision: Keep the CSP. The admin panel adds one nonce'd script (`resources/views/filament/admin/csp-scope.blade.php`) that gives Alpine a document-scope `JSON` helper (parse and stringify only) and `Alpine.data()` components. Four Filament views are copied to `resources/views/vendor/` with the marked change only; `tests/Feature/Security/FilamentViewOverridesTest.php` pins the hash of each original, so a Filament update that changes one fails the gate. Panel code uses native selects and checkbox lists instead of the JavaScript select. Avatars are inline SVG initials. No broadcast channel. Filament's Wizard renders inline PHP rather than a view, so `App\Support\Filament\CspSafeWizard` (bound in place of `Wizard` in the container) rewrites its three `if` expressions, and `tests/Feature/Security/CspSafeWizardTest.php` pins the hash of `Wizard.php` (found in S1.17: the two-factor set-up modal's Next button did nothing).
+Consequences: Each Filament update needs the copied views checked and the browser sweep (S1.11 notes) repeated. Searchable and multiple selects, broadcast notifications and SPA mode are not available in panels until Filament supports the CSP build. Rejected: the standard Livewire build with `'unsafe-eval'` for panel routes only, because the admin panel is the most valuable place to attack.
+
+## ADR-024 Horizon's dashboard stays behind the CSP
+Status: accepted (applies ADR-014 and ADR-023; Q15 asks whether to change it)
+Context: Horizon 5 (S1.14) serves its dashboard at `/admin/horizon` as inline assets. They take a CSP nonce (`Horizon::cspNonce()`, set per request by `Modules\Core\Http\Middleware\HorizonCspNonce`), but the Vue app compiles its templates in the browser, which needs `'unsafe-eval'`. A headless Chrome check showed the script blocked and the app not mounting; its Bunny font stylesheet is also blocked.
+Decision: Keep the CSP as it is. Horizon is installed and runs the workers; the dashboard route stays gated by `core.health.view` (also outside production) and the admin IP allowlist, but it is not linked from the panel. Queue state is shown on System → Health instead: Horizon running or paused, a heartbeat per queue, failed jobs in 24 hours.
+Consequences: No per-job browsing or retry screen in the browser for now; `php artisan horizon:*` and `queue:retry` work on the server. Rejected for now: `'unsafe-eval'` on `/admin/horizon` only (ADR-023 rejected the same for panel routes). Revisit if Horizon ships a build without runtime template compilation, or if Q15 is answered yes.
+
 ---
 
 ## Open questions (yes or no)
@@ -168,3 +180,4 @@ Answers become ADRs or settings. Until answered, the default in brackets is assu
 | Q12 | Offer the member app in all five languages from the pilot (rather than English and Pidgin first)? | Yes |
 | Q13 | Remove the two contributor instruction files from the repo root at launch? | No (they guide later work; the repo stays private) |
 | Q14 | Make the repo public so hosted CI has no minute limit? | No (ADR-019) |
+| Q15 | Allow `'unsafe-eval'` on `/admin/horizon` only, so Horizon's own dashboard works (ADR-024)? | No |

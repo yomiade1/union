@@ -122,7 +122,7 @@ Features:
 
 ## 6. Copy and templates
 
-**Translations:** the editor lists every lang key with English, each locale, status (missing, draft, reviewed) and where it appears. Overrides are stored in `translations` and win over files. Import and export as CSV for translators.
+**Translations:** the editor lists every lang key with English, each locale, status (missing, draft, reviewed) and where it appears. Overrides are stored in `translations` and win over files. Import and export as CSV for translators. A line is `missing` in a locale when that locale has no line or still holds the English stand-in (the copies of the framework files in `lang/{pcm,ha,yo,ig}` start that way); `lang:missing` lists them per module. CSV columns are `key,locale,value,status`; an import is checked in full first (the key must exist in English, `:placeholders` must match) and saves nothing if any row fails. The language for a request comes from the signed-in user, then the `locale` cookie (`GET /locale/{code}`), then `Accept-Language`, then `core.default_locale`, limited to `core.locales`.
 
 **Templates:** email, SMS, WhatsApp, in-app and push templates per locale.
 - Admin-editable text never runs as Blade or PHP. It uses a small safe template syntax: `{{ member.first_name }}`, `{{ order.total | money }}`, `{{ date | date }}`, `{% if %}…{% endif %}`. Only variables declared by the template's notification type are available. Unknown variables fail validation on save.
@@ -176,6 +176,7 @@ Each driver declares its own settings (credentials, mode, options) and a "Test c
 
 - Modules page: enable or disable, version, dependencies, link to settings.
 - Feature flags (Pennant): on, off, percentage rollout, or for chosen unions, partners or users. Used for gradual launches and pilots.
+- Built so far (S1.11): modules define flags with `app(Modules\Core\Flags\FeatureFlags::class)->define($name, $labelKey, $default)` in their service provider; Admin → Feature flags sets each to the module default, on, off or chosen users (audited). Percentage rollout and union or partner targeting come with organisations and partners.
 
 ## 12. Moving configuration between environments
 
@@ -196,6 +197,8 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | Key | Default | Scope |
 |---|---|---|
 | `brand.name`, `brand.short_name`, `brand.code` | set in the installer | platform |
+| `core.installed_at` | set when the installer finishes; while empty every page goes to `/install` | platform |
+| `core.mail.test_skipped` | false; true when the owner skipped the installer's test email (System → Health warns) | platform |
 | `theme.primary`, `theme.link`, `theme.accent` | `#14213D`, `#1D42C2`, `#FFD21F` | platform |
 | `theme.radius`, `theme.font`, `theme.default_mode` | 10, `system`, `auto` | platform |
 | `identity.code_length` | 6 | platform |

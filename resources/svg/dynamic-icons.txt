@@ -1,0 +1,20 @@
+# Icons whose name is chosen at runtime (passed as a prop, such as
+# <x-ui.tile :icon="..."> or a tab-bar item), so build-sprite cannot find them
+# as <x-ui.icon name="..."> in a Blade file. One name per line.
+
+# x-ui.banner
+info
+check-circle
+# x-ui.trust-note
+lock
+shield
+# member app tab bar (layouts.app)
+home
+tag
+qr
+wallet
+user
+# component gallery and theme preview
+phone
+bookmark
+users

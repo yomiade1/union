@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests;
+
+use App\Support\Modules\ModuleLoader;
+use App\Support\Modules\ModuleRegistry;
+use App\Support\Settings\SettingsRegistry;
+use App\Support\Settings\SettingsRepository;
+use Closure;
+use Filament\Facades\Filament;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Modules\Core\Install\InstallState;
+use Modules\Identity\Models\User;
+use Modules\Identity\Support\Reauthentication;
+
+abstract class TestCase extends BaseTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Model::shouldBeStrict();
+
+        // Tests start from a set-up app; the installer tests call notInstalled().
+        $this->app->instance(InstallState::class, InstallState::assumeInstalled());
+
+        // Built assets are not needed to render pages, and a fresh clone has none until the build.
+        $this->withoutVite();
+    }
+
+    /**
+     * Uses the real install state (core.installed_at), which starts empty.
+     */
+    protected function notInstalled(): void
+    {
+        $this->app->instance(InstallState::class, InstallState::fromSettings());
+    }
+
+    /**
+     * Runs $fn and fails if it runs more than $max queries. The failure lists every query.
+     */
+    protected function assertQueryCountBelow(int $max, Closure $fn): void
+    {
+        $queries = [];
+        $listening = true;
+        DB::listen(function (QueryExecuted $query) use (&$queries, &$listening): void {
+            if ($listening) {
+                $queries[] = $query->sql;
+            }
+        });
+
+        try {
+            $fn();
+        } finally {
+            $listening = false;
+        }
+
+        $this->assertLessThanOrEqual(
+            $max,
+            count($queries),
+            sprintf("Expected at most %d queries, ran %d:\n%s", $max, count($queries), implode("\n", $queries)),
+        );
+    }
+
+    /**
+     * An active staff user with an authenticator app set up and the given permissions
+     * (synced from the manifests first).
+     *
+     * @param  list<string>  $permissions
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function staff(array $permissions = ['core.admin.access'], array $attributes = []): User
+    {
+        Artisan::call('permissions:sync');
+
+        $user = User::factory()->withMfa()->create($attributes);
+        $user->givePermissionTo($permissions);
+
+        return $user;
+    }
+
+    /**
+     * Signs in as staff with the given permissions (and core.admin.access) and makes
+     * the admin panel current, for panel page and Livewire tests.
+     *
+     * @param  list<string>  $permissions
+     */
+    protected function asStaff(array $permissions = []): User
+    {
+        $user = $this->staff(array_values(array_unique(['core.admin.access', ...$permissions])));
+        $this->actingAs($user);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        return $user;
+    }
+
+    /**
+     * Marks the password as entered just now, for actions that need re-authentication.
+     */
+    protected function reauthenticated(): void
+    {
+        session()->put(Reauthentication::SESSION_KEY, now()->unix());
+    }
+
+    /**
+     * Reads setting definitions from the fixture modules in tests/Fixtures/modules/{$set} instead of the real modules.
+     */
+    protected function useSettingsModules(string $set): SettingsRegistry
+    {
+        $registry = new SettingsRegistry(new ModuleRegistry(
+            new ModuleLoader(base_path("tests/Fixtures/modules/{$set}")),
+            $this->app->make('db'),
+        ));
+
+        $this->app->instance(SettingsRegistry::class, $registry);
+        $this->app->forgetInstance(SettingsRepository::class);
+
+        return $registry;
+    }
+}

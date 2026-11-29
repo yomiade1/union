@@ -33,28 +33,41 @@ Memory plan on 8 GB: Coolify and system ~1.5 GB, Postgres 2 GB (`shared_buffers`
 This is the production image. The development tools image (`docker/dev/Dockerfile`, [DEVELOPMENT.md](DEVELOPMENT.md)) is separate and never deployed. Image, container, volume and database names are neutral (`app`, `platform`); none carries the brand.
 
 Multi-stage `Dockerfile`:
-1. `node` stage: `npm ci && npm run build` (assets, budgets checked).
-2. `composer` stage: `composer install --no-dev --optimize-autoloader --classmap-authoritative`.
-3. Final: `serversideup/php:8.4-fpm-nginx` (Debian). Copy app, built assets, vendor. OPcache on with `validate_timestamps=0`, preloading, realpath cache. No Node, no Composer, no dev tools in the final image. Target size under 250 MB.
+1. `vendor` (`composer:2`): `composer install --no-dev --no-scripts --prefer-dist --no-autoloader`, then, with the source copied, `composer dump-autoload --no-dev --optimize --classmap-authoritative`. PHP extensions are checked in the final stage, which has them.
+2. `assets` (`node:22-alpine`): `npm ci`, then only what the build reads (`resources`, `modules`, `app`, the build and budget scripts, `vite.config.js`, `budgets.json`, `.gitignore`, and Filament's CSS from the `vendor` stage), then `npm run build && npm run budget`. A budget over its limit fails the build.
+3. `app` (`serversideup/php:8.4-fpm-nginx`, Debian): extra extensions `intl bcmath gd redis pcntl` (`install-php-extensions`); `docker/php/conf.d/zz-app.ini` (OPcache with `validate_timestamps=0`, 192 MB, 20,000 files; realpath cache 4096K; `memory_limit` 256M; uploads 8M, posts 10M; `expose_php` off; strict session ids); the app (minus `.dockerignore`), `vendor`, `public/build` and `public/fonts`; then `package:discover` and `filament:assets` with `APP_ENV=build`. Runs as `www-data`. Defaults: `PHP_OPCACHE_ENABLE=1`, `AUTORUN_ENABLED=false`, `SSL_MODE=off` (TLS ends at the proxy). Nginx listens on **8080**. No Node, no Composer, no dev tools. Size limit 300 MB (checked by CI).
 
-Start-up (web only, through the base image's autorun): `migrate --force`, `platform:sync` (modules, help keys, settings, permissions), `optimize` (config, routes, views, events, modules), `storage:link`. Then the worker restarts Horizon (`horizon:terminate` fires on deploy).
+The image holds no secrets and no environment. The app will not boot as production without `APP_KEY` and `HASH_KEY`, so nothing at build time caches config or boots it as production. To try an image by hand: `docker run --rm -e APP_KEY=base64:... -e HASH_KEY=base64:... app:test php artisan --version`.
+
+Start-up (`docker-compose.coolify.yml`):
+
+| Service | Command | Start-up |
+|---|---|---|
+| `web` | the base image's PHP-FPM and Nginx, port 8080 | `AUTORUN_ENABLED=true`: the base image links storage and runs `migrate --force` (`AUTORUN_LARAVEL_MIGRATION=true`), then `docker/entrypoint.d/60-platform-sync.sh` runs `php artisan platform:sync && php artisan optimize`. Health check `curl -fsS http://localhost:8080/up`. |
+| `worker` | `php artisan horizon` | none. `stop_grace_period` 60 s, so jobs in progress finish. Health check `healthcheck-horizon` (base image). |
+| `scheduler` | `php artisan schedule:work` | none. One instance only. Health check `healthcheck-schedule` (base image). |
+
+All three read the same variables (§5); Coolify passes only the variables named in the compose file. With `FILESYSTEM_DISK=local`, uncomment the shared `app-storage` volume in the compose file so all three see the same files.
+
+The hosted CI `image` job builds the image (not pushed), fails over 300 MB, checks `php artisan --version` and the extensions, and scans it with Trivy, failing on critical vulnerabilities that have a fix.
 
 ## 4. First-time setup (the only terminal work)
 
 1. Create the VPS. Add an SSH key, turn on the provider firewall (allow 22 from your IP only, 80 and 443 from Cloudflare ranges).
 2. Install Coolify with its one-line installer. Open the Coolify dashboard and create the admin account. Turn on Coolify 2FA.
 3. Point DNS at the server through Cloudflare (proxied): main domain plus `app`, `partners`, `unions`, `admin`, `api` subdomains (or one domain with paths). SSL mode: Full (strict).
-4. In Coolify: add the Git repository (GitHub app or deploy key), create PostgreSQL and Valkey, then the Compose resource. Set environment variables (§5). Set the domains per service.
+4. In Coolify: add the Git repository (GitHub app or deploy key), create PostgreSQL and Valkey, then the Compose resource. Set environment variables (§5). Set the domains on the `web` service with its port, for example `https://example.ng:8080` (the worker and scheduler have no domain).
 5. Set Coolify scheduled database backups to the backup bucket (hourly, keep 30 days) and Coolify notifications (email) for deploy failures and backups.
-6. Set `INSTALL_TOKEN` in Coolify, deploy, and open `https://<domain>/install`:
-   - Enter the install token.
-   - Checks: PHP extensions, database, Valkey, storage write, queue worker running, scheduler heartbeat.
-   - Creates the platform owner (with 2FA set up immediately).
-   - The brand: name, short name, code prefix, support email. Then domains and locale defaults. The name can be changed later in Settings → Brand.
-   - Mail: provider and test send. SMS: provider and test code to the owner's phone.
-   - Generates VAPID keys and the data hashing key if missing.
-   - Shows the DNS records for email (SPF, DKIM, DMARC) to add in Cloudflare and checks them.
-   - Locks itself when finished (`installed_at` setting). It cannot be run again without a terminal flag.
+6. Set `INSTALL_TOKEN` in Coolify (32 or more random characters, for example `openssl rand -hex 24`), deploy, and open `https://<domain>/install`. Until setup finishes, every page goes there.
+   - Enter the setup code (`INSTALL_TOKEN`). Five wrong codes lock the installer for 1 hour.
+   - Server check: database, cache, disk space, email, `APP_KEY`, `HASH_KEY` (base64, 32+ bytes), file storage (write and delete on each disk), queue worker (a test job on each queue, run within 10 seconds), scheduled tasks (a warning only) and HTTPS. A failed check blocks Next.
+   - Your account: name, email and password. It becomes the Owner, with every permission.
+   - The brand: name, short name, code for member IDs (suggested from the name), help email address and default language. All can be changed later in Settings → Brand.
+   - Email: shows the mail settings from the server and sends a test email to the owner. Skipping leaves a warning on System → Health. (The SMS test arrives with the SMS driver in M2.)
+   - Finish: records `core.installed_at`, after which `/install` answers 404. Sign in at `/admin`; the panel asks for an authenticator app first.
+7. Remove `INSTALL_TOKEN` from Coolify and redeploy.
+
+Later milestones add to the installer: VAPID keys for web push, and the email DNS records (§6).
 
 ## 5. Environment variables
 
@@ -83,7 +96,7 @@ LOG_LEVEL=info
 TRUSTED_PROXIES=*    # behind Coolify proxy and Cloudflare
 ```
 
-Provider credentials (payments, SMS, email API keys) are entered in the admin panel, not here. `.env.example` mirrors this list.
+Provider credentials (payments, SMS, email API keys) are entered in the admin panel, not here. Until the email provider settings reach the admin panel, mail is sent with Laravel's `MAIL_*` variables (`MAIL_MAILER`, `MAIL_SCHEME`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`); `docker-compose.coolify.yml` passes them through. `.env.example` mirrors this list.
 
 ## 6. Email DNS
 

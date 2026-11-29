@@ -102,7 +102,7 @@ Sizes are in `rem`. Numbers use tabular figures everywhere money is shown. Membe
 
 ## 3. Icons and images
 
-- One SVG sprite (`resources/svg/icons.svg`). Use it with `<x-ui.icon name="tag" />`. Line style, 24 px grid, 1.9 px stroke, round caps. Only icons that are in use go in the sprite. The build fails if an unused icon is present. The prototype's sprite is the starting set.
+- One SVG sprite, built by `scripts/build-sprite.mjs` from one file per icon in `resources/svg/icons/` into `public/build/icons.svg`. Use it with `<x-ui.icon name="tag" />` (or `icon="tag"` on another `x-ui` component). Line style, 24 px grid, 1.9 px stroke, round caps. Only icons that are in use go in the sprite. The build fails if an unused icon is present or a used one is missing; names chosen at runtime are listed in `resources/svg/dynamic-icons.txt`. The prototype's sprite is the starting set.
 - Partner logos are uploaded, resized to 128 px and 256 px WebP on upload, and shown in a round tile with an ink edge. Until a logo loads, the tile shows the partner's initials.
 - Illustrations are simple inline SVG built from tokens, with no photos in the member app shell. Photos are allowed in CMS pages and offers, served as WebP with `srcset` and lazy loading.
 - No stock photos of people that look like real members or union leaders.

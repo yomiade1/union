@@ -30,6 +30,7 @@
 - Blade components get data through props. No queries in Blade. No inline styles except CSS variables. No `@php` blocks with logic.
 - Alpine: small inline `x-data` objects; shared behaviour as `Alpine.data()` registrations in `resources/js/app.js`. No other JS libraries.
 - Livewire runs in CSP-safe mode (`csp_safe => true`, ADR-014). Inline Alpine expressions must be simple: no arrow functions, template literals, object spread or dynamic property access. Put that logic in `Alpine.data()` components (use getters) or Livewire methods.
+- Admin panels (Filament) run under the same CSP (ADR-023): use `->native()` selects and `CheckboxList` for several choices, never the searchable or multiple JavaScript select. Logic that a panel view needs goes in `resources/views/filament/admin/csp-scope.blade.php`. A changed Filament view is copied to `resources/views/vendor/` with its hash pinned in `FilamentViewOverridesTest`.
 - Forms work without JavaScript where the flow allows it (progressive enhancement), especially sign-in and checkout fallbacks.
 
 ## 4. CSS
@@ -44,7 +45,7 @@ Budgets are in DESIGN.md §12. How they are enforced:
 
 | Check | Where |
 |---|---|
-| JS and CSS gzip size per entry | `npm run budget` inside `composer check`, fails the gate |
+| JS and CSS gzip size per entry, Inter Latin font file | `npm run budget` (`scripts/budget.mjs`, limits in `budgets.json`) inside `composer check`, fails the gate. The Filament theme entry is back-office only and not counted. |
 | Query count per request | `assertQueryCountBelow(n)` in feature tests for every list and dashboard screen |
 | N+1 | Strict mode in tests (lazy loading throws) |
 | Response time | Feature test timing warnings over 300 ms locally; production slow-request log over 500 ms |

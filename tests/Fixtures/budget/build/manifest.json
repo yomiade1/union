@@ -1,0 +1,6 @@
+{
+    "resources/js/app.js": {"file": "assets/app.js", "src": "resources/js/app.js", "isEntry": true, "imports": ["_chunk.js"], "css": ["assets/app.css"]},
+    "_chunk.js": {"file": "assets/chunk.js"},
+    "resources/css/app.css": {"file": "assets/app.css", "src": "resources/css/app.css", "isEntry": true},
+    "resources/css/filament/admin/theme.css": {"file": "assets/theme.css", "src": "resources/css/filament/admin/theme.css", "isEntry": true}
+}

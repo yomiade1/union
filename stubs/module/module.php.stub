@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+use Modules\{{ name }}\{{ name }}ServiceProvider;
+
+return [
+    'name' => '{{ name }}',
+    'label' => '{{ key }}.module.label',
+    'version' => '0.1.0',
+    'requires' => [],
+    'can_disable' => true,
+    'providers' => [{{ name }}ServiceProvider::class],
+    'permissions' => [],
+    'help_keys' => [],
+];

@@ -133,8 +133,8 @@ Run every command through `scripts/run.sh`. It runs the command in the right pla
 bash scripts/setup-env.sh           # get this environment ready (safe to repeat; run at the start of every session)
 bash scripts/doctor.sh              # check PHP, extensions, Postgres, Valkey, Node
 bash scripts/check-terms.sh         # rule 1 check on files and commit messages
-scripts/run.sh composer setup       # install, key, migrate, seed
-scripts/run.sh composer dev         # serve, queue, vite, logs together
+scripts/run.sh composer setup       # .env, key, migrate, seed (then platform:sync and the installer at /install)
+scripts/run.sh composer dev         # serve, queue worker, vite together (logs show in the server output)
 scripts/run.sh composer check       # the gate: validate, terms, pint --test, phpstan, pest --parallel, asset build and budgets
 scripts/run.sh composer fix         # pint
 scripts/run.sh php artisan module:make Name     # scaffold a module (see §7)
@@ -142,8 +142,9 @@ scripts/run.sh php artisan platform:sync        # modules, help keys, settings, 
 scripts/run.sh php artisan settings:sync        # setting definitions only
 scripts/run.sh php artisan permissions:sync     # permissions from manifests, Owner gets all
 scripts/run.sh php artisan audit:verify         # check the audit hash chain
-scripts/run.sh php artisan help:keys            # list help keys missing content
-scripts/run.sh php artisan lang:missing         # list untranslated keys per locale
+scripts/run.sh php artisan modules:cache        # cache module manifests (part of optimize)
+scripts/run.sh php artisan lang:missing         # list untranslated keys per locale (--locale=pcm, --fail)
+scripts/run.sh php artisan horizon              # queue workers (the production worker command)
 scripts/run.sh npm run build                    # build assets
 scripts/run.sh npm run budget                   # check size budgets
 ```
