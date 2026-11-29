@@ -7,6 +7,7 @@ namespace Modules\Identity;
 use App\Console\Commands\PermissionsSyncCommand;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Http\Middleware\SetCacheHeaders;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +30,9 @@ use Spatie\Permission\Models\Role;
  */
 final class IdentityServiceProvider extends ServiceProvider
 {
+    /** Middleware for member pages: Cache-Control no-store, private. */
+    public const string NO_STORE = 'member.no_store:no_store;private';
+
     public function register(): void
     {
         // M8 binds the real WhatsApp sender.
@@ -47,7 +51,10 @@ final class IdentityServiceProvider extends ServiceProvider
         $router->aliasMiddleware('member.restore', RestoreMemberSession::class);
         $router->aliasMiddleware('member.device', TrackMemberDevice::class);
         $router->aliasMiddleware('app.pin', RequireAppPin::class);
-        $router->middlewareGroup('member-app', ['member.restore', 'auth', 'member', 'member.device', 'app.pin']);
+        // Member pages hold personal data: no-store keeps them out of the browser's
+        // disk and back-forward caches (Back after sign-out or a PIN lock shows nothing).
+        $router->aliasMiddleware('member.no_store', SetCacheHeaders::class);
+        $router->middlewareGroup('member-app', [self::NO_STORE, 'member.restore', 'auth', 'member', 'member.device', 'app.pin']);
         // `auth` is in the framework's priority list and would be moved in front of
         // member.restore; a trusted device must be resumed before `auth` looks.
         $this->app->make(HttpKernel::class)->addToMiddlewarePriorityBefore(AuthenticatesRequests::class, RestoreMemberSession::class);

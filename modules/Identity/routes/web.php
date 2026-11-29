@@ -10,6 +10,7 @@ use Modules\Identity\Http\Controllers\SignIn\CodeController;
 use Modules\Identity\Http\Controllers\SignIn\PhoneController;
 use Modules\Identity\Http\Controllers\SignOutController;
 use Modules\Identity\Http\Controllers\UnlockController;
+use Modules\Identity\IdentityServiceProvider;
 
 // The link in the invitation email. Both requests carry the signed query string.
 Route::middleware('signed')->group(function (): void {
@@ -40,7 +41,7 @@ Route::middleware('member-app')->group(function (): void {
 
 // The app PIN prompt sits outside `member-app`, so `app.pin` does not send it to
 // itself. member.restore lets a trusted device that lands here directly resume first.
-Route::middleware(['member.restore', 'auth', 'member'])->group(function (): void {
+Route::middleware([IdentityServiceProvider::NO_STORE, 'member.restore', 'auth', 'member'])->group(function (): void {
     Route::get('/app/unlock', [UnlockController::class, 'show'])->name('identity.unlock');
     Route::post('/app/unlock', [UnlockController::class, 'store'])->name('identity.unlock.store');
     Route::post('/app/unlock/forgot', [UnlockController::class, 'forgot'])->name('identity.unlock.forgot');
