@@ -13,7 +13,7 @@ use Modules\Members\Http\Controllers\TabController;
 use Modules\Members\Http\Controllers\WelcomeController;
 
 // Welcome and language (prototype "Welcome and language"). Signed-in people go to /app.
-Route::get('/welcome', WelcomeController::class)->middleware('guest')->name('members.welcome');
+Route::get('/welcome', WelcomeController::class)->middleware(['offline.clear', 'guest'])->name('members.welcome');
 
 // The member app's five tabs (prototype tab bar). M3 fills them.
 Route::middleware('member-app')->group(function (): void {

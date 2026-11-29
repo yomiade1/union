@@ -184,5 +184,12 @@ document.addEventListener('DOMContentLoaded', updateOfflineBars);
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+
+        // The Card tab names the saved card (ADR-034); fetching it lets the worker
+        // keep the copy that opens without data.
+        const card = document.querySelector('meta[name="offline-card"]')?.content;
+        if (card && navigator.serviceWorker.controller) {
+            fetch(card, { credentials: 'same-origin' }).catch(() => {});
+        }
     });
 }

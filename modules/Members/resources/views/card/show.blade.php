@@ -5,6 +5,12 @@
 @section('help', \Modules\Members\Http\Controllers\CardController::HELP_KEY)
 @section('top-bar') @include('members::partials.top-bar') @endsection
 @section('tab-bar') @include('members::partials.tab-bar', ['current' => 'card']) @endsection
+{{-- S3.15 (ADR-034): app.js asks for the saved card so the service worker keeps it. --}}
+@if ($card !== null)
+    @push('head')
+        <meta name="offline-card" content="{{ route('members.card.offline', absolute: false) }}">
+    @endpush
+@endif
 
 @section('content')
     <h1 class="h1" tabindex="-1">{{ __('members.card.title') }}</h1>
