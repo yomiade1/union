@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Members\Http\Controllers\Join\ConsentController;
+use Modules\Members\Http\Controllers\Join\ProveController;
 use Modules\Members\Http\Controllers\Join\UnionController;
 use Modules\Members\Http\Controllers\TabController;
 use Modules\Members\Http\Controllers\WelcomeController;
@@ -24,4 +26,14 @@ Route::middleware('member-app')->group(function (): void {
     Route::post('/app/join/branch', [UnionController::class, 'branch'])->name('members.join.branch');
     Route::post('/app/join/union/missing', [UnionController::class, 'missing'])
         ->middleware('throttle:public-form')->name('members.join.union_missing');
+
+    // Joining (S3.10): prove membership (prototype "Prove membership") and choose messages ("Choose what we send you").
+    Route::get('/app/join/prove', [ProveController::class, 'show'])->name('members.join.prove');
+    Route::post('/app/join/prove', [ProveController::class, 'store'])->name('members.join.prove.store');
+    Route::middleware('permissions-policy:camera=(self)')->group(function (): void {
+        Route::get('/app/join/prove/payslip', [ProveController::class, 'showPayslip'])->name('members.join.payslip');
+        Route::post('/app/join/prove/payslip', [ProveController::class, 'storePayslip'])->name('members.join.payslip.store');
+    });
+    Route::get('/app/join/consent', [ConsentController::class, 'show'])->name('members.join.consent');
+    Route::post('/app/join/consent', [ConsentController::class, 'store'])->name('members.join.consent.store');
 });

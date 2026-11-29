@@ -134,7 +134,28 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
-    // Light, dark or follow the device. Sets <html data-theme> and the `theme`
+    // <div x-data="filePicked"> around a file input: shows the chosen file's name in
+    // its [data-file-name] line (data-chosen holds the words, with :name). Without
+    // JavaScript the form still sends the file.
+    Alpine.data('filePicked', () => ({
+        init() {
+            const input = this.$el.querySelector('input[type=file]');
+            const line = this.$el.querySelector('[data-file-name]');
+            if (!input || !line) return;
+            this.onChange = () => {
+                const file = input.files && input.files[0];
+                line.textContent = file ? (line.dataset.chosen || '').replace(':name', file.name) : '';
+                line.hidden = !file;
+            };
+            input.addEventListener('change', this.onChange);
+            this.input = input;
+        },
+        destroy() {
+            if (this.input) this.input.removeEventListener('change', this.onChange);
+        },
+    }));
+
+        // Light, dark or follow the device. Sets <html data-theme> and the `theme`
     // cookie, so the next page is served in the same theme.
     Alpine.data('themeToggle', () => ({
         pick(event) {

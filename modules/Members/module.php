@@ -48,7 +48,7 @@ return [
     ],
     'help_keys' => [
         'members.welcome', 'members.home', 'members.deals', 'members.card', 'members.wallet', 'members.me',
-        'members.join.union',
+        'members.join.union', 'members.join.prove', 'members.join.payslip', 'members.join.consent',
         'members.union.lists', 'members.union.lists.upload', 'members.union.lists.map',
         'members.union.lists.report',
     ],

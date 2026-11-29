@@ -201,17 +201,42 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.union.errors.missing_name` | Enter the name of your union |
 | `members.verify.title` | Confirm you're a member |
 | `members.verify.body` | :union checks this against its member list. |
+| `members.verify.how` | How to confirm (for screen readers: the two links) |
+| `members.verify.by_staff_no` | Staff number |
+| `members.verify.by_payslip` | Payslip photo |
+| `members.verify.first_name` | First name |
+| `members.verify.surname` | Surname |
+| `members.verify.surname_hint` | As your employer spells it |
 | `members.verify.staff_no` | Staff or IPPIS number |
+| `members.verify.staff_no_hint` | It is on your payslip |
+| `members.verify.staff_no_again` | Type it again. We do not show it here. |
 | `members.verify.payslip` | Take a photo of your payslip |
-| `members.verify.payslip_hint` | It must show your union dues |
+| `members.verify.payslip_hint` | It must show your union dues. You can cover your pay. |
+| `members.verify.payslip_choose` | Take photo or choose file |
+| `members.verify.payslip_chosen` | Photo chosen: :name (shown with JavaScript after a file is chosen) |
+| `members.verify.payslip_consent` | I agree that my union and :brand can see this photo to check I'm a member. |
+| `members.verify.payslip_kept` | We delete the photo :days days after your union decides. |
+| `members.verify.payslip_time` | Your union usually checks a photo within 24 hours. |
 | `members.verify.private` | Only you and your union can see this. |
 | `members.verify.button` | Send to my union |
-| `members.verify.payslip_kept` | We delete the photo :days days after your union decides. |
+| `members.verify.errors.first_name` | Enter your first name |
+| `members.verify.errors.surname` | Enter your surname |
+| `members.verify.errors.staff_no` | Enter your staff or IPPIS number |
+| `members.verify.errors.payslip` | Choose a photo of your payslip |
+| `members.verify.errors.consent` | Tick the box to say we can show the photo to your union |
+| `members.verify.refused.too_many_tries` | You've tried a lot of times today. Try again tomorrow, or send a payslip photo. |
+| `members.verify.refused.union_not_open` | This union is not taking new members here yet. Choose your union again. |
+| `members.verify.refused.payslip_off` | Your union does not take payslip photos. Use your staff number. |
+| `members.verify.payslip_refused.not_image` | Send a photo (JPG, PNG or WebP). Other files cannot be checked. |
+| `members.verify.payslip_refused.too_large` | The photo is bigger than :mb MB. Take it again a bit further away. |
+| `members.verify.payslip_refused.too_small` | The photo is too small to read. Take it again closer up. |
+| `members.verify.payslip_refused.unreadable` | We cannot read this photo. Take it again. |
 | `members.consent.title` | Choose what we send you |
 | `members.consent.body` | Tick what you want. You can change this at any time. |
-| `members.consent.deals` | New deals and group buys |
-| `members.consent.union` | News from your union |
-| `members.consent.programmes` | Programmes you can apply for |
+| `members.consent.legend` | Messages you can choose (for screen readers) |
+| `members.consent.deals` | New deals and group buys (sub-line `deals_sub` "About 2 messages a week") |
+| `members.consent.union_news` | News from your union (sub-line `union_news_sub` "Sent by :union") |
+| `members.consent.programmes` | Programmes you can apply for (sub-line `programmes_sub` "Such as scholarships") |
 | `members.consent.always` | We always send messages about your payments and account. |
 | `members.consent.button` | Save and continue |
 | `members.consent.skip` | Skip for now |

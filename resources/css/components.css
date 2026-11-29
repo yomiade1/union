@@ -149,6 +149,10 @@ h1:focus,h2:focus,main:focus{outline:0;box-shadow:none}
 .seg span{display:flex;align-items:center;justify-content:center;min-height:2.75rem;border-radius:calc(var(--radius) - .25rem);font-weight:600;color:var(--color-ink-2);padding:0 .5rem;text-align:center}
 .seg input:checked+span{background:var(--color-primary);color:var(--color-on-primary)}
 .seg input:focus-visible+span{outline:2px solid var(--color-focus);outline-offset:2px}
+.seg a{display:flex;align-items:center;justify-content:center;min-height:2.75rem;border-radius:calc(var(--radius) - .25rem);font-weight:600;color:var(--color-ink-2);padding:0 .5rem;text-align:center;text-decoration:none}
+.seg a[aria-current=page]{background:var(--color-primary);color:var(--color-on-primary)}
+.seg a:focus-visible,.filepick:has(input:focus-visible) .btn{outline:2px solid var(--color-focus);outline-offset:2px}
+.filepick .btn{display:flex;margin-bottom:0}
 .chips{display:flex;gap:.5rem;overflow-x:auto;padding:.25rem var(--pad);margin-inline:calc(-1*var(--pad));scrollbar-width:none}
 .chip{display:inline-flex;align-items:center;gap:.375rem;min-height:2.75rem;padding:0 1rem;border-radius:999px;border:1.5px solid var(--color-line-strong);background:var(--color-surface);color:var(--color-ink);font-weight:600;font-size:.9375rem;white-space:nowrap}
 .chip .ic{display:none}
@@ -300,7 +304,7 @@ dialog.sheet::backdrop{background:rgb(8 12 16/.6)}
 }
 @media (forced-colors:active){
   .btn,.chip,.badge,.tile,.progress>span,.steps .dotm{border:1px solid ButtonText}
-  .seg input:checked+span,.chip[aria-pressed=true]{outline:2px solid Highlight}
+  .seg input:checked+span,.seg a[aria-current=page],.chip[aria-pressed=true]{outline:2px solid Highlight}
   .progress>span{background:Highlight}
 }
 /* Type: no capitals for eyebrows, bigger money */
