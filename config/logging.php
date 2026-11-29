@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Support\Logging\MaskingTap;
+use Monolog\Formatter\JsonFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -55,12 +57,14 @@ return [
     'channels' => [
 
         'stack' => [
+            'tap' => [MaskingTap::class],
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            'channels' => explode(',', (string) env('LOG_STACK', env('APP_ENV') === 'production' ? 'stderr' : 'daily')),
             'ignore_exceptions' => false,
         ],
 
         'single' => [
+            'tap' => [MaskingTap::class],
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
@@ -68,6 +72,7 @@ return [
         ],
 
         'daily' => [
+            'tap' => [MaskingTap::class],
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
@@ -76,6 +81,7 @@ return [
         ],
 
         'monthly' => [
+            'tap' => [MaskingTap::class],
             'driver' => 'monthly',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
@@ -84,6 +90,7 @@ return [
         ],
 
         'slack' => [
+            'tap' => [MaskingTap::class],
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),
             'username' => env('LOG_SLACK_USERNAME', env('APP_NAME', 'Laravel')),
@@ -93,6 +100,7 @@ return [
         ],
 
         'papertrail' => [
+            'tap' => [MaskingTap::class],
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => env('LOG_PAPERTRAIL_HANDLER', SyslogUdpHandler::class),
@@ -105,17 +113,19 @@ return [
         ],
 
         'stderr' => [
+            'tap' => [MaskingTap::class],
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => StreamHandler::class,
             'handler_with' => [
                 'stream' => 'php://stderr',
             ],
-            'formatter' => env('LOG_STDERR_FORMATTER'),
+            'formatter' => env('LOG_STDERR_FORMATTER', env('APP_ENV') === 'production' ? JsonFormatter::class : null),
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
         'syslog' => [
+            'tap' => [MaskingTap::class],
             'driver' => 'syslog',
             'level' => env('LOG_LEVEL', 'debug'),
             'facility' => env('LOG_SYSLOG_FACILITY', LOG_USER),
@@ -123,17 +133,20 @@ return [
         ],
 
         'errorlog' => [
+            'tap' => [MaskingTap::class],
             'driver' => 'errorlog',
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,
         ],
 
         'null' => [
+            'tap' => [MaskingTap::class],
             'driver' => 'monolog',
             'handler' => NullHandler::class,
         ],
 
         'emergency' => [
+            'tap' => [MaskingTap::class],
             'path' => storage_path('logs/laravel.log'),
         ],
 
