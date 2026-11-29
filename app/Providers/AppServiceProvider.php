@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Support\Filament\CspSafeWizard;
 use App\Support\Security\Hasher;
 use App\Support\Translation\BrandTranslator;
 use App\Support\Translation\DatabaseOverrideLoader;
+use Filament\Schemas\Components\Wizard;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +46,9 @@ final class AppServiceProvider extends ServiceProvider
 
             return $brand;
         });
+
+        // Filament's Wizard with Alpine expressions the CSP-safe build can parse.
+        $this->app->bind(Wizard::class, CspSafeWizard::class);
     }
 
     /**

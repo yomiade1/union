@@ -13,6 +13,12 @@
         };
         window.Alpine.addScopeToNode(document, {
             JSON: json,
+            filamentStopIfDisabled: function (event, el) {
+                if (el.hasAttribute('aria-disabled')) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                }
+            },
             filamentActionModalClosed: function (event, wire, id, parentActions) {
                 if (event.detail.id === id) {
                     wire.unmountAction(parentActions);
