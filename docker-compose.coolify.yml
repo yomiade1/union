@@ -1,0 +1,110 @@
+# Production stack for Coolify (docs/DEPLOYMENT.md §2 to §4). One image, three
+# services. PostgreSQL and Valkey are Coolify-managed resources, not in this file.
+# Set the variables below on the Coolify resource (DEPLOYMENT.md §5); every
+# service reads the same list. Coolify passes only variables named here.
+name: platform
+
+x-environment: &environment
+  APP_NAME: ${APP_NAME:-Platform}
+  APP_ENV: ${APP_ENV:-production}
+  APP_DEBUG: "false"
+  APP_KEY: ${APP_KEY:?APP_KEY is required}
+  APP_PREVIOUS_KEYS: ${APP_PREVIOUS_KEYS:-}
+  APP_URL: ${APP_URL:?APP_URL is required}
+  HASH_KEY: ${HASH_KEY:?HASH_KEY is required}
+  INSTALL_TOKEN: ${INSTALL_TOKEN:-}
+  APP_MAINTENANCE_DRIVER: ${APP_MAINTENANCE_DRIVER:-cache}
+  DB_CONNECTION: ${DB_CONNECTION:-pgsql}
+  DB_HOST: ${DB_HOST:?DB_HOST is required}
+  DB_PORT: ${DB_PORT:-5432}
+  DB_DATABASE: ${DB_DATABASE:-app}
+  DB_USERNAME: ${DB_USERNAME:-app}
+  DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+  REDIS_CLIENT: ${REDIS_CLIENT:-phpredis}
+  REDIS_HOST: ${REDIS_HOST:?REDIS_HOST is required}
+  REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+  REDIS_PORT: ${REDIS_PORT:-6379}
+  CACHE_STORE: ${CACHE_STORE:-redis}
+  QUEUE_CONNECTION: ${QUEUE_CONNECTION:-redis}
+  SESSION_DRIVER: ${SESSION_DRIVER:-redis}
+  FILESYSTEM_DISK: ${FILESYSTEM_DISK:-s3}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+  AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-auto}
+  AWS_BUCKET: ${AWS_BUCKET:-}
+  AWS_ENDPOINT: ${AWS_ENDPOINT:-}
+  AWS_USE_PATH_STYLE_ENDPOINT: ${AWS_USE_PATH_STYLE_ENDPOINT:-true}
+  PRIVATE_BUCKET: ${PRIVATE_BUCKET:-}
+  MAIL_MAILER: ${MAIL_MAILER:-smtp}
+  MAIL_SCHEME: ${MAIL_SCHEME:-}
+  MAIL_HOST: ${MAIL_HOST:-}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-}
+  LOG_CHANNEL: ${LOG_CHANNEL:-stderr}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  TRUSTED_PROXIES: ${TRUSTED_PROXIES:-*}
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: app:latest
+  restart: unless-stopped
+  # With FILESYSTEM_DISK=local, give all three services the same files:
+  # uncomment these lines and the `volumes:` section at the end.
+  # volumes:
+  #   - app-storage:/var/www/html/storage/app
+
+services:
+  web:
+    <<: *app
+    environment:
+      <<: *environment
+      # Base image start-up: storage link and migrations, then
+      # docker/entrypoint.d/60-platform-sync.sh (platform:sync, optimize).
+      AUTORUN_ENABLED: "true"
+      AUTORUN_LARAVEL_MIGRATION: "true"
+      AUTORUN_LARAVEL_OPTIMIZE: "false"
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  worker:
+    <<: *app
+    command: ["php", "/var/www/html/artisan", "horizon"]
+    environment:
+      <<: *environment
+      AUTORUN_ENABLED: "false"
+    stop_signal: SIGTERM
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "healthcheck-horizon"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  scheduler:
+    <<: *app
+    command: ["php", "/var/www/html/artisan", "schedule:work"]
+    environment:
+      <<: *environment
+      AUTORUN_ENABLED: "false"
+    stop_signal: SIGTERM
+    healthcheck:
+      test: ["CMD", "healthcheck-schedule"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+# volumes:
+#   app-storage:

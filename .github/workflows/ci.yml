@@ -166,3 +166,56 @@ jobs:
       - name: Terms in commit messages
         if: github.event_name == 'pull_request'
         run: bash scripts/check-terms.sh --range origin/main..HEAD
+
+  image:
+    if: >-
+      vars.CI_ENABLED != 'false' && (
+        github.event_name == 'workflow_dispatch' ||
+        github.event_name == 'pull_request' ||
+        startsWith(github.ref, 'refs/tags/m') ||
+        vars.CI_EVERY_PUSH == 'true'
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the production image (not pushed)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: false
+          load: true
+          tags: app:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Image size (at most 300 MB)
+        run: |
+          size=$(docker image inspect app:test --format '{{.Size}}')
+          echo "image size: ${size} bytes"
+          if [ "${size}" -gt 300000000 ]; then
+            echo "The image is over 300 MB." >&2
+            exit 1
+          fi
+
+      # The app refuses to boot as production without APP_KEY and HASH_KEY: use throwaway keys.
+      - name: Boot and extensions
+        run: |
+          keys="-e APP_KEY=base64:$(openssl rand -base64 32) -e HASH_KEY=base64:$(openssl rand -base64 32)"
+          docker run --rm ${keys} app:test php artisan --version | grep -E '^Laravel Framework 13\.'
+          docker run --rm app:test php -m > modules.txt
+          for ext in pdo_pgsql redis intl bcmath gd pcntl; do
+            grep -qx "${ext}" modules.txt || { echo "Missing PHP extension: ${ext}" >&2; exit 1; }
+          done
+
+      - name: Scan for critical vulnerabilities with a fix
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: app:test
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
