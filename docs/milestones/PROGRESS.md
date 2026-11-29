@@ -8,7 +8,7 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m2 work). M1 merged to main 2026-11-29 as 053b34d (pull request #3).
-M2 done (pending PR and hosted CI). S2.13 steps 1 to 6 are done; step 7 (pull request to main with the acceptance table,
+M2 done; pull request #4 open, hosted CI green at daf2f01, waiting for the owner to merge. S2.13 steps 1 to 6 are done; step 7 (pull request to main with the acceptance table,
   hosted CI, merge commit, tag m2) is next and is done by whoever opens the pull request. composer check green (834 tests).
   Tags: neither m1 (on 053b34d) nor m2 is pushed; the owner asked to leave tagging for now.
   Next after the merge: write the M3 plan (docs/milestones/README.md §1); no code until it is approved.
@@ -233,7 +233,7 @@ Also found and fixed in the smoke: `ff5d703` the two-factor set-up modal's Next 
 
 Not run: hosted CI (first run is this pull request), Docker mode, the production image build (first build is the hosted `image` job), and any local (Windows) session.
 
-## M2 Identity and organisations — status: done (pending PR and hosted CI)
+## M2 Identity and organisations — status: done (PR #4, hosted CI green)
 
 | Slice | Status | Date | Ran in | Commit | Tests | Notes |
 |---|---|---|---|---|---|---|
@@ -279,7 +279,9 @@ Not planned yet. Each gets its table here when its plan is written.
 
 | Date | Trigger | Result | Notes |
 |---|---|---|---|
-| — | pull request for M2, not opened yet | not yet run for M2 | Record the run here when the pull request is opened. Fresh-clone gate green (832 tests at `aadfc2d`; 834 in the checkout). |
+| 2026-11-29 | pull request #4 (M2), run at e2c61cb | red | First real hosted run. php: package:discover booted as production with no .env (fixed 16833f0). assets: Filament theme CSS needs vendor/ (fixed d99488c). secrets: gitleaks flagged a fake test API key (fixed d99488c, .gitleaksignore). terms: green. image: built, 685 MB against 300 MB (Debian base about 520 MB). |
+| 2026-11-29 | pull request #4 (M2), run at af3fb47 | red (image only) | php (gate, 834 tests, composer audit), assets, secrets, terms green. image still 685 MB; layer sizes recorded in ADR-029. |
+| 2026-11-29 | pull request #4 (M2), run 46298308087 at daf2f01 | green | Alpine base (ADR-029): image under 300 MB, boots Laravel 13, extensions, WebP, Argon2id, Yoruba ICU data and health check scripts present; Trivy: 0 critical with a fix (alpine 3.24.4, composer vendor). All five jobs green. |
 | 2026-11-29 | pull request #3 (M1), two pushes | did not start (CI not run) | Run 46240533951 at 9e10cac: php, assets, secrets, terms and image each failed in about 3 s with no runner assigned and no logs. Not a code failure; points at Actions minutes or billing. Fresh-clone gate green (449 tests). |
 
 ## Blockers
