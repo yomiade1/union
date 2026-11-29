@@ -72,7 +72,9 @@
             "bash scripts/check-terms.sh",
             "vendor/bin/pint --test",
             "vendor/bin/phpstan analyse --memory-limit=1G --no-progress",
-            "vendor/bin/pest --parallel --compact"
+            "vendor/bin/pest --parallel --compact",
+            "npm run build --silent",
+            "npm run budget --silent"
         ]
     },
     "extra": {

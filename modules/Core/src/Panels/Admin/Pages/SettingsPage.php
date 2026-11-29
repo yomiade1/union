@@ -18,12 +18,15 @@ use Modules\Identity\Models\User;
 /**
  * One settings page per enabled module that declares settings (admin/settings/{module}),
  * built from its definitions. Needs core.settings.view; each field can be saved only
- * with its definition's permission. The brand group has its own page.
+ * with its definition's permission. The brand and theme groups have their own pages.
  */
 final class SettingsPage extends Page
 {
     /** Marks the screen for the help system (rendered by AdminPanelProvider). */
     public const string HELP_KEY = 'core.admin.settings';
+
+    /** Setting groups edited on their own pages (BrandPage, ThemePage). */
+    private const array OWN_PAGES = ['brand', 'theme'];
 
     use EditsSettings {
         mount as protected mountSettings;
@@ -85,7 +88,7 @@ final class SettingsPage extends Page
     }
 
     /**
-     * Module keys (lowercase) of enabled modules with settings outside the brand group.
+     * Module keys (lowercase) of enabled modules with settings outside the brand and theme groups.
      *
      * @return list<string>
      */
@@ -97,7 +100,7 @@ final class SettingsPage extends Page
         $keys = [];
         foreach ($registry->all() as $key => $definition) {
             $owner = $registry->owner($key);
-            if ($definition->group !== 'brand' && $modules->isEnabled($owner)) {
+            if (! in_array($definition->group, self::OWN_PAGES, true) && $modules->isEnabled($owner)) {
                 $keys[strtolower($owner)] = true;
             }
         }
@@ -114,7 +117,7 @@ final class SettingsPage extends Page
 
         return array_values(array_filter(
             $registry->all(),
-            fn (SettingDefinition $definition): bool => $definition->group !== 'brand'
+            fn (SettingDefinition $definition): bool => ! in_array($definition->group, self::OWN_PAGES, true)
                 && strtolower($registry->owner($definition->key)) === $this->module,
         ));
     }

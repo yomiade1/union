@@ -8,7 +8,6 @@ use App\Support\Settings\SettingDefinition;
 use App\Support\Settings\SettingType;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
-use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
@@ -82,7 +81,8 @@ final class SettingsFormBuilder
             SettingType::Boolean => Toggle::make($name),
             SettingType::Select => Select::make($name)->native()->options($this->options($definition)),
             SettingType::MultiSelect => CheckboxList::make($name)->options($this->options($definition))->columns(2),
-            SettingType::Colour => ColorPicker::make($name),
+            // A native colour input (no custom JavaScript, works under the strict CSP); live for the theme preview.
+            SettingType::Colour => TextInput::make($name)->type('color')->live(onBlur: true),
             SettingType::Date => DatePicker::make($name)->native()->format('Y-m-d'),
             SettingType::Time => TimePicker::make($name)->native()->seconds(false)->format('H:i'),
             SettingType::Secret => TextInput::make($name)->password()->revealable(false)
@@ -155,6 +155,8 @@ final class SettingsFormBuilder
                 $state,
             ), fn (mixed $item): bool => $item !== null && $item !== '')) : $state,
             SettingType::KeyValue, SettingType::MultiSelect => is_array($state) ? $state : [],
+            // Browsers give colours in lower case.
+            SettingType::Colour => is_string($state) ? strtoupper($state) : $state,
             default => $state,
         };
     }

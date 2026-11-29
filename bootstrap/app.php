@@ -20,7 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [SecurityHeaders::class, 'throttle:web']);
 
         // The maintenance check runs before cookies are decrypted, so its bypass cookie stays plain.
-        $middleware->encryptCookies(except: ['laravel_maintenance']);
+        // `theme` (light, dark or auto) is written by the themeToggle script in the browser.
+        $middleware->encryptCookies(except: ['laravel_maintenance', 'theme']);
 
         $middleware->alias([
             'admin-ip' => AdminIpAllowlist::class,

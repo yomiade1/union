@@ -1,0 +1,150 @@
+/*
+ * Passbook design tokens (DESIGN.md §2). Light values in @theme, so Tailwind
+ * utilities such as bg-primary read var(--color-primary). Dark values below.
+ * Owners change the brand tokens in Appearance → Theme; ThemeCss outputs the
+ * changes in an inline style after this file, so no rebuild is needed.
+ * modules/Core/tests/Unit/ThemeContrastTest.php reads this file.
+ */
+@theme static {
+    --color-*: initial;
+
+    /* Brand */
+    --color-primary: #14213D;
+    --color-primary-strong: #0A1226;
+    --color-primary-soft: #E4E9F5;
+    --color-primary-tint: #EEF1F8;
+    --color-on-primary: #FFFFFF;
+    --color-link: #1D42C2;
+    --color-accent: #FFD21F;
+    --color-accent-soft: #FFF1B0;
+    --color-accent-ink: #5E4700;
+    --color-on-accent: #14213D;
+    --color-panel: #14213D;
+    --color-panel-strong: #0A1226;
+    --color-on-panel: #FFFFFF;
+    --color-on-panel-2: #C5CDE0;
+
+    /* Neutral */
+    --color-ink: #101A2E;
+    --color-ink-2: #404B60;
+    --color-ink-3: #566176;
+    --color-line: #E0DBD0;
+    --color-line-strong: #7F796D;
+    --color-bg: #F5F2EA;
+    --color-surface: #FFFFFF;
+    --color-surface-2: #FAF8F3;
+
+    /* Meaning (never themed) */
+    --color-success: #0A6B3D;
+    --color-success-soft: #DCF2E4;
+    --color-danger: #B42318;
+    --color-danger-soft: #FDE8E5;
+    --color-on-danger: #FFFFFF;
+    --color-warning: #8A4B00;
+    --color-warning-soft: #FFEFD9;
+    --color-info: #1D42C2;
+    --color-info-soft: #E4EAFB;
+    --color-focus: #1D42C2;
+    --color-focus-halo: #FFFFFF;
+
+    /* Type */
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+    /* Shape and depth. Owners set --radius (6–16 px); the others scale with it. */
+    --radius-sm: .375rem;
+    --radius: .625rem;
+    --radius-lg: .75rem;
+    --radius-xl: 1.125rem;
+    --shadow-pop: 0 12px 32px rgb(10 18 38 / .28);
+}
+
+:root {
+    --pad: 1.25rem;
+    --btn-h: 3.5rem;
+    --w-head: 700;
+    --track: -.02em;
+    --fs-display: 2.75rem;
+    --fs-h1: 1.75rem;
+    --t: 200ms cubic-bezier(.2, .8, .2, 1);
+    color-scheme: light;
+}
+
+:root[data-theme="auto"] {
+    color-scheme: light dark;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-primary: #EEF1F8;
+    --color-primary-strong: #FFFFFF;
+    --color-primary-soft: #1E2A47;
+    --color-primary-tint: #172038;
+    --color-on-primary: #101A2E;
+    --color-link: #9DB5FF;
+    --color-accent: #FFD21F;
+    --color-accent-soft: #3B3208;
+    --color-accent-ink: #FFE270;
+    --color-on-accent: #14213D;
+    --color-panel: #1B2848;
+    --color-panel-strong: #101A33;
+    --color-on-panel: #FFFFFF;
+    --color-on-panel-2: #C5CDE0;
+    --color-ink: #F1F3F8;
+    --color-ink-2: #BAC2D3;
+    --color-ink-3: #9CA6BA;
+    --color-line: #263049;
+    --color-line-strong: #7C8598;
+    --color-bg: #0B111F;
+    --color-surface: #131B2E;
+    --color-surface-2: #19223A;
+    --color-success: #62D49B;
+    --color-success-soft: #11382A;
+    --color-danger: #FF9E94;
+    --color-danger-soft: #47201C;
+    --color-on-danger: #3A0D08;
+    --color-warning: #F3B562;
+    --color-warning-soft: #3D2A0E;
+    --color-info: #9DB5FF;
+    --color-info-soft: #18244A;
+    --color-focus: #FFD21F;
+    --color-focus-halo: #0B111F;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] {
+        --color-primary: #EEF1F8;
+        --color-primary-strong: #FFFFFF;
+        --color-primary-soft: #1E2A47;
+        --color-primary-tint: #172038;
+        --color-on-primary: #101A2E;
+        --color-link: #9DB5FF;
+        --color-accent: #FFD21F;
+        --color-accent-soft: #3B3208;
+        --color-accent-ink: #FFE270;
+        --color-on-accent: #14213D;
+        --color-panel: #1B2848;
+        --color-panel-strong: #101A33;
+        --color-on-panel: #FFFFFF;
+        --color-on-panel-2: #C5CDE0;
+        --color-ink: #F1F3F8;
+        --color-ink-2: #BAC2D3;
+        --color-ink-3: #9CA6BA;
+        --color-line: #263049;
+        --color-line-strong: #7C8598;
+        --color-bg: #0B111F;
+        --color-surface: #131B2E;
+        --color-surface-2: #19223A;
+        --color-success: #62D49B;
+        --color-success-soft: #11382A;
+        --color-danger: #FF9E94;
+        --color-danger-soft: #47201C;
+        --color-on-danger: #3A0D08;
+        --color-warning: #F3B562;
+        --color-warning-soft: #3D2A0E;
+        --color-info: #9DB5FF;
+        --color-info-soft: #18244A;
+        --color-focus: #FFD21F;
+        --color-focus-halo: #0B111F;
+    }
+}

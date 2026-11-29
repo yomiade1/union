@@ -13,7 +13,7 @@ use InvalidArgumentException;
 final class SettingsRegistry
 {
     /** Extra key prefixes a module may use. Core owns the brand settings. */
-    private const array EXTRA_PREFIXES = ['Core' => ['brand']];
+    private const array EXTRA_PREFIXES = ['Core' => ['brand', 'theme']];
 
     /** @var array<string, SettingDefinition>|null */
     private ?array $definitions = null;

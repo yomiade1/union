@@ -76,6 +76,15 @@ jobs:
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      # composer check builds the assets and checks their budgets (S1.12).
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install JS build dependencies
+        run: npm ci
+
       - name: Test environment file
         run: |
           cp .env.testing.example .env.testing
@@ -110,6 +119,9 @@ jobs:
 
       - name: Build assets
         run: npm run build
+
+      - name: Size budgets
+        run: npm run budget
 
       - name: npm audit
         run: npm audit --omit=dev --audit-level=high

@@ -28,6 +28,8 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Modules\Core\Theme\Colour;
+use Modules\Core\Theme\ThemeCss;
 use Modules\Identity\Panels\Admin\Pages\Login;
 use Throwable;
 
@@ -39,9 +41,6 @@ use Throwable;
  */
 final class AdminPanelProvider extends PanelProvider
 {
-    /** Until the theme settings exist (S1.12). */
-    private const string PRIMARY = '#14213D';
-
     public function panel(Panel $panel): Panel
     {
         [$resources, $pages, $widgets] = $this->fromManifests();
@@ -54,7 +53,8 @@ final class AdminPanelProvider extends PanelProvider
             ->login(Login::class)
             ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: true)
             ->brandName(fn (): string => (string) brand('name'))
-            ->colors(['primary' => Color::hex(self::PRIMARY)])
+            ->colors(fn (): array => ['primary' => Color::hex(self::primary())])
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->databaseNotifications()
             ->spa(false)
@@ -62,6 +62,7 @@ final class AdminPanelProvider extends PanelProvider
             ->pages($pages)
             ->widgets($widgets)
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('filament.admin.csp-scope'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => self::themeStyle())
             ->renderHook(PanelsRenderHook::BODY_START, fn (): string => Blade::render('<x-announcement />'))
             ->renderHook(PanelsRenderHook::PAGE_START, fn (array $scopes): string => self::helpMarker($scopes))
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn (array $scopes): string => self::helpMarker($scopes))
@@ -87,6 +88,34 @@ final class AdminPanelProvider extends PanelProvider
             ], isPersistent: true);
 
         return $host === null ? $panel : $panel->domain($host);
+    }
+
+    /**
+     * theme.primary, or the default when settings cannot be read yet (no database).
+     */
+    public static function primary(): string
+    {
+        try {
+            $primary = setting('theme.primary');
+        } catch (Throwable) {
+            return ThemeCss::DEFAULTS['theme.primary'];
+        }
+
+        return is_string($primary) && Colour::isHex($primary) ? $primary : ThemeCss::DEFAULTS['theme.primary'];
+    }
+
+    /**
+     * The side rail and highlighter colours from the theme settings, as a nonce'd style.
+     */
+    public static function themeStyle(): string
+    {
+        try {
+            $css = app(ThemeCss::class)->panelCss();
+        } catch (Throwable) {
+            return '';
+        }
+
+        return $css === '' ? '' : '<style nonce="'.e(csp_nonce()).'">'.$css.'</style>';
     }
 
     /**

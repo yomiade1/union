@@ -49,6 +49,8 @@ it('sends every security header on a web page', function () {
 });
 
 it('puts the same nonce in the policy and on the Vite script tags', function () {
+    // TestCase turns Vite off for page tests (S1.12); this test needs the real one.
+    $this->withVite();
     $hot = tempnam(sys_get_temp_dir(), 'hot');
     file_put_contents($hot, 'http://localhost:5173');
     Vite::useHotFile($hot);

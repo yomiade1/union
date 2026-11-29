@@ -4,10 +4,12 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "node scripts/build-sprite.mjs --check && vite build && node scripts/build-sprite.mjs",
+        "budget": "node scripts/budget.mjs",
         "dev": "vite"
     },
     "devDependencies": {
+        "@fontsource-variable/inter": "5.0.8",
         "@tailwindcss/vite": "^4.0.0",
         "concurrently": "^10.0.3",
         "laravel-vite-plugin": "^3.1",

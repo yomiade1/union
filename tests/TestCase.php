@@ -25,6 +25,9 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         Model::shouldBeStrict();
+
+        // Built assets are not needed to render pages, and a fresh clone has none until the build.
+        $this->withoutVite();
     }
 
     /**

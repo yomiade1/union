@@ -48,3 +48,13 @@ if (! function_exists('brand')) {
         return $key === 'logo_dark' ? $value ?? setting('brand.logo') : $value;
     }
 }
+
+if (! function_exists('csp_nonce')) {
+    /**
+     * This request's Content-Security-Policy nonce, for inline script and style tags.
+     */
+    function csp_nonce(): string
+    {
+        return app(App\Support\Security\CspNonce::class)->value();
+    }
+}

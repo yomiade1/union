@@ -9,6 +9,7 @@ use Modules\Core\Panels\Admin\Pages\FeatureFlagsPage;
 use Modules\Core\Panels\Admin\Pages\MaintenancePage;
 use Modules\Core\Panels\Admin\Pages\ModulesPage;
 use Modules\Core\Panels\Admin\Pages\SettingsPage;
+use Modules\Core\Panels\Admin\Pages\ThemePage;
 use Modules\Core\Panels\Admin\Resources\AuditLogResource;
 use Modules\Core\Panels\Admin\Widgets\SystemStatusWidget;
 use Modules\Core\Settings\Schema;
@@ -20,10 +21,12 @@ return [
     'requires' => [],
     'can_disable' => false,
     'providers' => [CoreServiceProvider::class],
+    'routes' => ['web' => 'routes/web.php'],
     'panels' => [
         'admin' => [
             Dashboard::class,
             BrandPage::class,
+            ThemePage::class,
             SettingsPage::class,
             ModulesPage::class,
             FeatureFlagsPage::class,
@@ -51,6 +54,8 @@ return [
     'help_keys' => [
         'core.admin.dashboard',
         'core.admin.brand',
+        'core.admin.theme',
+        'core.admin.ui',
         'core.admin.settings',
         'core.admin.modules',
         'core.admin.flags',
@@ -59,5 +64,12 @@ return [
         'core.settings.history',
         'core.audit.diff',
         'core.announcement.banner',
+        'core.layout.app',
+        'core.layout.flow',
+        'core.layout.site',
+        'core.layout.site_header',
+        'core.layout.site_footer',
+        'core.layout.auth',
+        'core.ui.top_bar',
     ],
 ];

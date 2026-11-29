@@ -7,9 +7,11 @@ namespace Modules\Core\Settings;
 use App\Support\Settings\SettingDefinition;
 use App\Support\Settings\SettingsSchema;
 use App\Support\Settings\SettingType;
+use Modules\Core\Theme\Rules\MinContrast;
+use Modules\Core\Theme\ThemeCss;
 
 /**
- * Core and brand settings (docs/CONFIGURATION.md §4 and §14). All platform scope.
+ * Core, brand and theme settings (docs/CONFIGURATION.md §4 and §14). All platform scope.
  * The brand defaults are neutral placeholders: the installer asks for the real name.
  */
 final class Schema implements SettingsSchema
@@ -51,6 +53,18 @@ final class Schema implements SettingsSchema
             self::brand('brand.logo')->type(SettingType::Media)->public(),
             // Used on dark panels; brand('logo_dark') falls back to brand.logo.
             self::brand('brand.logo_dark')->type(SettingType::Media)->public(),
+
+            // DESIGN.md §2: the three colours owners pick; the rest are worked out by ThemeCss.
+            self::theme('theme.primary')->type(SettingType::Colour)->default(ThemeCss::DEFAULTS['theme.primary'])
+                ->rules([new MinContrast(4.5, ThemeCss::ON_CANDIDATES)]),
+            self::theme('theme.link')->type(SettingType::Colour)->default(ThemeCss::DEFAULTS['theme.link'])
+                ->rules([new MinContrast(4.5, '#FFFFFF'), new MinContrast(4.5, '#F5F2EA')]),
+            self::theme('theme.accent')->type(SettingType::Colour)->default(ThemeCss::DEFAULTS['theme.accent'])
+                ->rules([new MinContrast(4.5, ThemeCss::ON_CANDIDATES)]),
+            self::theme('theme.radius')->type(SettingType::Integer)->default(ThemeCss::DEFAULTS['theme.radius'])->rules(['between:6,16']),
+            self::theme('theme.font')->type(SettingType::Select)->options(['system', 'inter'])->default(ThemeCss::DEFAULTS['theme.font']),
+            self::theme('theme.default_mode')->type(SettingType::Select)->options(['auto', 'light', 'dark'])
+                ->default(ThemeCss::DEFAULTS['theme.default_mode']),
         ];
     }
 
@@ -68,6 +82,15 @@ final class Schema implements SettingsSchema
             ->group('brand')
             ->label(self::label($key))
             ->permission('core.brand.manage');
+    }
+
+    private static function theme(string $key): SettingDefinition
+    {
+        return SettingDefinition::make($key)
+            ->group('theme')
+            ->label(self::label($key))
+            ->permission('core.theme.manage')
+            ->public();
     }
 
     private static function label(string $key): string

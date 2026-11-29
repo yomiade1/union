@@ -45,7 +45,7 @@ Budgets are in DESIGN.md §12. How they are enforced:
 
 | Check | Where |
 |---|---|
-| JS and CSS gzip size per entry | `npm run budget` inside `composer check`, fails the gate |
+| JS and CSS gzip size per entry, Inter Latin font file | `npm run budget` (`scripts/budget.mjs`, limits in `budgets.json`) inside `composer check`, fails the gate. The Filament theme entry is back-office only and not counted. |
 | Query count per request | `assertQueryCountBelow(n)` in feature tests for every list and dashboard screen |
 | N+1 | Strict mode in tests (lazy loading throws) |
 | Response time | Feature test timing warnings over 300 ms locally; production slow-request log over 500 ms |
