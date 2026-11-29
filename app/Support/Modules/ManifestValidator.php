@@ -18,7 +18,8 @@ final class ManifestValidator
         'blocks', 'widgets', 'webhook_events', 'custom_field_entities',
     ];
 
-    private const array ROUTE_GROUPS = ['web', 'api'];
+    /** web and api load in ModulesServiceProvider; union loads inside the union panel's tenant group (UnionPanelProvider). */
+    private const array ROUTE_GROUPS = ['web', 'api', 'union'];
 
     private const array NAV_FIELDS = ['panel', 'group', 'label', 'icon', 'permission'];
 

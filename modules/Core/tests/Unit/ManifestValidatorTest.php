@@ -134,3 +134,17 @@ it('fails when org_permissions is not a list', function () {
     expect(fn () => (new ManifestValidator)->validate(blogManifest(['org_permissions' => 'blog.post.view']), blogPath()))
         ->toThrow(InvalidManifest::class, 'org_permissions');
 });
+
+it('accepts a union route file', function () {
+    $path = base_path('tests/Fixtures/modules/union-routes/Rota');
+    $raw = require $path.'/module.php';
+
+    $manifest = (new ManifestValidator)->validate($raw, $path);
+
+    expect($manifest->routes)->toBe(['union' => 'routes/union.php']);
+});
+
+it('fails on an unknown route group', function () {
+    expect(fn () => (new ManifestValidator)->validate(blogManifest(['routes' => ['partner' => 'routes/web.php']]), blogPath()))
+        ->toThrow(InvalidManifest::class, 'unknown route group [partner]');
+});

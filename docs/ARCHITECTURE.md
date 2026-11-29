@@ -72,7 +72,7 @@ return [
     'requires' => ['Commerce', 'Offers', 'Messaging'],
     'can_disable' => true,
     'providers' => [Modules\GroupBuys\GroupBuysServiceProvider::class],
-    'routes' => ['web' => 'routes/web.php', 'api' => 'routes/api.php'],
+    'routes' => ['web' => 'routes/web.php', 'api' => 'routes/api.php', 'union' => 'routes/union.php'],
     'panels' => ['admin' => [...resources], 'union' => [...resources]],
     'settings' => Modules\GroupBuys\Settings\Schema::class,
     'permissions' => ['groupbuys.campaign.view', 'groupbuys.campaign.manage', 'groupbuys.pickup.checkin'],
@@ -89,6 +89,8 @@ return [
 ```
 
 The admin panel (`app/Providers/Filament/AdminPanelProvider.php`) registers exactly the classes in the enabled modules' `panels.admin` and `widgets.admin` lists. Each page or resource sets its own navigation group, label, sort and access check (its permission), and a `HELP_KEY` constant that the panel renders as a `data-help` marker. Settings pages are generated: one per module with settings (`admin/settings/{module}`), plus Brand.
+
+Route groups (as built, M3 S3.03): `web` and `api` files are loaded by `ModulesServiceProvider` (the `web` and `api` middleware groups). A `union` file is loaded by the union panel (`UnionPanelProvider`, through `SharedPanelSetup::moduleRoutes('union')`) inside Filament's authenticated tenant group, so its routes get the panel middleware (session, CSRF, security headers, `SetLocale`, `throttle:web`), `Authenticate`, the tenant middleware (`ApplyTenantOrgContext`, `EnsureUnionAgreementAccepted`), the name prefix `filament.union.` and the URL prefix `/union/{tenant}` (organisation ulid; another union's ulid is 404). Use it for plain controller routes such as native multipart uploads (ADR-033). Each file is wrapped in `EnsureModuleEnabled` for its module.
 
 Disabling a module (Admin → Modules) hides its routes, nav, blocks, widgets and settings, and stops its scheduled jobs. Data is kept. Module routes also carry the `EnsureModuleEnabled` middleware, so a module disabled while routes are cached answers 404 at once; run `php artisan optimize` again after enabling a module on a server with cached routes. Manifests are cached in `bootstrap/cache/modules.php` by `modules:cache` (part of `php artisan optimize`).
 
@@ -170,6 +172,7 @@ Laravel Scout with the database engine on Postgres full-text search (`tsvector` 
 - Images are resized to WebP variants on upload (queued). Originals over 2 MB are rejected after a client-side resize attempt.
 - Private files are served only through signed, short-lived URLs after a policy check.
 - Every file has an owner, purpose and expiry. A daily job deletes expired files.
+- As built (M3 S3.03, ADR-033): `Modules\Core\Media`. `StorePrivateFile::handle($contents, $mime, $extension, $purpose, ?$owner, ?$expiresAt, ?$width, ?$height): Media` writes to the `local` disk (`storage/app/private`, `Media::PRIVATE_DISK`) at `{purpose}/{Y}/{m}/{ulid}.{ext}` and then the `media` row (the file is removed if the insert fails; the insert runs in a savepoint). `Media::contents()`, `deleteFile()`, `expireAt($at)` (only ever moves the expiry sooner). `Media` makes no URLs: the route that serves a file checks its owner's policy and signs its own URL with `URL::temporarySignedRoute` (5 minutes), then returns `PrivateFileResponse::make($media, $downloadName, $inline)` (stored type, ASCII file name, `Cache-Control: no-store, private`, `nosniff`, `Content-Security-Policy: default-src 'none'; img-src 'self'; sandbox`). The framework's own signed storage route is off (`serve => false` on the `local` disk). `PurgeExpiredMedia` (queue `bulk`, daily 02:10 Africa/Lagos, one server) deletes expired files and rows in chunks of 500 and logs `media.purged` with counts per purpose only. Uploads are plain `multipart/form-data` forms posted to controller routes (member app routes, or a module's `routes.union` file); Filament and Livewire file upload are not used (ADR-023). The bucket and Settings → Integrations choice arrive with the integrations screen (M10).
 
 ## 12. Real-time
 

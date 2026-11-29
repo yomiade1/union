@@ -35,7 +35,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Private files are served only by routes that check the owner's policy (ADR-033), never by the framework's signed storage route.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

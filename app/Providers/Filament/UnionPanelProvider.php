@@ -19,7 +19,9 @@ use Modules\Orgs\Models\Organisation;
  * come only from the `panels.union` and `widgets.union` manifest lists. Rows are
  * limited by OrgScope (ApplyTenantOrgContext), not by Filament's tenant scoping:
  * resources here set `$isScopedToTenant = false`. No database notifications (the
- * inbox arrives in M8).
+ * inbox arrives in M8). Plain controller routes (native multipart uploads,
+ * ADR-033) come from each module's `routes.union` file, loaded inside the
+ * authenticated tenant group: names `filament.union.*`, URLs `/union/{tenant}/...`.
  */
 final class UnionPanelProvider extends PanelProvider
 {
@@ -40,7 +42,8 @@ final class UnionPanelProvider extends PanelProvider
             ->widgets($widgets)
             ->authMiddleware([Authenticate::class], isPersistent: true)
             ->tenantMiddleware([ApplyTenantOrgContext::class], isPersistent: true)
-            ->tenantMiddleware([EnsureUnionAgreementAccepted::class]);
+            ->tenantMiddleware([EnsureUnionAgreementAccepted::class])
+            ->authenticatedTenantRoutes(fn () => self::moduleRoutes('union'));
 
         return $host === null ? $panel : $panel->domain($host);
     }
