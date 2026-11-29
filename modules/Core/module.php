@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Events\DiagnosingHealth;
+use Illuminate\Mail\Events\MessageSending;
 use Modules\Core\CoreServiceProvider;
 use Modules\Core\Errors\SendErrorDigest;
 use Modules\Core\Jobs\QueueHeartbeat;
 use Modules\Core\Jobs\SchedulerHeartbeat;
 use Modules\Core\Listeners\DiagnoseHealth;
+use Modules\Core\Listeners\UseBrandAsMailSender;
 use Modules\Core\Panels\Admin\Pages\BrandPage;
 use Modules\Core\Panels\Admin\Pages\Dashboard;
 use Modules\Core\Panels\Admin\Pages\FeatureFlagsPage;
@@ -46,7 +48,10 @@ return [
         ],
     ],
     'widgets' => ['admin' => [SystemStatusWidget::class]],
-    'events' => [DiagnosingHealth::class => [DiagnoseHealth::class]],
+    'events' => [
+        DiagnosingHealth::class => [DiagnoseHealth::class],
+        MessageSending::class => [UseBrandAsMailSender::class],
+    ],
     'schedule' => [
         ['job' => SchedulerHeartbeat::class, 'cron' => '* * * * *'],
         ['job' => QueueHeartbeat::class, 'cron' => '* * * * *', 'queues' => QueueHeartbeat::QUEUES],
