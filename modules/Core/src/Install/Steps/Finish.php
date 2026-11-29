@@ -21,7 +21,7 @@ final readonly class Finish
     public function summary(User $owner, bool $mailConfirmed): array
     {
         return [
-            'owner' => $owner->name,
+            'owner' => (string) $owner->name,
             'email' => (string) $owner->email,
             'name' => (string) brand('name'),
             'mail' => __($mailConfirmed ? 'core.install.finish.mail_confirmed' : 'core.install.finish.mail_skipped'),

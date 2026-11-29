@@ -60,6 +60,25 @@ return [
         'identity_signin_max_failures' => 'Wrong passwords before an account is locked',
         'identity_signin_lock_minutes' => 'Minutes an account stays locked',
         'identity_reauth_minutes' => 'Minutes before staff must enter their password again for sensitive changes',
+        'identity_code_length' => 'Digits in a sign-in code',
+        'identity_code_ttl_minutes' => 'Minutes a sign-in code works',
+        'identity_code_max_attempts' => 'Wrong tries allowed for one code',
+        'identity_code_resend_seconds' => 'Seconds before a new code can be sent',
+        'identity_code_daily_cap_per_phone' => 'Most codes a day for one phone number',
+        'identity_code_per_ip_per_hour' => 'Most codes an hour from one internet address',
+        'identity_code_per_ip_range_per_day' => 'Most codes a day from one network',
+        'identity_code_checks_per_ip_per_minute' => 'Most code checks a minute from one internet address',
+        'identity_code_allowed_regions' => 'Countries that can get codes',
+        'identity_code_whatsapp_enabled' => 'Send codes by WhatsApp',
+        'help' => [
+            'code_per_ip_range_per_day' => 'Counts nearby addresses together (the same /24 or /48 network). This stops people running up your text message bill.',
+            'code_allowed_regions' => 'Two-letter country codes, such as NG. Codes are only sent to mobile numbers from these countries.',
+            'code_whatsapp_enabled' => 'Only works once WhatsApp is set up.',
+        ],
+    ],
+
+    'sms' => [
+        'code' => ':brand: your code is :value. It expires in :minutes minutes. We will never call to ask for this code.',
     ],
 
     'permissions' => [

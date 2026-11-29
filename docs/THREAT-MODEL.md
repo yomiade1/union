@@ -33,7 +33,7 @@ What we protect, who might attack it, and the controls that stop them. Review at
 |---|---|---|---|---|
 | T1 | Someone claims a fresh deploy before the owner | Installer | `INSTALL_TOKEN`, lock after install, throttling | M1 S1.15 |
 | T2 | Staff account takeover | Admin | Argon2id, breached-password check, required MFA, lockout, IP allowlist option, new-device email, sign-in audit | M1 S1.10, M2 |
-| T3 | Member account takeover (SIM swap, code theft) | Member app | Codes hashed, short-lived, limited attempts; new-device notice; sensitive actions re-check; "We will never call for this code" | M2 |
+| T3 | Member account takeover (SIM swap, code theft) | Member app | Codes hashed, short-lived, limited attempts; new-device notice; sensitive actions re-check; "We will never call for this code" | M2 (codes: built in S2.04) |
 | T4 | Cross-union or cross-partner data leak | All scoped data | Single scoping layer, policies, mandatory scope-leak tests per resource | M2 onward |
 | T5 | Privilege escalation through roles | Admin, portals | Permissions declared in code, Owner-only role edits, re-auth, audit | M1 S1.10–S1.11 |
 | T6 | XSS through editable content | Site builder, templates, articles | Escaping, HTML sanitiser allowlist, safe template syntax, CSP with nonces and no `unsafe-eval` | M1 S1.09, M8, M9, M10 |
@@ -46,7 +46,7 @@ What we protect, who might attack it, and the controls that stop them. Review at
 | T13 | Fake partners | Onboarding | CAC/TIN/bank checks, review, two-person approval for higher risk, health score | M4–M5 |
 | T14 | Code sharing and fake redemptions | Offers | Rotating TOTP codes, per-member limits, location-bound cashier accounts, reversals audited, anomaly alerts | M5 |
 | T15 | Referral and credit abuse | Wallet | One reward per verified member, device and phone checks, velocity limits, credits not withdrawable | M3, M6 |
-| T16 | SMS pumping | Sign-in | Per-phone, per-IP, per-range limits, prefix blocklist, daily caps, spend alerts | M2 |
+| T16 | SMS pumping | Sign-in | Per-phone, per-IP, per-range limits, prefix blocklist, daily caps, spend alerts | M2 (built in S2.03 and S2.04: allowed regions and mobile-only, per-phone daily cap, per-IP hourly and per-/24 or /48 daily limits, SMS daily cap with a notice to staff) |
 | T17 | Phishing in our name | Members | Consistent sender IDs, DMARC enforcement, no links in code SMS, help article on scams | M2, M8 |
 | T18 | Insider data export | Admin | Export permission, re-auth, compliance approval for large exports, audit, masked lookups | M3, M10 |
 | T19 | Audit tampering | Audit log | Append-only trigger, hash chain, `audit:verify`, backups | M1 S1.07 |

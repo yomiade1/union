@@ -390,6 +390,7 @@ return [
                 'brand' => 'Brand',
                 'theme' => 'Theme',
                 'identity_security' => 'Sign-in and security',
+                'identity_codes' => 'Sign-in codes',
                 'messaging_sms' => 'Text messages',
             ],
             'options' => [

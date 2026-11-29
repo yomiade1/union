@@ -35,7 +35,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int $id
  * @property string $ulid
  * @property UserType $type
- * @property string $name
+ * @property string|null $name
  * @property string|null $email
  * @property Carbon|null $email_verified_at
  * @property string|null $password
@@ -91,7 +91,7 @@ final class User extends Authenticatable implements FilamentUser, HasAppAuthenti
 
     public function getFilamentName(): string
     {
-        return $this->name;
+        return (string) $this->name;
     }
 
     /**

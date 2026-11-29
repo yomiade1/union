@@ -104,7 +104,7 @@ final class InstallWizard extends Component
 
         $owner = $this->owner();
         if ($owner instanceof User) {
-            $this->ownerName = $owner->name;
+            $this->ownerName = (string) $owner->name;
             $this->ownerEmail = (string) $owner->email;
         }
 
@@ -189,7 +189,7 @@ final class InstallWizard extends Component
         }
 
         $this->progress('owner', $user->id);
-        $this->ownerName = $user->name;
+        $this->ownerName = (string) $user->name;
         $this->ownerEmail = (string) $user->email;
         $this->step = 'brand';
     }

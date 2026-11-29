@@ -205,6 +205,12 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `identity.code_ttl_minutes` | 10 | platform |
 | `identity.code_max_attempts` | 5 | platform |
 | `identity.code_resend_seconds` | 60 | platform |
+| `identity.code.daily_cap_per_phone` | 10 (1–50) codes per phone in 24 hours | platform |
+| `identity.code.per_ip_per_hour` | 20 (1–1000) | platform |
+| `identity.code.per_ip_range_per_day` | 100 (1–10000), per IPv4 /24 or IPv6 /48 | platform |
+| `identity.code.checks_per_ip_per_minute` | 10 (1–100) | platform |
+| `identity.code.allowed_regions` | `['NG']` (two-letter country codes) | platform |
+| `identity.code.whatsapp_enabled` | false (needs a WhatsApp sender, M8) | platform |
 | `identity.staff_2fa_required` | true | platform |
 | `members.verification.auto_approve` | list_match | union |
 | `members.verification.payslip_enabled` | true | union |
