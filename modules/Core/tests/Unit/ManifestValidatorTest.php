@@ -6,6 +6,7 @@ use App\Support\Modules\InvalidManifest;
 use App\Support\Modules\ManifestValidator;
 use App\Support\Modules\ModuleManifest;
 use Modules\Core\CoreServiceProvider;
+use Tests\Fixtures\Settings\DemoSchema;
 
 function blogPath(): string
 {
@@ -81,3 +82,14 @@ it('names the module path in the message', function () {
     expect(fn () => (new ManifestValidator)->validate(blogManifest(['version' => 'one']), blogPath()))
         ->toThrow(InvalidManifest::class, blogPath());
 });
+
+it('accepts a settings class that implements SettingsSchema', function () {
+    $manifest = (new ManifestValidator)->validate(blogManifest(['settings' => DemoSchema::class]), blogPath());
+
+    expect($manifest->settings)->toBe(DemoSchema::class);
+});
+
+it('fails for a settings class that does not implement SettingsSchema', function (string $class) {
+    (new ManifestValidator)->validate(blogManifest(['settings' => $class]), blogPath());
+})->with([CoreServiceProvider::class, 'Modules\\Blog\\Settings\\Missing'])
+    ->throws(InvalidManifest::class, 'settings');

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Modules;
 
+use App\Support\Settings\SettingsSchema;
+
 /**
  * Checks a raw module.php array and turns it into a ModuleManifest.
  * Every failure throws InvalidManifest naming the module path and the bad key.
@@ -86,10 +88,12 @@ final class ManifestValidator
             }
         }
 
-        // The SettingsSchema interface check arrives with the settings registry (S1.08).
         $settings = $raw['settings'] ?? null;
         if ($settings !== null && (! is_string($settings) || $settings === '')) {
             throw InvalidManifest::badKey($path, 'settings', 'must be a class name');
+        }
+        if ($settings !== null && ! is_subclass_of($settings, SettingsSchema::class)) {
+            throw InvalidManifest::badKey($path, 'settings', "class [{$settings}] must exist and implement ".SettingsSchema::class);
         }
 
         $permissions = $this->stringList($raw, 'permissions', $path);

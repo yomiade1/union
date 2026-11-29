@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use App\Support\Modules\ModuleLoader;
+use App\Support\Modules\ModuleRegistry;
+use App\Support\Settings\SettingsRegistry;
+use App\Support\Settings\SettingsRepository;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
@@ -43,5 +47,21 @@ abstract class TestCase extends BaseTestCase
             count($queries),
             sprintf("Expected at most %d queries, ran %d:\n%s", $max, count($queries), implode("\n", $queries)),
         );
+    }
+
+    /**
+     * Reads setting definitions from the fixture modules in tests/Fixtures/modules/{$set} instead of the real modules.
+     */
+    protected function useSettingsModules(string $set): SettingsRegistry
+    {
+        $registry = new SettingsRegistry(new ModuleRegistry(
+            new ModuleLoader(base_path("tests/Fixtures/modules/{$set}")),
+            $this->app->make('db'),
+        ));
+
+        $this->app->instance(SettingsRegistry::class, $registry);
+        $this->app->forgetInstance(SettingsRepository::class);
+
+        return $registry;
     }
 }

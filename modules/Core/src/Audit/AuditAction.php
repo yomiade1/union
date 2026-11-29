@@ -15,4 +15,6 @@ interface AuditAction
     public const string MODULE_ENABLED = 'core.module.enabled';
 
     public const string MODULE_DISABLED = 'core.module.disabled';
+
+    public const string SETTING_UPDATED = 'core.setting.updated';
 }

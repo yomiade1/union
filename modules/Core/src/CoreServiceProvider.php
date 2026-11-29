@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Modules\Core;
 
 use App\Console\Commands\AuditVerifyCommand;
+use App\Console\Commands\SettingsSyncCommand;
+use App\Support\Modules\ModuleRegistry;
+use App\Support\Settings\SettingsRegistry;
+use App\Support\Settings\SettingsRepository;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -13,12 +18,24 @@ use Illuminate\Support\ServiceProvider;
  */
 final class CoreServiceProvider extends ServiceProvider
 {
-    public function register(): void {}
+    public function register(): void
+    {
+        $this->app->singleton(SettingsRegistry::class, fn (Application $app): SettingsRegistry => new SettingsRegistry(
+            $app->make(ModuleRegistry::class),
+        ));
+
+        $this->app->singleton(SettingsRepository::class, fn (Application $app): SettingsRepository => new SettingsRepository(
+            $app->make(SettingsRegistry::class),
+            $app->make('db'),
+            $app->make('cache.store'),
+            $app->make('encrypter'),
+        ));
+    }
 
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([AuditVerifyCommand::class]);
+            $this->commands([AuditVerifyCommand::class, SettingsSyncCommand::class]);
         }
     }
 }
