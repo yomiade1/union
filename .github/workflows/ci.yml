@@ -208,6 +208,11 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Layer sizes (for the record)
+        run: |
+          docker history --no-trunc --format '{{.Size}}\t{{.CreatedBy}}' app:test | cut -c1-200
+          docker run --rm --entrypoint sh app:test -c 'du -sh /var/www/html/vendor /var/www/html/public /usr/local/lib/php /usr/lib 2>/dev/null || true'
+
       - name: Image size (at most 300 MB)
         run: |
           size=$(docker image inspect app:test --format '{{.Size}}')
