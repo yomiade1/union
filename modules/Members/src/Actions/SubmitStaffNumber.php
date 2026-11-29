@@ -90,9 +90,7 @@ final readonly class SubmitStaffNumber
 
             $user->forceFill(['name' => mb_substr(trim($firstName.' '.$surname), 0, self::NAME_MAX)])->save();
 
-            MemberVerification::query()->withoutGlobalScope(OrgScope::class)
-                ->where('member_id', $member->id)->where('result', VerificationResult::Review)
-                ->update(['result' => VerificationResult::Withdrawn->value, 'decided_at' => CarbonImmutable::now(), 'updated_at' => CarbonImmutable::now()]);
+            MemberVerification::withdrawOpenFor($member->id);
 
             $result = $this->matcher->match(
                 new MatchInput($union, $organisation, (string) $member->staff_no_hash, $surname, $firstName, $member->id),
@@ -146,7 +144,7 @@ final readonly class SubmitStaffNumber
     /**
      * The chosen branch (a usable branch of the union), or the union itself.
      */
-    private function organisation(Organisation $union, ?Organisation $branch): Organisation
+    public function organisation(Organisation $union, ?Organisation $branch): Organisation
     {
         if ($branch === null) {
             return $union;
@@ -160,7 +158,7 @@ final readonly class SubmitStaffNumber
         return $found;
     }
 
-    private static function clean(string $name): string
+    public static function clean(string $name): string
     {
         return trim((string) preg_replace('/\s+/u', ' ', $name));
     }

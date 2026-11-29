@@ -20,6 +20,8 @@ final class ProofRefused extends RuntimeException
 
     public const string STAFF_NO_IN_USE = 'staff_no_in_use';
 
+    public const string PAYSLIP_OFF = 'payslip_off';
+
     public function __construct(public readonly string $reason)
     {
         parent::__construct($reason);

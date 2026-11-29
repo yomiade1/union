@@ -414,6 +414,7 @@ return [
                 'members_membership' => 'Membership',
                 'members_lists' => 'Member lists',
                 'members_matching' => 'Matching people to your member list',
+                'members_payslips' => 'Payslip photos',
                 'brand' => 'Brand',
                 'theme' => 'Theme',
                 'identity_security' => 'Sign-in and security',

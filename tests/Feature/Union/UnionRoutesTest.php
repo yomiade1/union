@@ -68,5 +68,5 @@ it('holds only the declared module routes in the union panel', function () {
         ->values()
         ->all();
 
-    expect($moduleRoutes)->toBe(['filament.union.members.lists.upload']);
+    expect($moduleRoutes)->toBe(['filament.union.members.lists.upload', 'filament.union.members.payslips.show']);
 });

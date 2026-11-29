@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Members\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -35,7 +36,7 @@ use Modules\Orgs\Scopes\OrgScope;
  * @property int|null $evidence_media_id
  * @property int|null $reviewer_id
  * @property string|null $note
- * @property \Carbon\CarbonImmutable|null $decided_at
+ * @property CarbonImmutable|null $decided_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Member|null $member
@@ -108,6 +109,23 @@ final class MemberVerification extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewer_id');
+    }
+
+    /**
+     * Withdraws the member's open verification, if any, and sets its evidence file
+     * to expire now (a new proof replaces it). Call inside the proof's transaction.
+     */
+    public static function withdrawOpenFor(int $memberId): void
+    {
+        $now = CarbonImmutable::now();
+        $open = self::query()->withoutGlobalScope(OrgScope::class)
+            ->where('member_id', $memberId)->where('result', VerificationResult::Review)
+            ->lockForUpdate()->get();
+
+        foreach ($open as $verification) {
+            $verification->forceFill(['result' => VerificationResult::Withdrawn, 'decided_at' => $now])->save();
+            $verification->evidence?->expireAt($now);
+        }
     }
 
     public function isOpen(): bool

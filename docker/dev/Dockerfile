@@ -7,7 +7,7 @@ FROM serversideup/php:8.4-cli
 USER root
 
 # gd is built with WebP support by install-php-extensions.
-RUN install-php-extensions intl bcmath gd pcntl redis zip pdo_pgsql
+RUN install-php-extensions intl bcmath gd exif pcntl redis zip pdo_pgsql
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip rsync postgresql-client redis-tools \

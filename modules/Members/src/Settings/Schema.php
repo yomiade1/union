@@ -58,6 +58,13 @@ final class Schema implements SettingsSchema
             // Proofs (staff number and payslip together) one person may send in a Lagos day.
             self::make('members.verification.attempts_per_day', 'members.matching')->type(SettingType::Integer)->default(5)
                 ->rules(['min:1', 'max:20']),
+            // Payslip photos (S3.09): whether people may send one, days kept after the decision, largest photo.
+            self::make('members.verification.payslip_enabled', 'members.payslips')->type(SettingType::Boolean)->default(true)
+                ->scopes(self::UNION_LEVELS)->lockable(),
+            self::make('members.verification.payslip_retention_days', 'members.payslips')->type(SettingType::Integer)->default(30)
+                ->rules(['min:1', 'max:90']),
+            self::make('members.payslip.max_mb', 'members.payslips')->type(SettingType::Integer)->default(5)
+                ->rules(['min:1', 'max:10']),
         ];
     }
 

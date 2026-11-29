@@ -226,8 +226,9 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `members.matching.on_mismatch` | `review` (`review`, `reject`): what happens when the staff number is on the list but a chosen name does not match (S3.07) | platform, union (lockable) |
 | `members.matching.not_on_list` | `review` (`review`, `reject`): what happens when no active list holds the staff number (S3.07) | platform, union (lockable) |
 | `members.verification.attempts_per_day` | 5 (1–20) proofs (staff number and payslip together) one person may send in a Lagos day (S3.07) | platform |
-| `members.verification.payslip_enabled` | true | union |
-| `members.verification.payslip_retention_days` | 30 | platform |
+| `members.verification.payslip_enabled` | true: people may prove membership with a payslip photo; off, the payslip option is hidden and refused (`payslip_off`) at that organisation (S3.09) | platform, union (lockable) |
+| `members.verification.payslip_retention_days` | 30 (1–90) days a payslip photo is kept after the union decides, then purged by `PurgeExpiredMedia` (S3.09) | platform |
+| `members.payslip.max_mb` | 5 (1–10) MB, largest payslip photo (S3.09) | platform |
 | `members.recheck_months` | 12 (0–60; 0 = never). Platform and union, lockable at the platform (S3.02) | union |
 | `members.retired_access` | true: retired members keep member access; off, they count as lapsed. Platform and union, lockable at the platform (S3.02) | union |
 | `members.lists.max_upload_mb` | 10 (1–50) MB, largest member list file a union may upload (S3.04) | platform |

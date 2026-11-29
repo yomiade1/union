@@ -50,6 +50,7 @@ final readonly class RejectMember
                 'note' => ApproveMember::note($note),
             ])->save();
             $verification->setRawAttributes($locked->getAttributes(), true);
+            ApproveMember::expireEvidence($locked, $now);
 
             $this->audit->by($actor)->record(MembersAuditAction::MEMBER_REJECTED, $member, meta: ['reason' => $reason->value]);
 

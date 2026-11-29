@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -345,5 +346,15 @@ abstract class TestCase extends BaseTestCase
         }
 
         return $list;
+    }
+
+    /**
+     * A real image made with gd (black, the given size) as an upload: jpeg, png, webp or gif.
+     */
+    protected function payslipUpload(string $type = 'jpeg', int $width = 1200, int $height = 1600): UploadedFile
+    {
+        $extension = $type === 'jpeg' ? 'jpg' : $type;
+
+        return UploadedFile::fake()->image('payslip.'.$extension, $width, $height);
     }
 }

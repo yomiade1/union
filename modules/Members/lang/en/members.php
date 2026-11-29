@@ -49,6 +49,17 @@ return [
         'members_matching_on_mismatch' => 'When the staff number is on the list but a name does not match',
         'members_matching_not_on_list' => 'When the staff number is not on the list',
         'members_verification_attempts_per_day' => 'Times a person may try to prove membership in a day',
+        'members_verification_payslip_enabled' => 'People may send a payslip photo instead',
+        'members_verification_payslip_retention_days' => 'Days we keep a payslip photo after the union decides',
+        'members_payslip_max_mb' => 'Largest payslip photo, in MB',
+    ],
+
+    'verify' => [
+        'payslip_consent' => 'I agree that my union and :brand can see this photo to check I\'m a member.',
+        'payslip_kept' => 'We delete the photo :days days after your union decides.',
+        'errors' => [
+            'consent' => 'Tick the box to say we can show the photo to your union',
+        ],
     ],
 
     'sms' => [

@@ -29,7 +29,8 @@ use Modules\Orgs\Support\OrgAccess;
  * (or retired), member and card numbers issued, the next re-check date set,
  * audited, then MemberVerified and a text after commit. A person deciding needs
  * members.approvals.manage at the member's organisation; 'system' is the
- * matcher (SubmitStaffNumber, RematchAfterListChange).
+ * matcher (SubmitStaffNumber, RematchAfterListChange). Evidence (a payslip
+ * photo) is set to expire after the retention period.
  */
 final readonly class ApproveMember
 {
@@ -75,6 +76,7 @@ final readonly class ApproveMember
                 'note' => self::note($note),
             ])->save();
             $verification->setRawAttributes($locked->getAttributes(), true);
+            self::expireEvidence($locked, $now);
 
             $this->audit->by($actor)->record(MembersAuditAction::MEMBER_VERIFIED, $member, meta: [
                 'method' => $locked->method->value,
@@ -119,6 +121,20 @@ final readonly class ApproveMember
         }
 
         return $locked;
+    }
+
+    /**
+     * A decided verification's evidence (a payslip photo) is deleted
+     * members.verification.payslip_retention_days after the decision (SECURITY §6).
+     */
+    public static function expireEvidence(MemberVerification $verification, CarbonImmutable $decidedAt): void
+    {
+        if ($verification->evidence_media_id === null) {
+            return;
+        }
+
+        $days = setting('members.verification.payslip_retention_days');
+        $verification->evidence?->expireAt($decidedAt->addDays(is_int($days) && $days > 0 ? $days : 30));
     }
 
     public static function note(?string $note): ?string
