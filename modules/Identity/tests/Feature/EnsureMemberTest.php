@@ -28,5 +28,8 @@ it('signs out a suspended member with the message', function () {
 });
 
 it('lets an active member in', function () {
-    $this->actingAs($this->member())->get('/_test/member-only')->assertOk()->assertSee('ok');
+    // S2.06: the member-app group also checks the device, so the member signs in through SignInMember.
+    $this->asMember();
+
+    $this->get('/_test/member-only')->assertOk()->assertSee('ok');
 });

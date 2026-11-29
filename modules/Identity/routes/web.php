@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Identity\Http\Controllers\InvitationController;
+use Modules\Identity\Http\Controllers\SecurityController;
 use Modules\Identity\Http\Controllers\SignIn\CodeController;
 use Modules\Identity\Http\Controllers\SignIn\PhoneController;
+use Modules\Identity\Http\Controllers\SignOutController;
 
 // The link in the invitation email. Both requests carry the signed query string.
 Route::middleware('signed')->group(function (): void {
@@ -23,3 +25,11 @@ Route::middleware('guest')->group(function (): void {
 });
 Route::post('/sign-in/code/resend', [CodeController::class, 'resend'])->name('identity.sign_in.code.resend');
 Route::post('/sign-in/code/whatsapp', [CodeController::class, 'whatsapp'])->name('identity.sign_in.code.whatsapp');
+
+// Member app: Me → Security and devices (MEM-11).
+Route::middleware('member-app')->group(function (): void {
+    Route::get('/app/me/security', [SecurityController::class, 'show'])->name('identity.security');
+    Route::post('/app/me/security/devices/{device:ulid}/sign-out', [SecurityController::class, 'signOutDevice'])->name('identity.security.sign_out_device');
+    Route::post('/app/me/security/sign-out-everywhere', [SecurityController::class, 'signOutEverywhere'])->name('identity.security.sign_out_everywhere');
+});
+Route::post('/sign-out', SignOutController::class)->middleware('auth')->name('identity.sign_out');

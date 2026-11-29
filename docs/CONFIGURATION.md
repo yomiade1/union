@@ -211,6 +211,8 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `identity.code.checks_per_ip_per_minute` | 10 (1–100) | platform |
 | `identity.code.allowed_regions` | `['NG']` (two-letter country codes) | platform |
 | `identity.code.whatsapp_enabled` | false (needs a WhatsApp sender, M8) | platform |
+| `identity.member.trusted_days` | 90 (1–365) days a code sign-in trusts the device | platform |
+| `identity.device.seen_every_minutes` | 5 (1–60) minutes between `devices.last_seen_at` updates | platform |
 | `identity.staff_2fa_required` | true | platform |
 | `members.verification.auto_approve` | list_match | union |
 | `members.verification.payslip_enabled` | true | union |

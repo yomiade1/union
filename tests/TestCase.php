@@ -14,10 +14,12 @@ use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Modules\Core\Install\InstallState;
+use Modules\Identity\Actions\SignInMember;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\Reauthentication;
 use Modules\Messaging\Sms\Drivers\FakeSmsDriver;
@@ -115,6 +117,21 @@ abstract class TestCase extends BaseTestCase
         $user = User::factory()->member()->make(['email' => null, ...$attributes]);
         $user->setPhone(PhoneNumber::fromE164(is_string($e164) ? $e164 : '+2348034127756'));
         $user->save();
+
+        return $user;
+    }
+
+    /**
+     * Signs in as a member through SignInMember, so the session has a device row
+     * and member-app routes let the member in. Makes an active member when none is given.
+     */
+    protected function asMember(?User $user = null): User
+    {
+        $user ??= $this->member();
+
+        $request = Request::create('/sign-in/code', 'POST', server: ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_USER_AGENT' => 'Mozilla/5.0 (Linux; Android 13; TECNO KI5k Build/TP1A)']);
+        $request->setLaravelSession($this->app['session']->driver());
+        $this->app->make(SignInMember::class)->handle($request, $user);
 
         return $user;
     }

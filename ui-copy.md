@@ -326,6 +326,13 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `identity.devices.this` | This device |
 | `identity.devices.sign_out_all` | Sign out everywhere |
 | `identity.devices.unknown` | See a device you don't know? Sign out everywhere, then contact us. We will never call to ask for your code. |
+| `identity.devices.active_now` | :device · Active now |
+| `identity.devices.last_used` | Last used :date |
+| `identity.devices.sign_out` | Sign out |
+| `identity.devices.signed_out_one` | Signed out of :device. |
+| `identity.devices.signed_out_others` | Signed out on all other devices. |
+| `identity.devices.signed_out_here` | You were signed out on this device. |
+| `identity.sms.new_device` | :brand: new sign-in on :device at :time. Not you? In the app go to Me, then Security and devices, and choose Sign out everywhere. |
 | `identity.pin.label` | App PIN |
 | `identity.pin.hint` | Ask for a 4-digit PIN when the app opens |
 | `identity.phone.title` | What's your phone number? |

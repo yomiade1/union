@@ -61,6 +61,8 @@ return [
         'identity_signin_max_failures' => 'Wrong passwords before an account is locked',
         'identity_signin_lock_minutes' => 'Minutes an account stays locked',
         'identity_reauth_minutes' => 'Minutes before staff must enter their password again for sensitive changes',
+        'identity_member_trusted_days' => 'Days a member stays signed in on a trusted device',
+        'identity_device_seen_every_minutes' => 'Minutes between updates of when a device was last used',
         'identity_code_length' => 'Digits in a sign-in code',
         'identity_code_ttl_minutes' => 'Minutes a sign-in code works',
         'identity_code_max_attempts' => 'Wrong tries allowed for one code',
@@ -72,6 +74,7 @@ return [
         'identity_code_allowed_regions' => 'Countries that can get codes',
         'identity_code_whatsapp_enabled' => 'Send codes by WhatsApp',
         'help' => [
+            'member_trusted_days' => 'Each code sign-in trusts the phone or computer for this long. Members can sign out any device in the app.',
             'code_per_ip_range_per_day' => 'Counts nearby addresses together (the same /24 or /48 network). This stops people running up your text message bill.',
             'code_allowed_regions' => 'Two-letter country codes, such as NG. Codes are only sent to mobile numbers from these countries.',
             'code_whatsapp_enabled' => 'Only works once WhatsApp is set up.',
@@ -127,8 +130,42 @@ return [
         ],
     ],
 
+    'devices' => [
+        'title' => 'Security and devices',
+        'where' => "Where you're signed in",
+        'this' => 'This device',
+        'active_now' => ':device · Active now',
+        'last_used' => 'Last used :date',
+        'sign_out' => 'Sign out',
+        'sign_out_named' => 'Sign out of :device',
+        'sign_out_all' => 'Sign out everywhere',
+        'unknown' => "See a device you don't know? Sign out everywhere, then contact us. We will never call to ask for your code.",
+        'signed_out_one' => 'Signed out of :device.',
+        'signed_out_others' => 'Signed out on all other devices.',
+        'signed_out_here' => 'You were signed out on this device.',
+        'kind' => [
+            'android' => 'Android phone',
+            'iphone' => 'iPhone',
+            'ipad' => 'iPad',
+            'windows' => 'Windows computer',
+            'mac' => 'Mac',
+            'linux' => 'Linux computer',
+            'other' => 'Phone or computer',
+        ],
+        'current' => [
+            'android' => 'This phone',
+            'iphone' => 'This phone',
+            'ipad' => 'This iPad',
+            'windows' => 'This computer',
+            'mac' => 'This computer',
+            'linux' => 'This computer',
+            'other' => 'This phone or computer',
+        ],
+    ],
+
     'sms' => [
         'code' => ':brand: your code is :value. It expires in :minutes minutes. We will never call to ask for this code.',
+        'new_device' => ':brand: new sign-in on :device at :time. Not you? In the app go to Me, then Security and devices, and choose Sign out everywhere.',
     ],
 
     'permissions' => [

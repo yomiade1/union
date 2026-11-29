@@ -20,6 +20,10 @@ final class Schema implements SettingsSchema
             self::make('identity.signin.max_failures')->default(5)->rules(['min:3', 'max:20']),
             self::make('identity.signin.lock_minutes')->default(15)->rules(['min:1', 'max:1440']),
             self::make('identity.reauth.minutes')->default(10)->rules(['min:1', 'max:60']),
+            // Member devices (MEM-11, ADR-026).
+            self::make('identity.member.trusted_days')->default(90)->rules(['min:1', 'max:365'])
+                ->help('identity.settings.help.member_trusted_days'),
+            self::make('identity.device.seen_every_minutes')->default(5)->rules(['min:1', 'max:60']),
             // Member sign-in codes (MEM-01).
             self::code('identity.code_length')->default(6)->rules(['min:4', 'max:8']),
             self::code('identity.code_ttl_minutes')->default(10)->rules(['min:1', 'max:60']),
