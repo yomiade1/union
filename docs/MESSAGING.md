@@ -42,6 +42,8 @@ All channels implement one interface (`Channel::send(Message, Recipient): Delive
 | Web push | Off by default | VAPID. Only after the member allows notifications. |
 | USSD | Off by default | A menu, not a message channel: members dial a short code. See §9a. |
 
+As built (M2): only SMS has a driver so far. Every text goes through `Modules\Messaging\Sms\SmsSender` (or the encrypted `SendSms` job, or the `sms` notification channel `SmsChannel`, which calls `toSms()`); drivers `fake` (tests and local, refused in production) and `termii` (INTEGRATIONS.md §4), chosen with `messaging.sms.driver`. `messaging.sms.daily_cap` stops all sending for the Lagos day and tells staff with `core.health.view` once (§8). Log lines hold the masked number, never the text. The sign-in code and the new-device notice are the only texts in M2; neither has a link (THREAT-MODEL T17). The general `Channel` interface, preferences and fallback arrive in M8.
+
 **Fallback:** a notification type can list channels in order with a fallback rule. Example: sign-in code → SMS, then WhatsApp if SMS fails within 30 seconds.
 
 ## 4. Inbox
