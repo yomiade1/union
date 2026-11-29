@@ -1,0 +1,60 @@
+# Development only. Production uses docker-compose.coolify.yml (S1.16).
+# Real environment variables win over .env in Laravel, so the same .env works
+# inside and outside the containers.
+name: platform-dev
+
+services:
+  app:
+    build: docker/dev
+    init: true
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+      - "5173:5173"
+    environment:
+      DB_HOST: postgres
+      REDIS_HOST: valkey
+      MAIL_HOST: mailpit
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:8
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  postgres-data:
