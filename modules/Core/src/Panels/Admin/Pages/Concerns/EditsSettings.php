@@ -54,6 +54,22 @@ trait EditsSettings
         return new PlatformScope;
     }
 
+    /**
+     * Whether the signed-in user may change the definition here (default: its permission through the gate).
+     */
+    protected function maySetting(SettingDefinition $definition): bool
+    {
+        return SettingsFormBuilder::may($definition, $this->settingsUser());
+    }
+
+    /**
+     * Whether this page offers "Lock for the levels below" (false at a level with nothing below it).
+     */
+    protected function offersLocks(): bool
+    {
+        return true;
+    }
+
     public function mount(): void
     {
         $this->fillSettings();
@@ -68,6 +84,8 @@ trait EditsSettings
                 $this->keysSetHere(),
                 $this->secretsSet(),
                 $this->settingScope(),
+                $this->maySetting(...),
+                $this->offersLocks(),
             ))
             ->statePath('data');
     }
@@ -100,7 +118,7 @@ trait EditsSettings
         $errors = [];
         foreach ($this->settingDefinitions() as $definition) {
             $field = SettingsFormBuilder::fieldName($definition->key);
-            if ($definition->permission === null || ! $user->can($definition->permission) || ! array_key_exists($field, $state)) {
+            if (! $this->maySetting($definition) || ! array_key_exists($field, $state)) {
                 continue;
             }
             if ($settings->lockedAbove($definition->key, $scope) !== null) {
@@ -110,7 +128,9 @@ trait EditsSettings
                 continue;
             }
 
-            $lock = $definition->lockable && ($locksState[$field] ?? false) === true;
+            $lock = $this->offersLocks()
+                ? $definition->lockable && ($locksState[$field] ?? false) === true
+                : $lockedHere[$definition->key] ?? false;
             $value = $builder->fromState($definition, $state[$field]);
             $lockChanged = $lock !== ($lockedHere[$definition->key] ?? false);
             if ($definition->type !== SettingType::Secret && ! $lockChanged && $value === $settings->get($definition->key, $scope)) {
@@ -162,7 +182,7 @@ trait EditsSettings
         }
         $this->definitionFor($key);
 
-        app(RevertSetting::class)->handle($this->settingsUser(), $revisionId);
+        app(RevertSetting::class)->handle($this->settingsUser(), $revisionId, $this->settingScope());
         $this->fillSettings();
         $this->unmountAction();
 

@@ -218,6 +218,10 @@ return [
             'type_in_state' => ':type in :state',
             'empty' => 'Your dashboard fills up as members join. Member approvals start here in the next update.',
         ],
+        'settings' => [
+            'nav' => 'Settings',
+            'title' => 'Settings',
+        ],
     ],
 
     'settings' => [

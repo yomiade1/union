@@ -7,6 +7,7 @@ use Modules\Orgs\Panels\Admin\Resources\OrganisationApplicationResource;
 use Modules\Orgs\Panels\Admin\Resources\OrganisationResource;
 use Modules\Orgs\Panels\Union\Pages\AgreementPage;
 use Modules\Orgs\Panels\Union\Pages\Dashboard;
+use Modules\Orgs\Panels\Union\Pages\SettingsPage;
 use Modules\Orgs\Settings\Schema;
 
 return [
@@ -20,7 +21,7 @@ return [
     'routes' => ['web' => 'routes/web.php'],
     'panels' => [
         'admin' => [OrganisationResource::class, OrganisationApplicationResource::class],
-        'union' => [Dashboard::class, AgreementPage::class],
+        'union' => [Dashboard::class, AgreementPage::class, SettingsPage::class],
     ],
     'settings' => Schema::class,
     'permissions' => [
@@ -43,6 +44,6 @@ return [
     'notifications' => ['orgs.application.received', 'orgs.application.acknowledged', 'orgs.application.rejected', 'orgs.admin.invited'],
     'help_keys' => [
         'orgs.admin.organisations', 'orgs.admin.organisation_settings', 'orgs.union.dashboard',
-        'orgs.apply.form', 'orgs.apply.sent', 'orgs.admin.applications', 'orgs.union.agreement',
+        'orgs.apply.form', 'orgs.apply.sent', 'orgs.admin.applications', 'orgs.union.agreement', 'orgs.union.settings',
     ],
 ];

@@ -10,6 +10,7 @@ use App\Support\Settings\SettingDefinition;
 use App\Support\Settings\SettingScope;
 use App\Support\Settings\SettingsRepository;
 use App\Support\Settings\SettingType;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\CheckboxList;
@@ -49,9 +50,11 @@ final class SettingsFormBuilder
      * @param  list<SettingDefinition>  $definitions
      * @param  list<string>  $setHere  keys with a value stored at this scope
      * @param  list<string>  $secretsSet  secret keys that hold a value
+     * @param  (Closure(SettingDefinition): bool)|null  $may  whether the user may change a definition (default: its permission through the gate)
+     * @param  bool  $locks  whether lockable settings get the lock checkbox (false where no level is below)
      * @return list<Section>
      */
-    public function sections(array $definitions, User $user, array $setHere, array $secretsSet, ?SettingScope $scope = null): array
+    public function sections(array $definitions, User $user, array $setHere, array $secretsSet, ?SettingScope $scope = null, ?Closure $may = null, bool $locks = true): array
     {
         $groups = [];
         foreach ($definitions as $definition) {
@@ -62,9 +65,9 @@ final class SettingsFormBuilder
         foreach ($groups as $group => $items) {
             $components = [];
             foreach ($items as $definition) {
-                $field = $this->field($definition, $user, in_array($definition->key, $setHere, true), in_array($definition->key, $secretsSet, true), $scope);
+                $field = $this->field($definition, $user, in_array($definition->key, $setHere, true), in_array($definition->key, $secretsSet, true), $scope, $may);
                 $components[] = $field;
-                if ($definition->lockable && $definition->permission !== null && $user->can($definition->permission)
+                if ($locks && $definition->lockable && self::may($definition, $user, $may)
                     && app(SettingsRepository::class)->lockedAbove($definition->key, $scope ?? new PlatformScope) === null) {
                     $components[] = $this->lockField($definition);
                 }
@@ -75,7 +78,10 @@ final class SettingsFormBuilder
         return $sections;
     }
 
-    public function field(SettingDefinition $definition, User $user, bool $setHere, bool $secretSet = false, ?SettingScope $scope = null): Field
+    /**
+     * @param  (Closure(SettingDefinition): bool)|null  $may
+     */
+    public function field(SettingDefinition $definition, User $user, bool $setHere, bool $secretSet = false, ?SettingScope $scope = null, ?Closure $may = null): Field
     {
         $name = self::fieldName($definition->key);
         $scope ??= new PlatformScope;
@@ -108,7 +114,7 @@ final class SettingsFormBuilder
             SettingType::Media => FileUpload::make($name)->disk('public')->directory('settings')->image(),
         };
 
-        $disabled = $definition->permission === null || ! $user->can($definition->permission) || $lockedBy !== null;
+        $disabled = ! self::may($definition, $user, $may) || $lockedBy !== null;
         $field->label(__($definition->label ?? $definition->key))
             ->hint(self::sourceLabel($settings->source($definition->key, $scope), $scope))
             ->disabled($disabled);
@@ -136,6 +142,20 @@ final class SettingsFormBuilder
         }
 
         return $field->hintActions($actions);
+    }
+
+    /**
+     * Whether the user may change the definition: $may when given, else its permission through the gate.
+     *
+     * @param  (Closure(SettingDefinition): bool)|null  $may
+     */
+    public static function may(SettingDefinition $definition, User $user, ?Closure $may = null): bool
+    {
+        if ($definition->permission === null) {
+            return false;
+        }
+
+        return $may !== null ? $may($definition) : $user->can($definition->permission);
     }
 
     /**
