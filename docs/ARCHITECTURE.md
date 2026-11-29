@@ -184,6 +184,8 @@ Webhook → `InboundMessage` → flow engine. Flows are small state machines def
 - JSON logs to stdout (Coolify collects them). Personal data is masked by a log processor.
 - Health endpoint `/up` for Coolify. Detailed health page in admin.
 - Errors: logged, grouped by fingerprint in a `system_errors` table, shown in admin, with a daily email digest to owners. External error tracking can be added by ADR.
+- Health checks (`Modules\Core\Health`): database, cache, queue and scheduler heartbeats, Horizon, disk, failed jobs, error groups, mail. `/up` runs the database and cache checks only. Horizon's own dashboard is gated but not linked (ADR-024).
+- Module manifest `schedule` items take a `job` or a `command`, a `cron`, an optional `timezone` and, for jobs, optional `queues` (dispatched once per queue). Each runs `onOneServer`.
 - Slow query log over 200 ms in production, surfaced on the health page.
 
 ## 16. Scalability rules

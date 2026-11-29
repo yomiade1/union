@@ -38,6 +38,9 @@ final class Schema implements SettingsSchema
             self::core('core.security.admin_ip_allowlist', 'core.security')->type(SettingType::List)->default([])
                 ->permission('core.system.manage'),
             self::core('core.errors.digest_enabled', 'core.errors')->type(SettingType::Boolean)->default(true),
+            // System → Health warns when the database passes 80% of this size.
+            self::core('core.health.db_size_warn_gb', 'core.health')->type(SettingType::Integer)->default(50)
+                ->rules(['min:1', 'max:100000'])->permission('core.system.manage'),
 
             self::brand('brand.name')->default('Platform')->rules(['max:40'])->public(),
             self::brand('brand.short_name')->default('Platform')->rules(['max:12'])->public(),

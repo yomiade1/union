@@ -144,7 +144,19 @@ final class ModulesServiceProvider extends ServiceProvider
         $this->app->booted(function () use ($manifest): void {
             $this->callAfterResolving(Schedule::class, function (Schedule $schedule) use ($manifest): void {
                 foreach ($manifest->schedule as $item) {
-                    $schedule->job($item['job'])->cron($item['cron']);
+                    $events = [];
+                    if ($item['command'] !== null) {
+                        $events[] = $schedule->command($item['command']);
+                    } elseif ($item['job'] !== null) {
+                        foreach ($item['queues'] === [] ? [null] : $item['queues'] as $queue) {
+                            // One name per queue: onOneServer keys its lock on the name.
+                            $event = $schedule->job($item['job'], $queue);
+                            $events[] = $queue === null ? $event : $event->name($item['job'].'@'.$queue);
+                        }
+                    }
+                    foreach ($events as $event) {
+                        $event->cron($item['cron'])->timezone($item['timezone'] ?? config('app.timezone'))->onOneServer();
+                    }
                 }
             });
         });

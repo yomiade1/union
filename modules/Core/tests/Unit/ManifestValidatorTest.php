@@ -93,3 +93,27 @@ it('fails for a settings class that does not implement SettingsSchema', function
     (new ManifestValidator)->validate(blogManifest(['settings' => $class]), blogPath());
 })->with([CoreServiceProvider::class, 'Modules\\Blog\\Settings\\Missing'])
     ->throws(InvalidManifest::class, 'settings');
+
+it('accepts scheduled jobs, commands, time zones and queues', function () {
+    $manifest = (new ManifestValidator)->validate(blogManifest(['schedule' => [
+        ['job' => CoreServiceProvider::class, 'cron' => '* * * * *', 'queues' => ['default', 'bulk']],
+        ['command' => 'horizon:snapshot', 'cron' => '*/5 * * * *', 'timezone' => 'Africa/Lagos'],
+    ]]), blogPath());
+
+    expect($manifest->schedule)->toBe([
+        ['job' => CoreServiceProvider::class, 'command' => null, 'cron' => '* * * * *', 'timezone' => null, 'queues' => ['default', 'bulk']],
+        ['job' => null, 'command' => 'horizon:snapshot', 'cron' => '*/5 * * * *', 'timezone' => 'Africa/Lagos', 'queues' => []],
+    ]);
+});
+
+it('fails on a badly formed schedule item', function (array $item) {
+    expect(fn () => (new ManifestValidator)->validate(blogManifest(['schedule' => [$item]]), blogPath()))
+        ->toThrow(InvalidManifest::class, 'schedule');
+})->with([
+    'job and command' => [['job' => 'X', 'command' => 'y', 'cron' => '* * * * *']],
+    'neither' => [['cron' => '* * * * *']],
+    'short cron' => [['command' => 'y', 'cron' => '* * *']],
+    'bad time zone' => [['command' => 'y', 'cron' => '* * * * *', 'timezone' => 'Mars/Base']],
+    'queues on a command' => [['command' => 'y', 'cron' => '* * * * *', 'queues' => ['default']]],
+    'unknown key' => [['command' => 'y', 'cron' => '* * * * *', 'when' => 'now']],
+]);

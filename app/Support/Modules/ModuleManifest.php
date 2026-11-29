@@ -9,7 +9,7 @@ namespace App\Support\Modules;
  * the manifest cache (which only holds manifests that passed validation).
  *
  * @phpstan-type NavItem array{panel: string, group: string, label: string, icon: string, permission: string}
- * @phpstan-type ScheduleItem array{job: string, cron: string}
+ * @phpstan-type ScheduleItem array{job: string|null, command: string|null, cron: string, timezone: string|null, queues: list<string>}
  * @phpstan-type ManifestArray array{
  *     name: string,
  *     label: string,

@@ -27,4 +27,6 @@ interface AuditAction
     public const string FLAG_UPDATED = 'core.flag.updated';
 
     public const string TRANSLATION_UPDATED = 'core.translation.updated';
+
+    public const string SYSTEM_ERROR_RESOLVED = 'core.system_error.resolved';
 }

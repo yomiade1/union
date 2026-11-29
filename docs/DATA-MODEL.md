@@ -28,7 +28,7 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 | `help_keys` | key, module, surface, description, last_seen_at |
 | `field_definitions` | entity, key, label (lang key), type, options jsonb, rules jsonb, visibility (who can see/edit), sort, organisation_id (null = platform) |
 | `taxonomies`, `terms` | taxonomy (category, tag, partner_type…), term name per locale jsonb, slug, parent_id, sort, icon |
-| `system_errors` | fingerprint, message, file, line, count, first_seen, last_seen, resolved_at |
+| `system_errors` | fingerprint (unique; sha1 of class, file and line, or of class and a group key for `CspViolation`), class, message (masked, 1,000 chars), file, line, count, first_seen_at, last_seen_at, resolved_at, reopened_at (set when a resolved group happens again; feeds the digest), sample jsonb (masked, last occurrence) |
 | `upgrade_tasks` | name, status, progress, log, started_by |
 
 ## Identity

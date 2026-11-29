@@ -283,8 +283,12 @@ final class ManifestValidator
     }
 
     /**
+     * Each item runs a job class (`job`) or an artisan command line (`command`) on a
+     * five-field `cron`, optionally in a `timezone`. A job with `queues` is dispatched
+     * once to each of those queues.
+     *
      * @param  array<mixed>  $raw
-     * @return list<array{job: string, cron: string}>
+     * @return list<array{job: string|null, command: string|null, cron: string, timezone: string|null, queues: list<string>}>
      */
     private function schedule(array $raw, string $path): array
     {
@@ -295,13 +299,28 @@ final class ManifestValidator
 
         $items = [];
         foreach ($value as $item) {
-            $job = is_array($item) ? ($item['job'] ?? null) : null;
-            $cron = is_array($item) ? ($item['cron'] ?? null) : null;
-            if (! is_array($item) || count($item) !== 2 || ! is_string($job) || ! is_string($cron)
-                || $job === '' || count(preg_split('/\s+/', trim($cron)) ?: []) !== 5) {
-                throw InvalidManifest::badKey($path, 'schedule', 'each item needs a [job] class and a five-field [cron]');
+            if (! is_array($item) || array_diff(array_keys($item), ['job', 'command', 'cron', 'timezone', 'queues']) !== []) {
+                throw InvalidManifest::badKey($path, 'schedule', 'each item needs a [job] class or a [command] and a five-field [cron]');
             }
-            $items[] = ['job' => $job, 'cron' => $cron];
+            $job = $item['job'] ?? null;
+            $command = $item['command'] ?? null;
+            $cron = $item['cron'] ?? null;
+            $timezone = $item['timezone'] ?? null;
+            $queues = $item['queues'] ?? [];
+            $runs = (is_string($job) && $job !== '') !== (is_string($command) && $command !== '');
+            if (! $runs || ($job !== null && ! is_string($job)) || ($command !== null && ! is_string($command))
+                || ! is_string($cron) || count(preg_split('/\s+/', trim($cron)) ?: []) !== 5) {
+                throw InvalidManifest::badKey($path, 'schedule', 'each item needs a [job] class or a [command] and a five-field [cron]');
+            }
+            if ($timezone !== null && (! is_string($timezone) || ! in_array($timezone, timezone_identifiers_list(), true))) {
+                throw InvalidManifest::badKey($path, 'schedule', '[timezone] must be a time zone name');
+            }
+            if (! is_array($queues) || ! array_is_list($queues) || array_filter($queues, fn (mixed $q): bool => ! is_string($q) || $q === '') !== []
+                || ($queues !== [] && $job === null)) {
+                throw InvalidManifest::badKey($path, 'schedule', '[queues] must be a list of queue names, for a [job]');
+            }
+            /** @var list<string> $queues */
+            $items[] = ['job' => $job, 'command' => $command, 'cron' => $cron, 'timezone' => $timezone, 'queues' => $queues];
         }
 
         return $items;
