@@ -121,7 +121,7 @@ M1 notes (still true):
   After migrate:fresh run cache:clear: settings are cached forever in Redis and survive a database reset.
   Production image NOT BUILT YET: no Docker in the cloud workspace. The first build is the hosted `image` job on the M1 pull
     request or the next local session (docker build -t app:test .; size; php artisan --version with -e APP_KEY/-e HASH_KEY;
-    php -m), whichever comes first. Check there: image under 300 MB (Debian base plus intl/gd may be close), the
+    php -m), whichever comes first. Check there: image under 300 MB (Alpine base since ADR-029; Debian was 685 MB), the
     healthcheck-horizon / healthcheck-schedule scripts exist in the base image, and the entrypoint.d hook runs on web.
   Modules load from modules/<Name>/module.php; ModulesServiceProvider is first in bootstrap/providers.php.
   Audit: app(Modules\Core\Audit\Audit::class)->by($actor)->record(...) inside the change's transaction; it never fails open.

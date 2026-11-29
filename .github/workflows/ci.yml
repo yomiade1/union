@@ -231,6 +231,10 @@ jobs:
           for ext in pdo_pgsql redis intl bcmath gd pcntl; do
             grep -qx "${ext}" modules.txt || { echo "Missing PHP extension: ${ext}" >&2; exit 1; }
           done
+          docker run --rm app:test php -r 'exit(function_exists("imagewebp") ? 0 : 1);' || { echo "gd has no WebP" >&2; exit 1; }
+          docker run --rm app:test php -r 'exit(defined("PASSWORD_ARGON2ID") ? 0 : 1);' || { echo "No Argon2id" >&2; exit 1; }
+          docker run --rm app:test php -r 'exit(str_contains(Locale::getDisplayName("yo", "yo"), "Yor") ? 0 : 1);' || { echo "intl has no Yoruba data" >&2; exit 1; }
+          docker run --rm --entrypoint sh app:test -c 'command -v healthcheck-horizon && command -v healthcheck-schedule' || { echo "Missing health check scripts" >&2; exit 1; }
 
       - name: Scan for critical vulnerabilities with a fix
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0

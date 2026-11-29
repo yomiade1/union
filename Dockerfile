@@ -38,12 +38,15 @@ COPY --from=vendor /app/vendor/filament vendor/filament
 COPY --from=vendor /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views vendor/laravel/framework/src/Illuminate/Pagination/resources/views
 RUN npm run build && npm run budget
 
-# 3. The app: PHP-FPM and Nginx (serversideup/php, Debian) on port 8080.
+# 3. The app: PHP-FPM and Nginx (serversideup/php, Alpine, ADR-029) on port 8080.
 #    TLS ends at the proxy (Coolify, Cloudflare). No Node, no Composer.
-FROM serversideup/php:8.4-fpm-nginx AS app
+#    icu-data-full: Alpine's default ICU data is English only; intl needs the
+#    data for every app locale (en, pcm, ha, yo, ig) and en-NG formatting.
+FROM serversideup/php:8.4-fpm-nginx-alpine AS app
 
 USER root
-RUN install-php-extensions intl bcmath gd redis pcntl
+RUN install-php-extensions intl bcmath gd redis pcntl \
+    && apk add --no-cache icu-data-full
 COPY docker/php/conf.d/zz-app.ini /usr/local/etc/php/conf.d/zz-app.ini
 COPY --chmod=755 docker/entrypoint.d/ /etc/entrypoint.d/
 
