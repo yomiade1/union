@@ -15,6 +15,9 @@
 @section('content')
     <h1 class="h1" tabindex="-1">{{ __('members.card.title') }}</h1>
     @if ($card !== null)
+        @if ($rechecking)
+            <x-ui.banner variant="info">{{ __('members.card.rechecking') }}</x-ui.banner>
+        @endif
         @include('members::card.partials.body')
         <section class="stack s-sm" aria-labelledby="card-ready">
             <h2 class="h2" id="card-ready">{{ __('members.card.ready') }}</h2>

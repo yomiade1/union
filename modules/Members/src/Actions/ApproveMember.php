@@ -14,6 +14,7 @@ use Modules\Identity\Models\User;
 use Modules\Members\Audit\MembersAuditAction;
 use Modules\Members\Enums\MatchReason;
 use Modules\Members\Enums\MemberStatus;
+use Modules\Members\Enums\VerificationMethod;
 use Modules\Members\Enums\VerificationResult;
 use Modules\Members\Events\MemberVerified;
 use Modules\Members\Exceptions\ProofRefused;
@@ -59,7 +60,9 @@ final readonly class ApproveMember
 
             $now = CarbonImmutable::now();
             $months = (int) setting('members.recheck_months', $member->organisation);
-            $retired = $asRetired || $locked->reason === MatchReason::RetiredOnList->value;
+            // A re-check keeps a retired member retired (S3.16).
+            $retired = $asRetired || $locked->reason === MatchReason::RetiredOnList->value
+                || ($locked->method === VerificationMethod::Recheck && $member->status === MemberStatus::Retired);
 
             $member->forceFill([
                 'status' => $retired ? MemberStatus::Retired : MemberStatus::Verified,

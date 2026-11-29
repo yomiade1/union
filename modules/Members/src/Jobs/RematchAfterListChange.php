@@ -10,9 +10,11 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Queue\Queueable;
 use Modules\Members\Actions\ApproveMember;
 use Modules\Members\Actions\CountListMatches;
+use Modules\Members\Actions\RecheckMember;
 use Modules\Members\Enums\MatchOutcome;
 use Modules\Members\Enums\MatchReason;
 use Modules\Members\Enums\MemberListStatus;
+use Modules\Members\Enums\MemberStatus;
 use Modules\Members\Enums\VerificationResult;
 use Modules\Members\Exceptions\ProofRefused;
 use Modules\Members\Matching\MatchInput;
@@ -27,8 +29,10 @@ use Modules\Orgs\Scopes\OrgScope;
 /**
  * Runs after a list comes into use (ADR-031). First re-matches the people in
  * the list's tree who are waiting because no list held them (no_list,
- * not_on_list); an approve outcome confirms them as 'system'. S3.16 adds the
- * re-check of confirmed members. Then counts how many people on the list have joined.
+ * not_on_list); an approve outcome confirms them as 'system'. Then, when
+ * members.recheck_on_list_upload is on at the list's organisation, checks again
+ * the confirmed members of the tree who were confirmed from a list (S3.16).
+ * Then counts how many people on the list have joined.
  */
 final class RematchAfterListChange implements ShouldBeUnique, ShouldQueue
 {
@@ -51,7 +55,7 @@ final class RematchAfterListChange implements ShouldBeUnique, ShouldQueue
         return (string) $this->listId;
     }
 
-    public function handle(CountListMatches $count, MemberMatcher $matcher, ApproveMember $approve): void
+    public function handle(CountListMatches $count, MemberMatcher $matcher, ApproveMember $approve, RecheckMember $recheck): void
     {
         $list = MemberList::query()->withoutGlobalScope(OrgScope::class)->find($this->listId);
         $organisation = $list?->organisation;
@@ -60,8 +64,26 @@ final class RematchAfterListChange implements ShouldBeUnique, ShouldQueue
         }
 
         $this->rematch($organisation, $matcher, $approve);
+        if (setting('members.recheck_on_list_upload', $organisation) !== false) {
+            $this->recheck($organisation, $recheck);
+        }
 
         $count->handle($list);
+    }
+
+    private function recheck(Organisation $organisation, RecheckMember $recheck): void
+    {
+        Member::query()->withoutGlobalScope(OrgScope::class)
+            ->whereIn('status', [MemberStatus::Verified, MemberStatus::Retired])
+            ->whereIn('verified_method', RecheckMember::LIST_METHODS)
+            ->whereIn('organisation_id', Organisation::unscoped()->withinTree($organisation)->select('id'))
+            ->with(['organisation', 'union'])
+            ->chunkById(self::CHUNK, function (Collection $members) use ($recheck): void {
+                foreach ($members as $member) {
+                    /** @var Member $member */
+                    $recheck->handle($member, RecheckMember::LIST);
+                }
+            });
     }
 
     private function rematch(Organisation $organisation, MemberMatcher $matcher, ApproveMember $approve): void

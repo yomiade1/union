@@ -39,6 +39,8 @@ return [
     'settings' => [
         'members_recheck_months' => 'Months between membership re-checks (0 for never)',
         'members_retired_access' => 'Retired members keep member access',
+        'members_recheck_on_list_upload' => 'Check confirmed members again when you upload a new list',
+        'members_recheck_grace_days' => 'Days a member keeps their card while you check them again',
         'members_lists_max_upload_mb' => 'Largest member list file, in MB',
         'members_lists_max_rows' => 'Most rows in a member list',
         'members_lists_file_keep_days' => 'Days to keep an uploaded member list file after it is read',
@@ -117,6 +119,8 @@ return [
     'sms' => [
         'verified' => ':brand: :union confirmed you. Your member card is ready in the app.',
         'rejected' => ':brand: your union could not confirm you yet. Open the app to see why and what you can do.',
+        'recheck_due' => ':brand: :union is checking your membership again. Your card still works. Open the app if they ask for a payslip photo.',
+        'lapsed' => ':brand: :union could not confirm you\'re still a member, so your card has stopped. Open the app to confirm again.',
     ],
 
     'lists' => [
@@ -391,6 +395,7 @@ return [
         'ready_body' => 'Codes for the deals you saved. Open one at the till.',
         'ready_empty' => 'Deals you save show here, ready to open at the till.',
         'recheck' => 'Your union checks your membership again each year. Next check: :date.',
+        'rechecking' => 'Your union is checking your membership again. Your card still works.',
         'saved_at' => 'Saved :date. Open the app with data to update it.',
         'see_progress' => 'See where your union is',
         'rejected' => 'Your union could not confirm you, so there is no card yet.',

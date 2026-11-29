@@ -107,6 +107,8 @@ Every template can use the brand variables: `brand.name`, `brand.short_name`, `b
 
 Launch types (examples): `identity.code`, `identity.new_device`, `members.verified`, `members.rejected`, `members.recheck_due`, `commerce.order.fulfilled`, `commerce.order.failed`, `commerce.refund.sent`, `offers.saved_partner_new_deal`, `groupbuys.joined`, `groupbuys.target_met`, `groupbuys.missed`, `groupbuys.pickup_reminder`, `groupbuys.price_dropped`, `members.family.invited`, `members.family.removed`, `offers.review.published`, `offers.review.replied`, `orgs.service_enquiry.received`, `programmes.payout.sent`, `partners.application.received`, `partners.review.changes_requested`, `partners.live`, `partners.document_expiring`, `partners.health.warning`, `partners.invoice.issued`, `support.request.replied`, `support.request.solved`, `orgs.statement.ready`, `programmes.decision`.
 
+As built (M3 S3.16), membership re-checks: `members.recheck_due` (`Modules\Members\Notifications\RecheckDueNotice`, text `members.sms.recheck_due`) when a re-check opens a review for the union, and `members.lapsed` (`MemberLapsedNotice`, text `members.sms.lapsed`) when the grace days pass and the card stops. Both are account messages on `database` and `SmsChannel`, queued on `messages`, with no link (THREAT-MODEL T17), holding the member id only. A re-check that still matches the list sends nothing.
+
 ## 7. Preferences and consent
 
 - Preferences screen: categories × channels, with clear wording (ui-copy.md `messaging.prefs.*`). Non-optional categories are shown as "always on" with a reason.

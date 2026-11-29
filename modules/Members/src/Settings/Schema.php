@@ -24,6 +24,12 @@ final class Schema implements SettingsSchema
             // Months between membership re-checks; 0 = never (S3.16).
             self::make('members.recheck_months', 'members.membership')->type(SettingType::Integer)->default(12)
                 ->rules(['min:0', 'max:60'])->scopes(self::UNION_LEVELS)->lockable(),
+            // Whether a new member list re-checks the confirmed members it covers (S3.16).
+            self::make('members.recheck_on_list_upload', 'members.membership')->type(SettingType::Boolean)->default(true)
+                ->scopes(self::UNION_LEVELS)->lockable(),
+            // Days an open re-check waits for the union before the member's card stops (S3.16).
+            self::make('members.recheck_grace_days', 'members.membership')->type(SettingType::Integer)->default(30)
+                ->rules(['min:7', 'max:180'])->scopes(self::UNION_LEVELS)->lockable(),
             // Whether retired members keep member access.
             self::make('members.retired_access', 'members.membership')->type(SettingType::Boolean)->default(true)
                 ->scopes(self::UNION_LEVELS)->lockable(),

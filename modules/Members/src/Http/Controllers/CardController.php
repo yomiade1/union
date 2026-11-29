@@ -11,9 +11,13 @@ use Illuminate\View\View;
 use Modules\Identity\Models\User;
 use Modules\Members\Data\CardView;
 use Modules\Members\Enums\MemberStanding;
+use Modules\Members\Enums\VerificationMethod;
+use Modules\Members\Enums\VerificationResult;
 use Modules\Members\Models\Member;
+use Modules\Members\Models\MemberVerification;
 use Modules\Members\Support\CardQr;
 use Modules\Members\Support\MemberAccess;
+use Modules\Orgs\Scopes\OrgScope;
 
 /**
  * The Card tab (prototype "Card (centre tab)", MEM-04): a confirmed member's card
@@ -32,10 +36,22 @@ final class CardController
         $member = MemberAccess::member($user);
 
         if ($standing === MemberStanding::Verified && $member instanceof Member) {
-            return view('members::card.show', [...self::card($member, $user), 'empty' => null]);
+            return view('members::card.show', [...self::card($member, $user), 'empty' => null, 'rechecking' => self::rechecking($member)]);
         }
 
-        return view('members::card.show', ['card' => null, 'qr' => null, 'empty' => self::empty($standing)]);
+        return view('members::card.show', ['card' => null, 'qr' => null, 'empty' => self::empty($standing), 'rechecking' => false]);
+    }
+
+    /**
+     * Whether the member's union is checking them again (S3.16): the card still works meanwhile.
+     */
+    public static function rechecking(Member $member): bool
+    {
+        return MemberVerification::query()->withoutGlobalScope(OrgScope::class)
+            ->where('member_id', $member->id)
+            ->where('method', VerificationMethod::Recheck)
+            ->where('result', VerificationResult::Review)
+            ->exists();
     }
 
     public function offline(Request $request): Response

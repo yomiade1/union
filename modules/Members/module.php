@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Modules\Members\Events\MemberRejected;
 use Modules\Members\Events\MemberVerified;
+use Modules\Members\Jobs\LapseOverdueRechecks;
+use Modules\Members\Jobs\RecheckDueMembers;
 use Modules\Members\Jobs\RemindListReupload;
 use Modules\Members\MembersServiceProvider;
 use Modules\Members\Panels\Union\Resources\ApprovalResource;
@@ -40,7 +42,7 @@ return [
     ],
     'notifications' => [
         'members.union_suggested', 'members.list.processed', 'members.list.reupload_due',
-        'members.verified', 'members.rejected',
+        'members.verified', 'members.rejected', 'members.recheck_due', 'members.lapsed',
     ],
     // Listeners come with referrals (S3.19).
     'events' => [
@@ -49,6 +51,9 @@ return [
     ],
     'schedule' => [
         ['job' => RemindListReupload::class, 'cron' => '40 7 * * *', 'timezone' => 'Africa/Lagos'],
+        // Re-checks (S3.16): yearly checks first, then the card stops where the grace days have passed.
+        ['job' => RecheckDueMembers::class, 'cron' => '20 3 * * *', 'timezone' => 'Africa/Lagos'],
+        ['job' => LapseOverdueRechecks::class, 'cron' => '50 3 * * *', 'timezone' => 'Africa/Lagos'],
     ],
     'help_keys' => [
         'members.welcome', 'members.home', 'members.deals', 'members.card', 'members.wallet', 'members.me',

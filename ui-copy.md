@@ -287,6 +287,9 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.card.no_end` | No end date |
 | `members.card.qr_label` | Member QR code |
 | `members.card.recheck` | Your union checks your membership again each year. Next check: :date. |
+| `members.card.rechecking` | Your union is checking your membership again. Your card still works. (info banner on the Card tab while a re-check is open; Home in S3.17) |
+| `members.sms.recheck_due` | :brand: :union is checking your membership again. Your card still works. Open the app if they ask for a payslip photo. |
+| `members.sms.lapsed` | :brand: :union could not confirm you're still a member, so your card has stopped. Open the app to confirm again. |
 | `members.card.saved_at` | Saved :date. Open the app with data to update it. |
 | `members.card.see_progress` | See where your union is |
 | `members.card.rejected`, `.see_why` | Your union could not confirm you, so there is no card yet. · See why and what to do |
