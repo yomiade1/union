@@ -1,0 +1,150 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Modules;
+
+/**
+ * One module's manifest after validation. Built by ManifestValidator, or from
+ * the manifest cache (which only holds manifests that passed validation).
+ *
+ * @phpstan-type NavItem array{panel: string, group: string, label: string, icon: string, permission: string}
+ * @phpstan-type ScheduleItem array{job: string, cron: string}
+ * @phpstan-type ManifestArray array{
+ *     name: string,
+ *     label: string,
+ *     version: string,
+ *     path: string,
+ *     requires: list<string>,
+ *     can_disable: bool,
+ *     providers: list<class-string>,
+ *     routes: array<string, string>,
+ *     panels: array<string, list<string>>,
+ *     settings: string|null,
+ *     permissions: list<string>,
+ *     nav: list<NavItem>,
+ *     notifications: list<string>,
+ *     events: array<string, list<class-string>>,
+ *     schedule: list<ScheduleItem>,
+ *     help_keys: list<string>,
+ *     blocks: list<string>,
+ *     widgets: array<string, list<string>>,
+ *     webhook_events: list<string>,
+ *     custom_field_entities: list<string>,
+ * }
+ */
+final readonly class ModuleManifest
+{
+    /**
+     * @param  list<string>  $requires
+     * @param  list<class-string>  $providers
+     * @param  array<string, string>  $routes  route group (web, api) => path relative to the module folder
+     * @param  array<string, list<string>>  $panels
+     * @param  list<string>  $permissions
+     * @param  list<NavItem>  $nav
+     * @param  list<string>  $notifications
+     * @param  array<string, list<class-string>>  $events  event class => listener classes
+     * @param  list<ScheduleItem>  $schedule
+     * @param  list<string>  $helpKeys
+     * @param  list<string>  $blocks
+     * @param  array<string, list<string>>  $widgets
+     * @param  list<string>  $webhookEvents
+     * @param  list<string>  $customFieldEntities
+     */
+    public function __construct(
+        public string $name,
+        public string $label,
+        public string $version,
+        public string $path,
+        public array $requires = [],
+        public bool $canDisable = true,
+        public array $providers = [],
+        public array $routes = [],
+        public array $panels = [],
+        public ?string $settings = null,
+        public array $permissions = [],
+        public array $nav = [],
+        public array $notifications = [],
+        public array $events = [],
+        public array $schedule = [],
+        public array $helpKeys = [],
+        public array $blocks = [],
+        public array $widgets = [],
+        public array $webhookEvents = [],
+        public array $customFieldEntities = [],
+    ) {}
+
+    /**
+     * The lowercase key used for lang files, views, permissions and help keys.
+     */
+    public function key(): string
+    {
+        return strtolower($this->name);
+    }
+
+    /**
+     * An absolute path inside the module folder.
+     */
+    public function path(string $relative = ''): string
+    {
+        return $relative === '' ? $this->path : $this->path.'/'.ltrim($relative, '/');
+    }
+
+    /**
+     * @return ManifestArray
+     */
+    public function toArray(): array
+    {
+        return [
+            'name' => $this->name,
+            'label' => $this->label,
+            'version' => $this->version,
+            'path' => $this->path,
+            'requires' => $this->requires,
+            'can_disable' => $this->canDisable,
+            'providers' => $this->providers,
+            'routes' => $this->routes,
+            'panels' => $this->panels,
+            'settings' => $this->settings,
+            'permissions' => $this->permissions,
+            'nav' => $this->nav,
+            'notifications' => $this->notifications,
+            'events' => $this->events,
+            'schedule' => $this->schedule,
+            'help_keys' => $this->helpKeys,
+            'blocks' => $this->blocks,
+            'widgets' => $this->widgets,
+            'webhook_events' => $this->webhookEvents,
+            'custom_field_entities' => $this->customFieldEntities,
+        ];
+    }
+
+    /**
+     * @param  ManifestArray  $data
+     */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            name: $data['name'],
+            label: $data['label'],
+            version: $data['version'],
+            path: $data['path'],
+            requires: $data['requires'],
+            canDisable: $data['can_disable'],
+            providers: $data['providers'],
+            routes: $data['routes'],
+            panels: $data['panels'],
+            settings: $data['settings'],
+            permissions: $data['permissions'],
+            nav: $data['nav'],
+            notifications: $data['notifications'],
+            events: $data['events'],
+            schedule: $data['schedule'],
+            helpKeys: $data['help_keys'],
+            blocks: $data['blocks'],
+            widgets: $data['widgets'],
+            webhookEvents: $data['webhook_events'],
+            customFieldEntities: $data['custom_field_entities'],
+        );
+    }
+}

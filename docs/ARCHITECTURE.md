@@ -88,7 +88,7 @@ return [
 ];
 ```
 
-Disabling a module (Admin → Modules) hides its routes, nav, blocks, widgets and settings, and stops its scheduled jobs. Data is kept.
+Disabling a module (Admin → Modules) hides its routes, nav, blocks, widgets and settings, and stops its scheduled jobs. Data is kept. Module routes also carry the `EnsureModuleEnabled` middleware, so a module disabled while routes are cached answers 404 at once; run `php artisan optimize` again after enabling a module on a server with cached routes. Manifests are cached in `bootstrap/cache/modules.php` by `modules:cache` (part of `php artisan optimize`).
 
 ## 4. Extension points
 

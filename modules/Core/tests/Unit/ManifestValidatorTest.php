@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Support\Modules\InvalidManifest;
+use App\Support\Modules\ManifestValidator;
+use App\Support\Modules\ModuleManifest;
+use Modules\Core\CoreServiceProvider;
+
+function blogPath(): string
+{
+    return base_path('tests/Fixtures/modules/valid/Blog');
+}
+
+/**
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function blogManifest(array $overrides = []): array
+{
+    return array_merge([
+        'name' => 'Blog',
+        'label' => 'blog.module.label',
+        'version' => '1.0.0',
+        'requires' => [],
+        'can_disable' => true,
+        'providers' => [CoreServiceProvider::class],
+        'routes' => ['web' => 'routes/web.php'],
+        'permissions' => ['blog.post.view', 'blog.post.manage'],
+        'nav' => [['panel' => 'admin', 'group' => 'content', 'label' => 'blog.nav', 'icon' => 'book', 'permission' => 'blog.post.view']],
+        'events' => [],
+        'schedule' => [],
+        'help_keys' => ['blog.list', 'blog.post.detail'],
+    ], $overrides);
+}
+
+it('accepts a valid manifest', function () {
+    $manifest = (new ManifestValidator)->validate(blogManifest(), blogPath());
+
+    expect($manifest)->toBeInstanceOf(ModuleManifest::class)
+        ->and($manifest->name)->toBe('Blog')
+        ->and($manifest->key())->toBe('blog')
+        ->and($manifest->canDisable)->toBeTrue()
+        ->and($manifest->permissions)->toBe(['blog.post.view', 'blog.post.manage']);
+});
+
+it('fails without a name', function () {
+    $raw = blogManifest();
+    unset($raw['name']);
+
+    expect(fn () => (new ManifestValidator)->validate($raw, blogPath()))
+        ->toThrow(InvalidManifest::class, 'name');
+});
+
+it('fails when the name does not match the folder', function () {
+    expect(fn () => (new ManifestValidator)->validate(blogManifest(['name' => 'Shop']), blogPath()))
+        ->toThrow(InvalidManifest::class, 'name');
+});
+
+it('fails on a badly formed permission', function () {
+    expect(fn () => (new ManifestValidator)->validate(blogManifest(['permissions' => ['blog.Post']]), blogPath()))
+        ->toThrow(InvalidManifest::class, 'permissions');
+});
+
+it('fails on a permission that does not start with the module key', function () {
+    expect(fn () => (new ManifestValidator)->validate(blogManifest(['permissions' => ['shop.post.view']]), blogPath()))
+        ->toThrow(InvalidManifest::class, 'permissions');
+});
+
+it('fails on an unknown key', function () {
+    expect(fn () => (new ManifestValidator)->validate(blogManifest(['permisions' => []]), blogPath()))
+        ->toThrow(InvalidManifest::class, 'permisions');
+});
+
+it('fails on a provider class that does not exist', function () {
+    expect(fn () => (new ManifestValidator)->validate(blogManifest(['providers' => ['Modules\\Nope\\NopeServiceProvider']]), blogPath()))
+        ->toThrow(InvalidManifest::class, 'providers');
+});
+
+it('names the module path in the message', function () {
+    expect(fn () => (new ManifestValidator)->validate(blogManifest(['version' => 'one']), blogPath()))
+        ->toThrow(InvalidManifest::class, blogPath());
+});

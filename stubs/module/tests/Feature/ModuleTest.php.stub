@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Support\Modules\ModuleRegistry;
+
+it('registers the {{ name }} module', function () {
+    $registry = app(ModuleRegistry::class);
+
+    expect($registry->has('{{ name }}'))->toBeTrue()
+        ->and($registry->get('{{ name }}')->key())->toBe('{{ key }}');
+});

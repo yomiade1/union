@@ -8,10 +8,13 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m1 work)
-Next: S1.05 Module system
-State: S1.04 done. composer check is green (18 tests).
+Next: S1.06 Core value objects and log masking
+State: S1.05 done. composer check is green (42 tests).
   .github/workflows/ci.yml is written but has never run (first run is the M1 pull request, S1.17).
-  modules/ exists with a .gitkeep so phpstan accepts the path; S1.05 fills it.
+  Modules load from modules/<Name>/module.php; ModulesServiceProvider is first in bootstrap/providers.php.
+  ModuleRegistry::enable/disable carry `// audit: S1.07` where the audit call goes.
+  ManifestValidator only checks that `settings` is a class name; S1.08 adds the SettingsSchema check.
+  platform:sync calls settings:sync and permissions:sync once those commands exist (S1.08, S1.10).
 Notes: S1.01 ran in native mode only; docker mode is written but not yet run.
   composer platform php is 8.4.1, not 8.4.0 (see S1.01 notes).
   Cloud: setup-env builds the phpstan/phpstan zip from git into Composer's cache (Environment notes).
@@ -25,7 +28,7 @@ Notes: S1.01 ran in native mode only; docker mode is written but not yet run.
 | S1.02 Environment files and composer scripts | done | 2026-11-29 | cloud | 8 | `.env.example` mirrors DEPLOYMENT.md §5 plus the MAIL_* local values; `.env.testing.example` with a fixed, plainly fake test `HASH_KEY`. Cache, Redis and session prefixes fixed to `app-cache-`, `app-database-`, `app-session`. `config/hashing.php` published (argon2id), `config/platform.php` added. Removed skeleton packages not on the allowlist: `laravel/tinker`, `laravel/pail` (composer) and `@laravel/multiplex` (npm, used only by the old `artisan dev` script), plus the sqlite `post-create-project-cmd` and `post-root-package-install` scripts. `composer dev` no longer tails logs with pail; `LOG_CHANNEL=stderr` shows them in the server output. The users migration `user_agent` column is left for S1.10. |
 | S1.03 Quality gates | done | 2026-11-29 | cloud | 18 | Pest 4.7.8, pest-plugin-laravel 4.1.0, larastan 3.15.0 with phpstan 2.3.7 (installed with `-W`). composer.json and composer.lock are normal Packagist entries. phpstan level 8 found one skeleton error: `config/filesystems.php` passed `env()` (bool\|string) to `rtrim`; now cast to string. No ignores, no baseline. Added `modules/.gitkeep`. `tests/Pest.php` limits the `App\` and `Modules\` PSR-4 prefixes to non-vendor folders, so a source-installed package that ships its own `App\` folder (laravel/pint) is not scanned by the arch tests; project files are still checked (a file without strict types under `app/` still fails). `scripts/setup-env.sh` (native mode) gained a step for GitHub dist-only packages (see Environment notes). |
 | S1.04 Hosted CI (runs on request) and supply-chain checks | done | 2026-11-29 | cloud | 18 | `ci.yml` with jobs `php`, `assets`, `secrets`, `terms`, each behind the ADR-019 condition. Actions pinned to commit SHAs looked up with `git ls-remote` (peeled commit for annotated tags): actions/checkout v6.1.0, shivammathur/setup-php 2.40.0, actions/cache v5.1.0, actions/setup-node v6.5.0, gitleaks/gitleaks-action v2.3.9. Postgres service runs as user `app` / `secret` with database `app_test`, matching `.env.testing.example` (the image superuser can create the parallel test databases). YAML parsed with python3 yaml. Not run on GitHub yet. Local `composer audit --locked`: no advisories; `npm audit --omit=dev --audit-level=high`: 0 vulnerabilities. CODEOWNERS names the repository owner as placeholder. |
-| S1.05 Module system | todo | | | | |
+| S1.05 Module system | done | 2026-11-29 | cloud | 42 | As planned, plus: `App\Support\Modules\ModuleInUse` (named in the spec, not in the file list) and `App\Http\Middleware\EnsureModuleEnabled` on every module route, so a disabled module answers 404 even with cached routes (ARCHITECTURE.md §3 updated); the toggle tests use it. Manifest cache is written as `json_decode` of a string, because the php arch preset bans `var_export`. Event listener classes must exist (typed as class-string). `module:make` has `--path`, `--composer` and `--no-dump` so tests run in a temp folder; it also writes stubs for the other four locales, a provider and `.gitkeep` folders, and the `en` lang file holds the module label (so `<key>.module.label` resolves). phpstan excludes `modules/*/tests/*` (the plan excludes tests). Fixtures in `tests/Fixtures/modules/{valid,cycle,missing}`. Extra tests: `ModuleLoadingTest` (lang under module key, cache round trip), make refuses existing and non-Studly names, disabling a required module after its dependents. The registry treats an unreachable database like a fresh install (all enabled) so composer scripts work without a database. Removed `modules/.gitkeep`. |
 | S1.06 Core value objects and log masking | todo | | | | |
 | S1.07 Audit log | todo | | | | |
 | S1.08 Settings registry and brand settings | todo | | | | |
