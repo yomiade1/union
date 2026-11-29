@@ -8,14 +8,21 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m3 work). M1 merged as 053b34d (#3), M2 merged as 24198a7 (#4), both 2026-11-29.
-Next: write the M3 plan; the owner approved it in advance ("merge it and continue"). Hosted CI on #4 green on all five jobs.
+Next: S3.01 Union and branch picker with typo-tolerant search (pg_trgm). The M3 plan (docs/milestones/M3-members.md)
+  is approved in advance by the owner; ADR-030 to ADR-036 were added with it. Run the gate first (README §1).
   Tags: neither m1 (on 053b34d) nor m2 is pushed; the owner asked to leave tagging for now.
-  Next after the merge: write the M3 plan (docs/milestones/README.md §1); no code until it is approved.
   Open questions from the M2 review: Q16 (client address behind Cloudflare: per-IP sign-in limits see Cloudflare's servers
   while TRUSTED_PROXIES=*), Q17 (cap on union applications across all addresses). Q15 still open.
   Local `app` database: untouched by the close (the smoke ran on a scratch database app_smoke, now dropped), so the S2.10 and
   S2.11 walk accounts below are still there. Member pages are sent Cache-Control no-store (IdentityServiceProvider::NO_STORE,
   alias member.no_store, first in member-app and on /app/unlock): keep it on any new member route group.
+M3 notes (plan):
+  Must-have S3.01–S3.05, S3.07, S3.09–S3.12, S3.14–S3.22; can-follow S3.06 (XLSX), S3.08 (union settings page), S3.13
+    (union members list and dashboard figures). Slices to check carefully: S3.06 needs ext-zip and ext-xmlreader (add zip to
+    the Dockerfile; the CI image job checks them); S3.14 needs `composer require bacon/bacon-qr-code` (allowlisted; stop if
+    the dry run fails); S3.15 runs node --test from Pest; S3.11 and S3.12 change two M2 tests (named in the slices).
+  Audit keys must avoid the masked substrings (code, tin, pin, token, secret, staff_no, ippis, setting): waiting, listing,
+    existing and rating all contain "tin".
 M2 notes:
   S2.01: send text messages only through Modules\Messaging\Sms\SmsSender (or the SendSms job / SmsChannel). Tests get the fake
     with $this->fakeSms(); TestCase::setUp calls Http::preventStrayRequests(), so test drivers with Http::fake(). Settings
@@ -270,7 +277,36 @@ Gate: `composer check` green with 834 tests in the cloud workspace checkout; fre
 
 Not run: hosted CI (not yet run for M2), Docker mode, the production image build, and any local (Windows) session.
 
-## M3 to M10
+## M3 Members — status: approved (in advance), not started
+
+Plan: [M3-members.md](M3-members.md) (written 2026-11-29, approved in advance by the owner).
+
+| Slice | Status | Date | Ran in | Commit | Tests | Notes |
+|---|---|---|---|---|---|---|
+| S3.01 Union and branch picker with typo-tolerant search (`pg_trgm`) | todo | | | | | |
+| S3.02 Member records, statuses, standing, member numbers and card numbers | todo | | | | | |
+| S3.03 Private files (`media`), purge job, union portal tenant routes | todo | | | | | |
+| S3.04 Member list import I: upload, column mapping, processing (CSV) | todo | | | | | |
+| S3.05 Member list import II: report, activation, replacement and purge, re-upload reminders | todo | | | | | |
+| S3.06 XLSX member lists with an in-house reader (can-follow) | todo | | | | | |
+| S3.07 Matching rules engine, verifications, auto-approve, approve and reject | todo | | | | | |
+| S3.08 Union portal settings page (can-follow) | todo | | | | | |
+| S3.09 Payslip evidence: private upload, re-encoding, consent, retention | todo | | | | | |
+| S3.10 Joining flow I: prove membership and choose what we send you | todo | | | | | |
+| S3.11 Joining flow II: result screens, contact us, routing by standing | todo | | | | | |
+| S3.12 Union approvals queue with bulk actions and reasons | todo | | | | | |
+| S3.13 Union portal members list and dashboard figures (can-follow) | todo | | | | | |
+| S3.14 Member card and the Card tab | todo | | | | | |
+| S3.15 Offline member card in the service worker | todo | | | | | |
+| S3.16 Re-check scheduling | todo | | | | | |
+| S3.17 Home with the savings record, and the Me screen | todo | | | | | |
+| S3.18 Family members (MEM-05) | todo | | | | | |
+| S3.19 Referrals with rewards recorded as pending | todo | | | | | |
+| S3.20 Privacy tools I: message choices, confirm it's you, download my data, data requests | todo | | | | | |
+| S3.21 Privacy tools II: delete my account, anonymisation, inactive accounts | todo | | | | | |
+| S3.22 Milestone close | todo | | | | | |
+
+## M4 to M10
 
 Not planned yet. Each gets its table here when its plan is written.
 
