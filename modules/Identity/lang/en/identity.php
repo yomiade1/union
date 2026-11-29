@@ -11,6 +11,7 @@ return [
         'not_allowed' => 'You cannot do this. Ask an owner to give you access.',
         'cannot_grant' => 'You cannot give a role that can do more than you can.',
         'last_owner' => 'Someone must stay an owner. Make another person an owner first.',
+        'no_permission' => 'You cannot do this. Ask your union admin if you think you should be able to.',
     ],
 
     'reauth' => [
@@ -74,6 +75,55 @@ return [
             'code_per_ip_range_per_day' => 'Counts nearby addresses together (the same /24 or /48 network). This stops people running up your text message bill.',
             'code_allowed_regions' => 'Two-letter country codes, such as NG. Codes are only sent to mobile numbers from these countries.',
             'code_whatsapp_enabled' => 'Only works once WhatsApp is set up.',
+        ],
+    ],
+
+    'phone' => [
+        'title' => "What's your phone number?",
+        'body' => "We'll text you a :length-digit code to check it's you.",
+        'label' => 'Phone number',
+        'hint' => 'Like 0803 412 7756',
+        'button' => 'Send code',
+        'empty' => 'Enter your phone number',
+        'never_ask' => 'We will never ask for your bank PIN, card PIN or password.',
+    ],
+
+    'code' => [
+        'title' => 'Enter the code',
+        'sent_to' => 'Sent to :phone',
+        'change' => 'Change number',
+        'label' => ':length-digit code',
+        'resend_in' => 'Send a new code in :time',
+        'resend' => 'Send a new code',
+        'by_whatsapp' => 'Send by WhatsApp instead',
+        'never_call' => 'We will never call to ask for this code. Do not share it with anyone.',
+        'button' => 'Continue',
+        'empty' => 'Enter the code we sent you',
+        'numbers_only' => 'The code is numbers only. Check the text message and try again.',
+        'resent' => 'We sent you a new code.',
+        'sent_whatsapp' => 'We sent the code to your WhatsApp.',
+    ],
+
+    'codes' => [
+        'refused' => [
+            'region_not_allowed' => 'Enter a Nigerian mobile number',
+            'not_mobile' => 'Enter a mobile number. We cannot send a code to a landline.',
+            'resend_too_soon' => '{1} Wait 1 second, then ask for a new code.|[2,*] Wait :count seconds, then ask for a new code.',
+            'daily_cap_phone' => "You've asked for a lot of codes today. Try again tomorrow, or contact us.",
+            'ip_limited' => "{1} You've tried too many times. Wait 1 minute, then try again.|[2,*] You've tried too many times. Wait :count minutes, then try again.",
+            'range_limited' => "You've asked for a lot of codes today. Try again tomorrow, or contact us.",
+            'sms_unavailable' => 'We cannot send codes right now. Try again in a few minutes. If it keeps happening, contact us.',
+            'channel_unavailable' => 'We cannot send codes right now. Try again in a few minutes. If it keeps happening, contact us.',
+        ],
+        'failed' => [
+            'no_code' => 'We do not have a code for this number. Send a new code.',
+            'expired' => 'That code has expired. We can send you a new one.',
+            'wrong' => 'That code is not right. Check the text message and try again.',
+            'too_many_attempts' => "You've tried too many times. Send a new code.",
+            'too_many_checks' => "{1} You've tried too many times. Wait 1 minute, then try again.|[2,*] You've tried too many times. Wait :count minutes, then try again.",
+            'account_suspended' => 'Your account is paused. Contact us to find out why.',
+            'account_closed' => 'You cannot sign in here with this number. Contact us if you think you should be able to.',
+            'not_member_account' => 'You cannot sign in here with this number. Contact us if you think you should be able to.',
         ],
     ],
 

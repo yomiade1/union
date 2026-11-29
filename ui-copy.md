@@ -176,13 +176,6 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.welcome.language` | Choose your language |
 | `members.welcome.start` | Get started |
 | `members.welcome.have_account` | I already have an account |
-| `members.phone.title` | What's your phone number? |
-| `members.phone.body` | We'll text you a 6-digit code to check it's you. |
-| `members.phone.button` | Send code |
-| `members.code.title` | Enter the code |
-| `members.code.sent_to` | Sent to :phone |
-| `members.code.resend_in` | Send a new code in :time |
-| `members.code.by_whatsapp` | Send by WhatsApp instead |
 | `members.union.title` | Which union are you in? |
 | `members.union.search` | Search for your union |
 | `members.union.missing` | My union is not here |
@@ -335,5 +328,40 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `identity.devices.unknown` | See a device you don't know? Sign out everywhere, then contact us. We will never call to ask for your code. |
 | `identity.pin.label` | App PIN |
 | `identity.pin.hint` | Ask for a 4-digit PIN when the app opens |
-| `identity.code.never_call` | We will never call to ask for this code. Do not share it with anyone. |
+| `identity.phone.title` | What's your phone number? |
+| `identity.phone.body` | We'll text you a :length-digit code to check it's you. |
+| `identity.phone.label` | Phone number |
+| `identity.phone.hint` | Like 0803 412 7756 |
+| `identity.phone.button` | Send code |
+| `identity.phone.empty` | Enter your phone number |
 | `identity.phone.never_ask` | We will never ask for your bank PIN, card PIN or password. |
+| `identity.code.title` | Enter the code |
+| `identity.code.sent_to` | Sent to :phone |
+| `identity.code.change` | Change number |
+| `identity.code.label` | :length-digit code |
+| `identity.code.resend_in` | Send a new code in :time |
+| `identity.code.resend` | Send a new code |
+| `identity.code.by_whatsapp` | Send by WhatsApp instead |
+| `identity.code.never_call` | We will never call to ask for this code. Do not share it with anyone. |
+| `identity.code.button` | Continue |
+| `identity.code.empty` | Enter the code we sent you |
+| `identity.code.numbers_only` | The code is numbers only. Check the text message and try again. |
+| `identity.code.resent` | We sent you a new code. |
+| `identity.code.sent_whatsapp` | We sent the code to your WhatsApp. |
+
+Sign-in code messages (`identity.codes.refused.*` when a code is not sent, `identity.codes.failed.*` when it is not accepted; one key per reason in `CodeRefusal` and `CodeFailure`):
+
+| Key | English |
+|---|---|
+| `identity.codes.refused.region_not_allowed` | Enter a Nigerian mobile number |
+| `identity.codes.refused.not_mobile` | Enter a mobile number. We cannot send a code to a landline. |
+| `identity.codes.refused.resend_too_soon` | Wait :count seconds, then ask for a new code. |
+| `identity.codes.refused.daily_cap_phone`, `.range_limited` | You've asked for a lot of codes today. Try again tomorrow, or contact us. |
+| `identity.codes.refused.ip_limited`, `identity.codes.failed.too_many_checks` | You've tried too many times. Wait :count minutes, then try again. |
+| `identity.codes.refused.sms_unavailable`, `.channel_unavailable` | We cannot send codes right now. Try again in a few minutes. If it keeps happening, contact us. |
+| `identity.codes.failed.no_code` | We do not have a code for this number. Send a new code. |
+| `identity.codes.failed.expired` | That code has expired. We can send you a new one. |
+| `identity.codes.failed.wrong` | That code is not right. Check the text message and try again. |
+| `identity.codes.failed.too_many_attempts` | You've tried too many times. Send a new code. |
+| `identity.codes.failed.account_suspended` | Your account is paused. Contact us to find out why. |
+| `identity.codes.failed.account_closed`, `.not_member_account` | You cannot sign in here with this number. Contact us if you think you should be able to. |

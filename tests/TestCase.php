@@ -6,6 +6,7 @@ namespace Tests;
 
 use App\Support\Modules\ModuleLoader;
 use App\Support\Modules\ModuleRegistry;
+use App\Support\Phone\PhoneNumber;
 use App\Support\Settings\SettingsRegistry;
 use App\Support\Settings\SettingsRepository;
 use Closure;
@@ -97,6 +98,23 @@ abstract class TestCase extends BaseTestCase
 
         $user = User::factory()->withMfa()->create($attributes);
         $user->givePermissionTo($permissions);
+
+        return $user;
+    }
+
+    /**
+     * An active member with a phone number (0803 412 7756 unless $attributes has another phone_e164).
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function member(array $attributes = []): User
+    {
+        $e164 = $attributes['phone_e164'] ?? '+2348034127756';
+        unset($attributes['phone_e164']);
+
+        $user = User::factory()->member()->make(['email' => null, ...$attributes]);
+        $user->setPhone(PhoneNumber::fromE164(is_string($e164) ? $e164 : '+2348034127756'));
+        $user->save();
 
         return $user;
     }

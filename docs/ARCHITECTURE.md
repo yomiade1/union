@@ -27,7 +27,7 @@ Each surface is a route group with its own middleware. Hosts are settings, so th
 | Surface | Default host | Middleware |
 |---|---|---|
 | Public site, union pages, help centre | `example.ng` | `web`, page cache |
-| Member app | `app.example.ng` | `web`, `auth:member`, `verified.member` (where needed), `locale` |
+| Member app | main host, paths `/app/*` (own host later) | `web`, `member-app` (`auth`, `member`; S2.06 adds `member.restore` and `member.device`), `verified.member` (where needed). Sign-in at `/sign-in` and `/sign-in/code` (`guest`). |
 | Partner portal | `partners.example.ng` | Filament panel `partner`, `2fa` for owners |
 | Union portal | `unions.example.ng` | Filament panel `union`, org scope |
 | Admin | `admin.example.ng` | Filament panel `admin`, `2fa`, optional IP allowlist |

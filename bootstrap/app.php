@@ -27,6 +27,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // `theme` (light, dark or auto) is written by the themeToggle script in the browser.
         $middleware->encryptCookies(except: ['laravel_maintenance', 'theme']);
 
+        // Members sign in with a phone number and a code; signed-in people go to the member app.
+        $middleware->redirectGuestsTo(fn () => route('identity.sign_in'));
+        $middleware->redirectUsersTo('/app');
+
         $middleware->alias([
             'locale' => SetLocale::class,
             'admin-ip' => AdminIpAllowlist::class,

@@ -8,6 +8,7 @@ use App\Support\Security\Hasher;
 use App\Support\Security\Mask;
 use libphonenumber\NumberParseException;
 use libphonenumber\PhoneNumberType;
+use libphonenumber\PhoneNumberUtil;
 use Propaganistas\LaravelPhone\PhoneNumber as LibPhone;
 
 /**
@@ -111,6 +112,14 @@ final readonly class PhoneNumber
     public function display(): string
     {
         return $this->region() === self::DEFAULT_REGION ? $this->national() : $this->international();
+    }
+
+    /**
+     * The calling code people type before a number from $region, such as +234.
+     */
+    public static function callingCode(string $region = self::DEFAULT_REGION): string
+    {
+        return '+'.PhoneNumberUtil::getInstance()->getCountryCodeForRegion($region);
     }
 
     public function region(): string
