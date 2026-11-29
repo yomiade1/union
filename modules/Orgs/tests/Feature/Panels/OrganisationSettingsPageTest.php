@@ -22,7 +22,7 @@ it('needs orgs.organisations.view', function () {
 
 it('shows where each value comes from', function () {
     app(UpdateSetting::class)->handle('system', 'demo.limit', 8, $this->tree['union']);
-    $this->asStaff(['orgs.organisations.view', 'core.settings.manage']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'core.settings.manage']);
 
     Livewire::test(OrganisationSettings::class, ['record' => $this->tree['branch']->ulid])
         ->assertSee('Inherited from '.$this->tree['union']->name)
@@ -37,7 +37,7 @@ it('shows where each value comes from', function () {
 });
 
 it('saves a value at the organisation', function () {
-    $this->asStaff(['orgs.organisations.view', 'core.settings.manage']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'core.settings.manage']);
 
     Livewire::test(OrganisationSettings::class, ['record' => $this->tree['branch']->ulid])
         ->assertFormSet(['demo__limit' => 5])
@@ -54,7 +54,7 @@ it('saves a value at the organisation', function () {
 });
 
 it('locks a value for the levels below with the checkbox', function () {
-    $this->asStaff(['orgs.organisations.view', 'core.settings.manage']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'core.settings.manage']);
     app(UpdateSetting::class)->handle('system', 'demo.limit', 20, $this->tree['branch']);
 
     Livewire::test(OrganisationSettings::class, ['record' => $this->tree['union']->ulid])
@@ -69,7 +69,7 @@ it('locks a value for the levels below with the checkbox', function () {
 
 it('disables a field locked above and says by whom', function () {
     app(UpdateSetting::class)->handle('system', 'demo.limit', 7, $this->tree['union'], lock: true);
-    $this->asStaff(['orgs.organisations.view', 'core.settings.manage']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'core.settings.manage']);
 
     Livewire::test(OrganisationSettings::class, ['record' => $this->tree['branch']->ulid])
         ->assertFormFieldDisabled('demo__limit')
@@ -83,7 +83,7 @@ it('disables a field locked above and says by whom', function () {
 });
 
 it('shows an empty state for a type with no settings', function () {
-    $this->asStaff(['orgs.organisations.view', 'core.settings.manage']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'core.settings.manage']);
 
     Livewire::test(OrganisationSettings::class, ['record' => $this->tree['federation']->ulid])
         ->assertSee('No settings can be set for a federation yet.');

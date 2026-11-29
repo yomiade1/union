@@ -6,15 +6,18 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
+use Modules\Identity\Enums\RoleContext;
 use Modules\Identity\Support\Roles;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
- * The default platform roles (docs/SECURITY.md §3). Owner is kept in step by
- * permissions:sync. Later modules add their permissions to these roles in their
- * own seeders. Safe to run again: existing roles get these permissions added.
+ * The default platform and organisation roles (docs/SECURITY.md §3). Owner is
+ * kept in step by permissions:sync. Later modules add their permissions to these
+ * roles in their own seeders. Safe to run again: existing roles get these
+ * permissions added. Organisation roles are templates (no organisation); a
+ * person holds one in an organisation (ADR-028).
  */
 final class RolesSeeder extends Seeder
 {
@@ -30,24 +33,37 @@ final class RolesSeeder extends Seeder
         'Compliance' => ['core.admin.access', 'core.audit.view'],
     ];
 
+    /** @var array<string, list<string>> */
+    private const array ORGANISATION_ROLES = [
+        'Union admin' => ['orgs.portal.access', 'orgs.dashboard.view', 'orgs.team.manage', 'orgs.agreement.accept'],
+        'Branch admin' => ['orgs.portal.access', 'orgs.dashboard.view'],
+    ];
+
     public function run(): void
     {
         Artisan::call('permissions:sync');
 
         $all = Permission::query()->where('guard_name', Roles::GUARD)->pluck('name')->all();
 
-        $this->role('Admin')->givePermissionTo(array_values(array_diff($all, self::NOT_FOR_ADMIN)));
+        $this->role('Admin', RoleContext::Platform)->givePermissionTo(array_values(array_diff($all, self::NOT_FOR_ADMIN)));
 
         foreach (self::ROLES as $name => $permissions) {
-            $this->role($name)->givePermissionTo($permissions);
+            $this->role($name, RoleContext::Platform)->givePermissionTo($permissions);
+        }
+
+        foreach (self::ORGANISATION_ROLES as $name => $permissions) {
+            $this->role($name, RoleContext::Organisation)->givePermissionTo($permissions);
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
-    private function role(string $name): Role
+    private function role(string $name, RoleContext $context): Role
     {
-        /** @var Role */
-        return Role::findOrCreate($name, Roles::GUARD);
+        /** @var Role $role */
+        $role = Role::findOrCreate($name, Roles::GUARD);
+        $role->forceFill(['context' => $context->value])->save();
+
+        return $role;
     }
 }

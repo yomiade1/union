@@ -9,6 +9,7 @@ use Illuminate\Database\ConnectionResolverInterface;
 use InvalidArgumentException;
 use Modules\Core\Audit\Audit;
 use Modules\Identity\Audit\IdentityAuditAction;
+use Modules\Identity\Enums\RoleContext;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\Reauthentication;
 use Modules\Identity\Support\Roles;
@@ -41,7 +42,9 @@ final readonly class AssignRole
         $this->reauthentication->ensureRecent();
 
         $roles = array_values(array_unique($roles));
-        $models = Role::query()->with('permissions')->where('guard_name', Roles::GUARD)->whereIn('name', $roles)->get();
+        // Platform roles only: an organisation role given here would hold no organisation.
+        $models = Role::query()->with('permissions')->where('guard_name', Roles::GUARD)
+            ->where('context', RoleContext::Platform->value)->whereIn('name', $roles)->get();
         if ($models->count() !== count($roles)) {
             throw new InvalidArgumentException('Unknown role in ['.implode(', ', $roles).'].');
         }

@@ -29,6 +29,6 @@ final class CreateRole extends CreateRecord
             $this->halt();
         }
 
-        return app(SaveRole::class)->handle(StaffResource::actor(), null, (string) $data['name'], RoleResource::permissionsFrom($data));
+        return app(SaveRole::class)->handle(StaffResource::actor(), null, (string) $data['name'], RoleResource::permissionsFrom($data), RoleResource::contextFrom($data));
     }
 }

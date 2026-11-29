@@ -9,7 +9,9 @@ use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Validation\ValidationException;
 use Modules\Core\Audit\Audit;
 use Modules\Identity\Audit\IdentityAuditAction;
+use Modules\Identity\Enums\RoleContext;
 use Modules\Identity\Models\User;
+use Modules\Identity\Support\PermissionLabels;
 use Modules\Identity\Support\Reauthentication;
 use Modules\Identity\Support\Roles;
 use Spatie\Permission\Models\Permission;
@@ -17,9 +19,11 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
- * Creates or changes a platform role (identity.roles.manage, recent password
- * check). The Owner role always holds every permission and cannot be changed.
- * Nobody can put a permission they lack into a role.
+ * Creates or changes a role (identity.roles.manage, recent password check). The
+ * Owner role always holds every permission and cannot be changed. Nobody can put
+ * a permission they lack into a role. What a role is used for (context) is set
+ * when it is made and never changes; an organisation role holds only the
+ * manifests' org_permissions (ADR-028).
  */
 final readonly class SaveRole
 {
@@ -28,15 +32,17 @@ final readonly class SaveRole
         private Reauthentication $reauthentication,
         private ConnectionResolverInterface $db,
         private PermissionRegistrar $permissions,
+        private PermissionLabels $labels,
     ) {}
 
     /**
      * @param  list<string>  $permissions  permission names
+     * @param  RoleContext  $context  for a new role only; an existing role keeps its own
      *
      * @throws AuthorizationException
-     * @throws ValidationException when the name is taken or a permission is unknown
+     * @throws ValidationException when the name is taken, a permission is unknown or not for the context
      */
-    public function handle(User $actor, ?Role $role, string $name, array $permissions): Role
+    public function handle(User $actor, ?Role $role, string $name, array $permissions, RoleContext $context = RoleContext::Platform): Role
     {
         if (! $actor->can('identity.roles.manage')) {
             throw new AuthorizationException(__('identity.errors.not_allowed'));
@@ -60,6 +66,10 @@ final readonly class SaveRole
         if ($models->count() !== count($permissions)) {
             throw ValidationException::withMessages(['permissions' => __('identity.roles.unknown_permission')]);
         }
+        $context = $role === null ? $context : RoleContext::of($role);
+        if (array_diff($permissions, $this->labels->allowed($context)) !== []) {
+            throw ValidationException::withMessages(['permissions' => __('identity.roles.not_for_context')]);
+        }
         foreach ($permissions as $permission) {
             if (! $actor->can($permission)) {
                 throw new AuthorizationException(__('identity.errors.cannot_grant'));
@@ -71,16 +81,16 @@ final readonly class SaveRole
             'permissions' => $role->permissions()->pluck('name')->sort()->values()->all(),
         ];
 
-        $saved = $this->db->connection()->transaction(function () use ($actor, $role, $name, $models, $permissions, $before): Role {
+        $saved = $this->db->connection()->transaction(function () use ($actor, $role, $name, $models, $permissions, $before, $context): Role {
             $saved = $role ?? new Role(['guard_name' => Roles::GUARD]);
-            $saved->forceFill(['name' => $name, 'guard_name' => Roles::GUARD])->save();
+            $saved->forceFill(['name' => $name, 'guard_name' => Roles::GUARD, 'context' => $context->value])->save();
             $saved->syncPermissions($models);
 
             $this->audit->by($actor)->record(
                 $role === null ? IdentityAuditAction::ROLE_CREATED : IdentityAuditAction::ROLE_UPDATED,
                 $saved,
                 $before,
-                ['name' => $name, 'permissions' => $permissions],
+                ['name' => $name, 'permissions' => $permissions, 'context' => $context->value],
             );
 
             return $saved;

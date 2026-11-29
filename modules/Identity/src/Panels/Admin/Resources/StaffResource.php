@@ -16,6 +16,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Identity\Actions\AssignRole;
 use Modules\Identity\Actions\SuspendUser;
+use Modules\Identity\Enums\RoleContext;
 use Modules\Identity\Enums\UserStatus;
 use Modules\Identity\Enums\UserType;
 use Modules\Identity\Models\User;
@@ -85,8 +86,7 @@ final class StaffResource extends Resource
                     ->fillForm(fn (User $record): array => ['roles' => $record->getRoleNames()->all()])
                     ->schema([
                         CheckboxList::make('roles')->label(__('identity.staff.roles'))
-                            ->options(fn (): array => Role::query()->whereNull('organisation_id')->where('guard_name', Roles::GUARD)
-                                ->orderBy('name')->pluck('name', 'name')->all()),
+                            ->options(fn (): array => self::roleOptions()),
                         Reauth::field(),
                     ])
                     ->action(function (User $record, array $data, Action $action): void {
@@ -123,6 +123,18 @@ final class StaffResource extends Resource
         return [
             'index' => ListStaff::route('/'),
         ];
+    }
+
+    /**
+     * Platform roles only: organisation roles are held in an organisation (ADR-028).
+     *
+     * @return array<string, string>
+     */
+    public static function roleOptions(): array
+    {
+        /** @var array<string, string> */
+        return Role::query()->whereNull('organisation_id')->where('guard_name', Roles::GUARD)
+            ->where('context', RoleContext::Platform->value)->orderBy('name')->pluck('name', 'name')->all();
     }
 
     public static function actor(): User

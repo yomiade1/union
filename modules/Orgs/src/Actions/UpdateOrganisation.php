@@ -25,19 +25,19 @@ final readonly class UpdateOrganisation
     public function __construct(private ConnectionInterface $db, private Audit $audit) {}
 
     /**
-     * @throws AuthorizationException without orgs.organisations.manage
+     * @throws AuthorizationException without orgs.organisations.manage (here, for an organisation)
      * @throws ValidationException when the name is used under the parent, or the slug is taken
      */
     public function handle(User|string $actor, Organisation $organisation, OrganisationData $data): Organisation
     {
-        Authorise::manage($actor);
+        Authorise::manage($actor, $organisation);
 
         if ($data->name !== $organisation->name && Organisation::nameTaken($data->name, $organisation->parent_id, $organisation->id)) {
             throw ValidationException::withMessages(['name' => __('orgs.errors.name_taken', ['name' => $data->name])]);
         }
 
         $slug = $data->slug === null || $data->slug === '' ? $organisation->slug : $data->slug;
-        if ($slug !== $organisation->slug && Organisation::query()->withTrashed()->where('slug', $slug)->exists()) {
+        if ($slug !== $organisation->slug && Organisation::unscoped()->withTrashed()->where('slug', $slug)->exists()) {
             throw ValidationException::withMessages(['slug' => __('orgs.errors.slug_taken')]);
         }
 

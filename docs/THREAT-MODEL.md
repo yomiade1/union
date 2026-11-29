@@ -65,7 +65,7 @@ What we protect, who might attack it, and the controls that stop them. Review at
 ## 4. Security tests every milestone must add
 
 - Permission denied for every new action, page and API route.
-- Scope leak test for every scoped model (helper from M2: `assertCannotSeeAcrossScope`).
+- Scope leak test for every scoped model (helper from M2: `$this->assertCannotSeeAcrossScope(Model::class, fn (Organisation $org) => ...)` in `tests/Concerns/OrgScopeAssertions.php`; it checks tree, a branch's tree, denied and none).
 - Rate limit test for every new public or sign-in endpoint.
 - Input validation test for every upload.
 - Audit entry test for every admin, money or config change.

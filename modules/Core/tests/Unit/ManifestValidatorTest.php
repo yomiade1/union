@@ -117,3 +117,20 @@ it('fails on a badly formed schedule item', function (array $item) {
     'queues on a command' => [['command' => 'y', 'cron' => '* * * * *', 'queues' => ['default']]],
     'unknown key' => [['command' => 'y', 'cron' => '* * * * *', 'when' => 'now']],
 ]);
+
+it('accepts org_permissions that are also in permissions', function () {
+    $manifest = (new ManifestValidator)->validate(blogManifest(['org_permissions' => ['blog.post.view']]), blogPath());
+
+    expect($manifest->orgPermissions)->toBe(['blog.post.view'])
+        ->and(ModuleManifest::fromArray($manifest->toArray())->orgPermissions)->toBe(['blog.post.view']);
+});
+
+it('fails when an org permission is not in permissions', function () {
+    expect(fn () => (new ManifestValidator)->validate(blogManifest(['org_permissions' => ['blog.post.publish']]), blogPath()))
+        ->toThrow(InvalidManifest::class, 'org_permissions');
+});
+
+it('fails when org_permissions is not a list', function () {
+    expect(fn () => (new ManifestValidator)->validate(blogManifest(['org_permissions' => 'blog.post.view']), blogPath()))
+        ->toThrow(InvalidManifest::class, 'org_permissions');
+});

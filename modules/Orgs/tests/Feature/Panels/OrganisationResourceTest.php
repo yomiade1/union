@@ -20,7 +20,7 @@ it('needs orgs.organisations.view to list', function () {
 
 it('lists the tree in path order with types, states and statuses', function () {
     $tree = $this->organisationTree();
-    $this->asStaff(['orgs.organisations.view']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all']);
 
     $this->get(OrganisationResource::getUrl('index'))->assertOk()
         ->assertSee('data-help="orgs.admin.organisations"', false)
@@ -33,7 +33,7 @@ it('lists the tree in path order with types, states and statuses', function () {
 
 it('creates an organisation through the form with native selects', function () {
     $tree = $this->organisationTree();
-    $this->asStaff(['orgs.organisations.view', 'orgs.organisations.manage']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'orgs.organisations.manage']);
 
     $this->get(OrganisationResource::getUrl('create'))->assertOk()
         ->assertSee('<select', false)
@@ -54,7 +54,7 @@ it('creates an organisation through the form with native selects', function () {
 
 it('offers only parents that can hold the chosen type', function () {
     $tree = $this->organisationTree();
-    $this->asStaff(['orgs.organisations.view', 'orgs.organisations.manage']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'orgs.organisations.manage']);
 
     $options = OrganisationResource::parentOptions(OrganisationType::Branch);
     expect(array_keys($options))->toContain($tree['union']->id, $tree['council']->id)
@@ -63,7 +63,7 @@ it('offers only parents that can hold the chosen type', function () {
 
 it('shows a field error for a parent that cannot hold the type', function () {
     $tree = $this->organisationTree();
-    $this->asStaff(['orgs.organisations.view', 'orgs.organisations.manage']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'orgs.organisations.manage']);
 
     Livewire::test(CreateOrganisation::class)
         ->fillForm(['type' => 'union', 'parent_id' => $tree['branch']->id, 'name' => 'Bad Union'])
@@ -75,7 +75,7 @@ it('shows a field error for a parent that cannot hold the type', function () {
 
 it('edits the name but shows type and parent read-only', function () {
     $tree = $this->organisationTree();
-    $this->asStaff(['orgs.organisations.view', 'orgs.organisations.manage']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'orgs.organisations.manage']);
 
     Livewire::test(EditOrganisation::class, ['record' => $tree['branch']->ulid])
         ->assertFormFieldDisabled('type')
@@ -90,7 +90,7 @@ it('edits the name but shows type and parent read-only', function () {
 
 it('asks for a reason to suspend, then audits it', function () {
     $tree = $this->organisationTree();
-    $this->asStaff(['orgs.organisations.view', 'orgs.organisations.manage']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'orgs.organisations.manage']);
 
     Livewire::test(ListOrganisations::class)
         ->callAction(TestAction::make('suspend')->table($tree['union']), data: ['reason' => ''])
@@ -116,7 +116,7 @@ it('asks for a reason to suspend, then audits it', function () {
 it('runs fewer than 10 queries to list 30 organisations', function () {
     $union = Organisation::factory()->create(['type' => OrganisationType::Union]);
     Organisation::factory()->count(29)->create(['type' => OrganisationType::Branch, 'parent_id' => $union->id]);
-    $this->asStaff(['orgs.organisations.view', 'orgs.organisations.manage']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'orgs.organisations.manage']);
     $this->get(OrganisationResource::getUrl('index'))->assertOk();
 
     $this->assertQueryCountBelow(10, fn () => $this->get(OrganisationResource::getUrl('index'))->assertOk());
@@ -124,7 +124,7 @@ it('runs fewer than 10 queries to list 30 organisations', function () {
 
 it('opens the settings page of an organisation, with its help key', function () {
     $tree = $this->organisationTree();
-    $this->asStaff(['orgs.organisations.view']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all']);
 
     // No real setting allows an organisation level until M3: the page shows its empty state.
     $this->get(OrganisationResource::getUrl('settings', ['record' => $tree['branch']]))->assertOk()
@@ -135,7 +135,7 @@ it('opens the settings page of an organisation, with its help key', function () 
 
 it('shows field errors for a missing parent and a name already used there', function () {
     $tree = $this->organisationTree();
-    $this->asStaff(['orgs.organisations.view', 'orgs.organisations.manage']);
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'orgs.organisations.manage']);
 
     Livewire::test(CreateOrganisation::class)
         ->fillForm(['type' => 'council', 'name' => 'Orphan Council'])

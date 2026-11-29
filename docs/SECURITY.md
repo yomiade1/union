@@ -30,6 +30,7 @@ The platform holds personal data about workers, their unions and money. Treat ev
 - Every controller action, Livewire action, Filament resource, API route and job that acts for a user checks a policy. Policies check both permission and scope (organisation or partner). Tests cover denial cases.
 - Code checks permissions, never role names.
 - Union admins see only their organisation tree. Partner users see only their partner (and location subset for cashiers).
+- Roles have a context (`roles.context`: platform, organisation, partner). An organisation role is held in one organisation and counts there and in everything under it (`OrgAccess::allows`); it never counts on the platform, because platform checks run with no organisation (`PlatformPermission`). An organisation role may hold only the permissions modules list in their manifest `org_permissions`. Platform staff act on an organisation only with `orgs.scope.all` as well; in the admin panel, staff without it see no organisation rows (ADR-028).
 - Sensitive actions need recent re-authentication (password or code within 10 minutes): bank account changes, role changes, exports, API key creation, payouts, impersonation.
 
 ## 3. Default roles
@@ -44,8 +45,8 @@ The platform holds personal data about workers, their unions and money. Treat ev
 | Content editor | Platform | Site, help centre, guides, templates, translations |
 | Finance | Platform | Orders, payments, refunds (with limit), ledger, invoices, payouts, reconciliation |
 | Compliance | Platform | Audit log, data requests, consents, checks, exports approval |
-| Union admin | Union | Union portal for own union tree |
-| Branch admin | Branch | Approvals and members for own branch |
+| Union admin | Organisation (seeded, M2) | Union portal for own union tree: portal, dashboard, team, agreement |
+| Branch admin | Organisation (seeded, M2) | Union portal for own branch: portal and dashboard (approvals and members from M3) |
 | Partner owner, manager, finance, cashier, developer | Partner | See PARTNERS.md §8 |
 | Member | Self | Member app |
 | Family member | Self | Deals, member prices and their own orders. Not the member's wallet, history, card, messages or settings. |

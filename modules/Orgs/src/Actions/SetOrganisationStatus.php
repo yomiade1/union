@@ -23,12 +23,12 @@ final readonly class SetOrganisationStatus
     public function __construct(private ConnectionInterface $db, private Audit $audit) {}
 
     /**
-     * @throws AuthorizationException without orgs.organisations.manage
+     * @throws AuthorizationException without orgs.organisations.manage (here, for an organisation)
      * @throws InvalidArgumentException without a reason
      */
     public function handle(User $actor, Organisation $organisation, OrganisationStatus $status, string $reason): void
     {
-        Authorise::manage($actor);
+        Authorise::manage($actor, $organisation);
 
         if (trim($reason) === '') {
             throw new InvalidArgumentException('A status change needs a reason.');

@@ -72,7 +72,7 @@ it('adds -2 to a slug that is taken', function () {
 
 it('audits create and update with before and after', function () {
     $union = makeOrg(OrganisationType::Union, 'NUT');
-    $staff = $this->staff(['orgs.organisations.manage']);
+    $staff = $this->staff(['orgs.organisations.manage', 'orgs.scope.all']);
 
     app(UpdateOrganisation::class)->handle($staff, $union, new OrganisationData(type: OrganisationType::Union, name: 'Nigeria Union of Teachers', state: 'LA'));
 
@@ -94,7 +94,7 @@ it('needs orgs.organisations.manage', function () {
 
 it('audits a status change; a suspended union makes its branch not usable', function () {
     $tree = $this->organisationTree();
-    $staff = $this->staff(['orgs.organisations.manage']);
+    $staff = $this->staff(['orgs.organisations.manage', 'orgs.scope.all']);
     expect($tree['branch']->isUsable())->toBeTrue();
 
     app(SetOrganisationStatus::class)->handle($staff, $tree['union'], OrganisationStatus::Suspended, 'Unpaid dues');

@@ -256,5 +256,13 @@ return [
         'owner_locked' => 'The Owner role can always do everything, so you cannot change it.',
         'name_taken' => 'There is already a role with this name.',
         'unknown_permission' => 'Choose permissions from the list.',
+        'context' => 'Used for',
+        'context_hint' => 'You cannot change this after the role is made.',
+        'contexts' => [
+            'platform' => 'Staff',
+            'organisation' => 'Unions and branches',
+            'partner' => 'Partners',
+        ],
+        'not_for_context' => 'A role for unions and branches can only have union permissions.',
     ],
 ];

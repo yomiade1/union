@@ -121,7 +121,13 @@ Rule: a new feature that fits an existing type or driver must use it, not add a 
 
 ## 6. Organisation scope
 
-Single database. Every row that belongs to a union or partner carries `organisation_id` or `partner_id`. A global `OrgScope` applies for union portal and partner portal users based on their current context. Platform staff bypass it only with the `platform.scope.all` permission. Settings and content cascade platform → union → branch (CONFIGURATION.md §3).
+Single database. Every row that belongs to a union or partner carries `organisation_id` or `partner_id`. Organisation-owned models use `Modules\Orgs\Concerns\BelongsToOrganisation`, which adds the global `Modules\Orgs\Scopes\OrgScope`. The scope reads `Modules\Orgs\Support\OrgContext` (a scoped singleton) and has three modes (ADR-028):
+
+- **none**: no filter. Console, queue, public and member pages, and admin staff with `orgs.scope.all` (this name replaces `platform.scope.all`: permissions start with a module key).
+- **tree**: the current organisation and everything under it (the union portal sets it for its tenant, S2.10).
+- **denied**: nothing. Admin staff without `orgs.scope.all` (`ApplyPlatformOrgContext` in the admin panel).
+
+"May this person do X here" is `Modules\Orgs\Support\OrgAccess::allows($user, $permission, $org)`: an organisation role held at the organisation or above, or a platform permission plus `orgs.scope.all`. Platform checks run with no permission team (`App\Support\Permissions\PlatformPermission`), so a role held in an organisation never counts on the platform. Every scoped model has a scope leak test (`assertCannotSeeAcrossScope`). Settings and content cascade platform → union → branch (CONFIGURATION.md §3).
 
 ## 7. Money
 

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Core\Actions;
 
+use App\Support\Permissions\PlatformPermission;
 use App\Support\Settings\InvalidSettingValue;
 use App\Support\Settings\PlatformScope;
+use App\Support\Settings\ScopeAuthorisation;
 use App\Support\Settings\SettingLocked;
 use App\Support\Settings\SettingScope;
 use App\Support\Settings\SettingsRepository;
@@ -53,7 +55,7 @@ final readonly class UpdateSetting
         $scopeType = $scope->settingScopeType();
         $scopeId = $scope->settingScopeId();
 
-        $this->authorise($actor, $definition->permission, $key);
+        $this->authorise($actor, $definition->permission, $key, $scope);
 
         if (! $definition->allowsScope($scopeType)) {
             throw new InvalidArgumentException("The setting [{$key}] cannot be set at the [{$scopeType}] level.");
@@ -146,11 +148,19 @@ final readonly class UpdateSetting
         });
     }
 
-    private function authorise(User|string $actor, ?string $permission, string $key): void
+    /**
+     * A user needs the definition's permission: at the level when it decides that
+     * itself (an organisation), else as a platform permission (no organisation
+     * team, so a role held in an organisation never counts here).
+     */
+    private function authorise(User|string $actor, ?string $permission, string $key, SettingScope $scope): void
     {
-        $allowed = $actor instanceof User
-            ? $permission !== null && $actor->can($permission)
-            : in_array($actor, self::SYSTEM_ACTORS, true);
+        $allowed = match (true) {
+            ! $actor instanceof User => in_array($actor, self::SYSTEM_ACTORS, true),
+            $permission === null => false,
+            $scope instanceof ScopeAuthorisation => $scope->userMay($actor, $permission),
+            default => PlatformPermission::check($actor, $permission),
+        };
 
         if (! $allowed) {
             throw new AuthorizationException("This actor may not change the setting [{$key}].");

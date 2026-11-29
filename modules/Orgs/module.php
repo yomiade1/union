@@ -17,6 +17,19 @@ return [
     'permissions' => [
         'orgs.organisations.view',
         'orgs.organisations.manage',
+        'orgs.scope.all',
+        'orgs.portal.access',
+        'orgs.dashboard.view',
+        'orgs.team.manage',
+        'orgs.agreement.accept',
+        'orgs.applications.review',
+    ],
+    // Permissions an organisation role (Union admin, Branch admin) may hold (ADR-028).
+    'org_permissions' => [
+        'orgs.portal.access',
+        'orgs.dashboard.view',
+        'orgs.team.manage',
+        'orgs.agreement.accept',
     ],
     'help_keys' => ['orgs.admin.organisations', 'orgs.admin.organisation_settings'],
 ];

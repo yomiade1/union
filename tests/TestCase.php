@@ -6,6 +6,7 @@ namespace Tests;
 
 use App\Support\Modules\ModuleLoader;
 use App\Support\Modules\ModuleRegistry;
+use App\Support\Permissions\PlatformPermission;
 use App\Support\Phone\PhoneNumber;
 use App\Support\Settings\SettingsRegistry;
 use App\Support\Settings\SettingsRepository;
@@ -18,8 +19,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Modules\Core\Install\InstallState;
 use Modules\Identity\Actions\SignInMember;
+use Modules\Identity\Enums\RoleContext;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\Reauthentication;
 use Modules\Messaging\Sms\Drivers\FakeSmsDriver;
@@ -28,9 +31,14 @@ use Modules\Orgs\Data\OrganisationData;
 use Modules\Orgs\Enums\OrganisationStatus;
 use Modules\Orgs\Enums\OrganisationType;
 use Modules\Orgs\Models\Organisation;
+use Modules\Orgs\Models\OrgUser;
+use Spatie\Permission\Models\Role;
+use Tests\Concerns\OrgScopeAssertions;
 
 abstract class TestCase extends BaseTestCase
 {
+    use OrgScopeAssertions;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -105,6 +113,28 @@ abstract class TestCase extends BaseTestCase
 
         $user = User::factory()->withMfa()->create($attributes);
         $user->givePermissionTo($permissions);
+
+        return $user;
+    }
+
+    /**
+     * An active union account with an authenticator app, in org_user for $org, holding a
+     * throwaway organisation role with the given permissions at $org (ADR-028).
+     *
+     * @param  list<string>  $permissions
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function orgUser(Organisation $org, array $permissions, array $attributes = []): User
+    {
+        Artisan::call('permissions:sync');
+
+        $role = Role::findOrCreate('Test role '.Str::lower(Str::random(8)), 'web');
+        $role->forceFill(['context' => RoleContext::Organisation->value])->save();
+        $role->givePermissionTo($permissions);
+
+        $user = User::factory()->union()->withMfa()->create($attributes);
+        OrgUser::query()->withoutGlobalScopes()->create(['organisation_id' => $org->id, 'user_id' => $user->id]);
+        PlatformPermission::asTeam($user, $org->id, fn () => $user->assignRole($role));
 
         return $user;
     }

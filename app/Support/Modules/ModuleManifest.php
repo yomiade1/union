@@ -22,6 +22,7 @@ namespace App\Support\Modules;
  *     panels: array<string, list<string>>,
  *     settings: string|null,
  *     permissions: list<string>,
+ *     org_permissions?: list<string>,
  *     nav: list<NavItem>,
  *     notifications: list<string>,
  *     events: array<string, list<class-string>>,
@@ -41,6 +42,7 @@ final readonly class ModuleManifest
      * @param  array<string, string>  $routes  route group (web, api) => path relative to the module folder
      * @param  array<string, list<string>>  $panels
      * @param  list<string>  $permissions
+     * @param  list<string>  $orgPermissions  the permissions an organisation role may hold (ADR-028)
      * @param  list<NavItem>  $nav
      * @param  list<string>  $notifications
      * @param  array<string, list<class-string>>  $events  event class => listener classes
@@ -63,6 +65,7 @@ final readonly class ModuleManifest
         public array $panels = [],
         public ?string $settings = null,
         public array $permissions = [],
+        public array $orgPermissions = [],
         public array $nav = [],
         public array $notifications = [],
         public array $events = [],
@@ -107,6 +110,7 @@ final readonly class ModuleManifest
             'panels' => $this->panels,
             'settings' => $this->settings,
             'permissions' => $this->permissions,
+            'org_permissions' => $this->orgPermissions,
             'nav' => $this->nav,
             'notifications' => $this->notifications,
             'events' => $this->events,
@@ -136,6 +140,7 @@ final readonly class ModuleManifest
             panels: $data['panels'],
             settings: $data['settings'],
             permissions: $data['permissions'],
+            orgPermissions: $data['org_permissions'] ?? [],
             nav: $data['nav'],
             notifications: $data['notifications'],
             events: $data['events'],

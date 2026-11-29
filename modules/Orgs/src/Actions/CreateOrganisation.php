@@ -29,13 +29,13 @@ final readonly class CreateOrganisation
     public function __construct(private ConnectionInterface $db, private Audit $audit) {}
 
     /**
-     * @throws AuthorizationException without orgs.organisations.manage
+     * @throws AuthorizationException without orgs.organisations.manage (here, for an organisation)
      * @throws InvalidOrganisationParent
      * @throws ValidationException when the name is used under the parent, or a given slug is taken
      */
     public function handle(User|string $actor, OrganisationData $data): Organisation
     {
-        Authorise::manage($actor);
+        Authorise::manage($actor, $data->parent);
 
         $parent = $data->parent;
         if (! $data->type->canHaveParent($parent?->type)) {
@@ -98,6 +98,6 @@ final readonly class CreateOrganisation
 
     private static function taken(string $slug): bool
     {
-        return Organisation::query()->withTrashed()->where('slug', $slug)->exists();
+        return Organisation::unscoped()->withTrashed()->where('slug', $slug)->exists();
     }
 }

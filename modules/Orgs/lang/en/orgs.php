@@ -27,6 +27,12 @@ return [
     'permissions' => [
         'organisations_view' => 'see unions and branches',
         'organisations_manage' => 'add, change and pause unions and branches',
+        'scope_all' => 'see every union and branch',
+        'portal_access' => 'use the union portal',
+        'dashboard_view' => 'see the union dashboard',
+        'team_manage' => 'add and remove union admins',
+        'agreement_accept' => 'accept the union agreement',
+        'applications_review' => 'review union applications',
     ],
 
     'errors' => [
@@ -34,6 +40,9 @@ return [
         'slug_taken' => 'This web name is already used. Choose another.',
         'parent' => 'A :type cannot go under this organisation. Choose another one.',
         'parent_required' => 'Choose what this belongs to.',
+        'not_organisation_role' => 'This role is for platform staff. Choose a role for unions and branches.',
+        'cannot_grant' => 'You cannot give a role that can do more than you can here.',
+        'not_union_user' => 'Only union accounts can be added to an organisation.',
     ],
 
     'resource' => [
@@ -64,6 +73,21 @@ return [
         'reason_hint' => 'Kept in the audit log.',
         'suspended' => ':name is paused.',
         'reactivated' => ':name is active again.',
+    ],
+
+    'members' => [
+        'title' => 'People',
+        'one' => 'person',
+        'name' => 'Name',
+        'email' => 'Email address',
+        'roles' => 'Roles here',
+        'job_title' => 'Job title',
+        'is_primary' => 'Main contact',
+        'remove' => 'Remove',
+        'remove_heading' => 'Remove :name from :organisation?',
+        'remove_effect' => 'They lose their roles here and cannot use the union portal for :organisation from their next page.',
+        'removed' => ':name removed',
+        'empty' => 'Nobody here yet',
     ],
 
     'settings' => [

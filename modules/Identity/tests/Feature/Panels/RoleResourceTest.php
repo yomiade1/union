@@ -75,3 +75,45 @@ it('needs identity.roles.manage', function () {
 
     $this->get(RoleResource::getUrl('index'))->assertForbidden();
 });
+
+it('lists only union permissions in the matrix of an organisation role', function () {
+    $this->asStaff(['identity.roles.manage']);
+
+    Livewire::test(CreateRole::class)
+        ->fillForm(['context' => 'organisation'])
+        ->assertSee('use the union portal')
+        ->assertDontSee('see the audit log')
+        ->assertFormFieldHidden('permissions_core');
+
+    $role = Role::findByName('Union admin', 'web');
+    Livewire::test(EditRole::class, ['record' => $role->getKey()])
+        ->assertFormSet(['context' => 'organisation'])
+        ->assertFormFieldDisabled('context')
+        ->assertDontSee('see the audit log');
+});
+
+it('creates an organisation role and refuses any other permission on it', function () {
+    $user = $this->asStaff(['identity.roles.manage', 'core.audit.view', 'orgs.portal.access', 'orgs.dashboard.view']);
+    $this->reauthenticated();
+
+    Livewire::test(CreateRole::class)
+        ->fillForm(['name' => 'Branch viewer', 'context' => 'organisation', 'permissions_unions_and_branches' => ['orgs.portal.access', 'orgs.dashboard.view']])
+        ->call('create')
+        ->assertHasNoFormErrors();
+    $role = Role::findByName('Branch viewer', 'web');
+    expect($role->getAttribute('context'))->toBe('organisation');
+
+    expect(fn () => app(Modules\Identity\Actions\SaveRole::class)->handle($user, $role, 'Branch viewer', ['orgs.portal.access', 'core.audit.view']))
+        ->toThrow(Illuminate\Validation\ValidationException::class);
+    expect(fn () => app(Modules\Identity\Actions\SaveRole::class)->handle($user, null, 'Sneaky', ['core.audit.view'], Modules\Identity\Enums\RoleContext::Organisation))
+        ->toThrow(Illuminate\Validation\ValidationException::class);
+    expect($role->refresh()->permissions->pluck('name')->sort()->values()->all())->toBe(['orgs.dashboard.view', 'orgs.portal.access']);
+});
+
+it('offers only platform roles to staff', function () {
+    $options = Modules\Identity\Panels\Admin\Resources\StaffResource::roleOptions();
+
+    expect($options)->toHaveKeys(['Owner', 'Admin', 'Finance'])
+        ->not->toHaveKey('Union admin')
+        ->not->toHaveKey('Branch admin');
+});

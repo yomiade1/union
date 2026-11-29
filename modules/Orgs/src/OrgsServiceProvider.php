@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Orgs\Models\Organisation;
 use Modules\Orgs\Policies\OrganisationPolicy;
+use Modules\Orgs\Support\OrgContext;
 
 /**
  * Bindings for the Orgs module. Routes, views, translations, listeners
@@ -15,7 +16,11 @@ use Modules\Orgs\Policies\OrganisationPolicy;
  */
 final class OrgsServiceProvider extends ServiceProvider
 {
-    public function register(): void {}
+    public function register(): void
+    {
+        // One per request or job: middleware sets it, OrgScope reads it (ADR-028).
+        $this->app->scoped(OrgContext::class);
+    }
 
     public function boot(): void
     {

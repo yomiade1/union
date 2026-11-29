@@ -33,6 +33,7 @@ use Modules\Core\Http\Middleware\SetLocale;
 use Modules\Core\Theme\Colour;
 use Modules\Core\Theme\ThemeCss;
 use Modules\Identity\Panels\Admin\Pages\Login;
+use Modules\Orgs\Http\Middleware\ApplyPlatformOrgContext;
 use Throwable;
 
 /**
@@ -89,6 +90,7 @@ final class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 AdminIpAllowlist::class,
                 Authenticate::class,
+                ApplyPlatformOrgContext::class,
             ], isPersistent: true);
 
         return $host === null ? $panel : $panel->domain($host);

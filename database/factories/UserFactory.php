@@ -53,6 +53,11 @@ final class UserFactory extends Factory
         return $this->state(fn (array $attributes): array => ['type' => UserType::Member]);
     }
 
+    public function union(): static
+    {
+        return $this->state(fn (array $attributes): array => ['type' => UserType::Union]);
+    }
+
     public function invited(): static
     {
         return $this->state(fn (array $attributes): array => [

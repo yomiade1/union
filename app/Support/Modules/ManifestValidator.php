@@ -14,7 +14,7 @@ final class ManifestValidator
 {
     private const array KEYS = [
         'name', 'label', 'version', 'requires', 'can_disable', 'providers', 'routes', 'panels',
-        'settings', 'permissions', 'nav', 'notifications', 'events', 'schedule', 'help_keys',
+        'settings', 'permissions', 'org_permissions', 'nav', 'notifications', 'events', 'schedule', 'help_keys',
         'blocks', 'widgets', 'webhook_events', 'custom_field_entities',
     ];
 
@@ -106,6 +106,13 @@ final class ManifestValidator
             }
         }
 
+        $orgPermissions = $this->stringList($raw, 'org_permissions', $path);
+        foreach ($orgPermissions as $permission) {
+            if (! in_array($permission, $permissions, true)) {
+                throw InvalidManifest::badKey($path, 'org_permissions', "[{$permission}] must also be in [permissions]");
+            }
+        }
+
         $helpKeys = $this->stringList($raw, 'help_keys', $path);
         foreach ($helpKeys as $helpKey) {
             if (preg_match(self::HELP_KEY, $helpKey) !== 1) {
@@ -128,6 +135,7 @@ final class ManifestValidator
             panels: $this->listMap($raw, 'panels', $path),
             settings: $settings,
             permissions: $permissions,
+            orgPermissions: $orgPermissions,
             nav: $this->nav($raw, $path),
             notifications: $this->stringList($raw, 'notifications', $path),
             events: $this->events($raw, $path),

@@ -28,6 +28,7 @@ use Modules\Orgs\Panels\Admin\Resources\OrganisationResource\Pages\CreateOrganis
 use Modules\Orgs\Panels\Admin\Resources\OrganisationResource\Pages\EditOrganisation;
 use Modules\Orgs\Panels\Admin\Resources\OrganisationResource\Pages\ListOrganisations;
 use Modules\Orgs\Panels\Admin\Resources\OrganisationResource\Pages\OrganisationSettings;
+use Modules\Orgs\Panels\Admin\Resources\OrganisationResource\RelationManagers\MembersRelationManager;
 use Modules\Orgs\Support\NigerianStates;
 
 /**
@@ -129,6 +130,11 @@ final class OrganisationResource extends Resource
                 self::statusAction('suspend', OrganisationStatus::Suspended),
                 self::statusAction('reactivate', OrganisationStatus::Active),
             ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [MembersRelationManager::class];
     }
 
     public static function getPages(): array

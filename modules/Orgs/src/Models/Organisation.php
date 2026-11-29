@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Orgs\Models;
 
 use App\Support\Settings\LabelledScope;
+use App\Support\Settings\ScopeAuthorisation;
 use App\Support\Settings\SettingScope;
 use Filament\Models\Contracts\HasName;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -17,15 +18,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Modules\Identity\Models\User;
+use Modules\Orgs\Concerns\BelongsToOrganisation;
 use Modules\Orgs\Database\Factories\OrganisationFactory;
 use Modules\Orgs\Enums\OrganisationStatus;
 use Modules\Orgs\Enums\OrganisationType;
+use Modules\Orgs\Scopes\OrgScope;
+use Modules\Orgs\Support\OrgAccess;
 
 /**
  * A federation, union, council or branch (ORG-01, docs/DATA-MODEL.md). `path`
  * holds the ancestor ids and its own (`/3/12/40/`) and never changes: the parent
  * is fixed at creation (ADR-027). Unions, councils and branches are setting
- * levels; the platform is PlatformScope, not a row.
+ * levels; the platform is PlatformScope, not a row. OrgScope applies to the
+ * table itself (column `id`); lookups of ancestors ignore it, since a branch's
+ * union is outside the branch's tree.
  *
  * @property int $id
  * @property string $ulid
@@ -48,8 +55,10 @@ use Modules\Orgs\Enums\OrganisationType;
  * @property-read Organisation|null $parent
  */
 #[UseFactory(OrganisationFactory::class)]
-final class Organisation extends Model implements HasName, LabelledScope, SettingScope
+final class Organisation extends Model implements HasName, LabelledScope, ScopeAuthorisation, SettingScope
 {
+    use BelongsToOrganisation;
+
     /** @use HasFactory<OrganisationFactory> */
     use HasFactory;
 
@@ -75,12 +84,17 @@ final class Organisation extends Model implements HasName, LabelledScope, Settin
         return 'ulid';
     }
 
+    public static function orgScopeColumn(): string
+    {
+        return 'id';
+    }
+
     /**
      * @return BelongsTo<self, $this>
      */
     public function parent(): BelongsTo
     {
-        return $this->belongsTo(self::class, 'parent_id');
+        return $this->belongsTo(self::class, 'parent_id')->withoutGlobalScope(OrgScope::class);
     }
 
     /**
@@ -89,6 +103,14 @@ final class Organisation extends Model implements HasName, LabelledScope, Settin
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /**
+     * @return HasMany<OrgUser, $this>
+     */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(OrgUser::class);
     }
 
     /**
@@ -124,7 +146,7 @@ final class Organisation extends Model implements HasName, LabelledScope, Settin
             return $this;
         }
 
-        return self::query()->whereKey($this->ancestorIds())->where('type', OrganisationType::Union)
+        return self::unscoped()->whereKey($this->ancestorIds())->where('type', OrganisationType::Union)
             ->orderByDesc('depth')->first();
     }
 
@@ -137,7 +159,7 @@ final class Organisation extends Model implements HasName, LabelledScope, Settin
             return false;
         }
 
-        return ! self::query()->whereKey($this->ancestorIds())->where('status', OrganisationStatus::Suspended)->exists();
+        return ! self::unscoped()->whereKey($this->ancestorIds())->where('status', OrganisationStatus::Suspended)->exists();
     }
 
     /**
@@ -145,11 +167,29 @@ final class Organisation extends Model implements HasName, LabelledScope, Settin
      */
     public static function nameTaken(string $name, ?int $parentId, ?int $except = null): bool
     {
-        return self::query()->withTrashed()
+        return self::unscoped()->withTrashed()
             ->where('name', $name)
             ->when($parentId === null, fn (Builder $q) => $q->whereNull('parent_id'), fn (Builder $q) => $q->where('parent_id', $parentId))
             ->when($except !== null, fn (Builder $q) => $q->whereKeyNot($except))
             ->exists();
+    }
+
+    /**
+     * Without OrgScope: for the tree's own bookkeeping (ancestors, unique names and slugs).
+     *
+     * @return Builder<self>
+     */
+    public static function unscoped(): Builder
+    {
+        return self::query()->withoutGlobalScope(OrgScope::class);
+    }
+
+    /**
+     * Settings at this organisation: the definition's permission held here or above (OrgAccess).
+     */
+    public function userMay(User $user, string $permission): bool
+    {
+        return OrgAccess::allows($user, $permission, $this);
     }
 
     public function settingScopeType(): string
