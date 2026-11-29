@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Support\Settings;
 
+use App\Support\Phone\PhoneNumber;
+use App\Support\Phone\Rules\PhoneNumberRule;
+
 /**
  * The value types a setting can have (docs/CONFIGURATION.md §2). Each type has
  * base validation rules and casts a stored or submitted value to its PHP form.
  */
 enum SettingType: string
 {
+    private const string E164 = '/^\+[1-9][0-9]{7,14}$/';
+
     case String = 'string';
     case Text = 'text';
     case RichText = 'rich_text';
@@ -35,7 +40,7 @@ enum SettingType: string
     /**
      * Rules every value of this type must pass, before the definition's own rules.
      *
-     * @return list<string>
+     * @return list<mixed>
      */
     public function baseRules(): array
     {
@@ -57,8 +62,8 @@ enum SettingType: string
             self::Media => ['string', 'max:2048'],
             self::Url => ['url:https', 'max:2048'],
             self::Email => ['email', 'max:255'],
-            // E.164, such as +2348034127756.
-            self::Phone => ['regex:/^\+[1-9][0-9]{7,14}$/'],
+            // Any valid number, in any form people type it (0803 412 7756); cast() stores E.164.
+            self::Phone => ['string', new PhoneNumberRule(regions: [], mobileOnly: false)],
         };
     }
 
@@ -91,6 +96,8 @@ enum SettingType: string
             self::Boolean => filter_var($raw, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? $raw,
             self::MultiSelect, self::List => is_array($raw) ? array_values($raw) : $raw,
             self::Json, self::KeyValue => $raw,
+            // Stored values are already E.164 and are not parsed again on every read.
+            self::Phone => is_string($raw) && preg_match(self::E164, $raw) !== 1 ? (PhoneNumber::tryParse($raw)?->e164() ?? $raw) : $raw,
             default => is_scalar($raw) ? (string) $raw : $raw,
         };
     }

@@ -7,6 +7,12 @@ return [
         'label' => 'Core',
     ],
 
+    'phone' => [
+        'invalid' => 'Enter a phone number like 0803 412 7756',
+        'region' => 'Enter a Nigerian mobile number',
+        'mobile' => 'Enter a mobile number. We cannot send a code to a landline.',
+    ],
+
     'locales' => [
         'en' => 'English',
         'pcm' => 'Nigerian Pidgin',

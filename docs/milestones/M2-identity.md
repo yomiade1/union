@@ -154,7 +154,7 @@ app/Support/Phone/Rules/PhoneNumberRule.php
 **Change**
 - `composer.json`: `propaganistas/laravel-phone` (allowlisted). First run `composer require --dry-run propaganistas/laravel-phone`; it must resolve against Laravel 13 and PHP 8.4. If it does not, **stop** (blocker): do not add `giggsey/libphonenumber-for-php` directly without an ADR.
 - `app/helpers.php`: `phone_display(?string $e164): string`.
-- `app/Support/Settings/SettingType.php`: `Phone` keeps its regex and adds `new PhoneNumberRule(regions: [], mobileOnly: false)`; `cast()` normalises a valid input to E.164 (so `0803 412 7756` is stored as `+2348034127756`).
+- `app/Support/Settings/SettingType.php`: `Phone`'s base rules become `string` and `new PhoneNumberRule(regions: [], mobileOnly: false)` (the E.164 regex is dropped from validation, because `UpdateSetting` validates before it casts and the regex would refuse `0803 412 7756`); `cast()` normalises a valid input to E.164 (so `0803 412 7756` is stored as `+2348034127756`), and leaves a value already in E.164 form unparsed.
 - `modules/Identity/src/Models/User.php`: `phone(): ?PhoneNumber`, `setPhone(PhoneNumber $phone): void` (sets `phone_e164` and `phone_hash` together), `scopeWherePhone(Builder $query, PhoneNumber $phone)` (by `phone_hash`), `routeNotificationForSms(): ?string` (`phone_e164`). `phone_e164` and `phone_hash` stay out of `$fillable`.
 - `modules/Core/lang/en/core.php`: `phone.invalid` "Enter a phone number like 0803 412 7756", `phone.region` "Enter a Nigerian mobile number", `phone.mobile` "Enter a mobile number. We cannot send a code to a landline."
 
@@ -170,7 +170,7 @@ app/Support/Phone/Rules/PhoneNumberRule.php
 **Tests**
 | File | Cases |
 |---|---|
-| `tests/Unit/PhoneNumberTest.php` | each input form above gives the same E.164 · `national()` and `international()` · `masked()` is `0803****756` · a Lagos landline is not mobile · `0803` and `abc` throw · `+447700900123` has region GB · `hash()` equals `Hasher::hash('+2348034127756', 'phone')` and differs from another purpose · `equals` |
+| `tests/Unit/PhoneNumberTest.php` | each input form above gives the same E.164 · `national()` and `international()` · `masked()` is `0803****756` · a Lagos landline (`0201 234 5678`) is not mobile · `0803` and `abc` throw · `+447400123456` has region GB (`+447700900123` is in Ofcom's drama range, which libphonenumber calls invalid) · `hash()` equals `Hasher::hash('+2348034127756', 'phone')` and differs from another purpose · `equals` |
 | `tests/Feature/PhoneNumberRuleTest.php` | Nigerian mobile passes · landline fails with the mobile message · UK number fails with the region message · rubbish fails with the format message |
 | `tests/Feature/PhoneSettingTest.php` | `brand.support_phone` saved as `0803 412 7756` is stored as `+2348034127756` · `+2340000000` rejected |
 | `tests/Feature/PhoneMaskingTest.php` | a log message holding `+2348034127756` and `0803 412 7756` writes masked values |

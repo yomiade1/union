@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Identity\Models;
 
+use App\Support\Phone\PhoneNumber;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecovery;
@@ -15,7 +16,9 @@ use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -36,6 +39,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $email
  * @property Carbon|null $email_verified_at
  * @property string|null $password
+ * @property string|null $phone_e164
+ * @property string|null $phone_hash
  * @property string $locale
  * @property UserStatus $status
  * @property Carbon|null $last_seen_at
@@ -96,6 +101,42 @@ final class User extends Authenticatable implements FilamentUser, HasAppAuthenti
     public function receivesBroadcastNotificationsOn(mixed $notification = null): null
     {
         return null;
+    }
+
+    /**
+     * The member's phone number, or null when none is set.
+     */
+    public function phone(): ?PhoneNumber
+    {
+        return $this->phone_e164 === null ? null : PhoneNumber::fromE164($this->phone_e164);
+    }
+
+    /**
+     * Sets phone_e164 and phone_hash together. Neither is mass assignable.
+     */
+    public function setPhone(PhoneNumber $phone): void
+    {
+        $this->phone_e164 = $phone->e164();
+        $this->phone_hash = $phone->hash();
+    }
+
+    /**
+     * Finds by phone_hash, never by the number itself.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function wherePhone(Builder $query, PhoneNumber $phone): void
+    {
+        $query->where('phone_hash', $phone->hash());
+    }
+
+    /**
+     * The E.164 number for the sms notification channel.
+     */
+    public function routeNotificationForSms(): ?string
+    {
+        return $this->phone_e164;
     }
 
     public function getAppAuthenticationHolderName(): string
