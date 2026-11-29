@@ -357,6 +357,7 @@ return [
                 'brand' => 'Brand',
                 'theme' => 'Theme',
                 'identity_security' => 'Sign-in and security',
+                'messaging_sms' => 'Text messages',
             ],
             'options' => [
                 'en' => 'English',
@@ -372,6 +373,8 @@ return [
                 'auto' => 'Follow the device',
                 'light' => 'Light',
                 'dark' => 'Dark',
+                'fake' => 'Test driver (nothing is sent)',
+                'termii' => 'Termii',
             ],
         ],
         'brand' => [

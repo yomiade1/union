@@ -29,7 +29,8 @@
             "Modules\\Core\\": "modules/Core/src/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
-            "Modules\\Identity\\": "modules/Identity/src/"
+            "Modules\\Identity\\": "modules/Identity/src/",
+            "Modules\\Messaging\\": "modules/Messaging/src/"
         },
         "files": [
             "app/helpers.php"

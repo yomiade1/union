@@ -229,6 +229,12 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `programmes.payouts_enabled` | false | platform |
 | `partners.review_sla_hours` | 48 (working) | platform |
 | `partners.health.pause_below` | 40 | platform |
+| `messaging.sms.driver` | `fake` (`fake`, `termii`; the fake is refused in production) | platform |
+| `messaging.sms.sender_id` | empty (3–11 letters, numbers or spaces) | platform |
+| `messaging.sms.termii.base_url` | `https://api.ng.termii.com` (copy it from the Termii dashboard) | platform |
+| `messaging.sms.termii.api_key`, `messaging.sms.termii.secret_key` | empty (secret) | platform |
+| `messaging.sms.timeout_seconds` | 5 (1–30) | platform |
+| `messaging.sms.daily_cap` | 2000 (1–1000000); sending stops for the day when reached | platform |
 | `messaging.quiet_hours` | 21:00–07:00 | platform |
 | `messaging.max_marketing_per_week` | 3 | platform |
 | `messaging.union_broadcast_approval` | true | platform |

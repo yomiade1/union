@@ -8,10 +8,14 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m2 work). M1 merged to main 2026-11-29 as 053b34d (pull request #3).
-Next: S2.01 SMS channel (Messaging module, fake and Termii drivers, daily cap). Plan: docs/milestones/M2-identity.md,
-  status approved (in advance); ADR-025 to ADR-028 record its decisions. Start with README §1 orient: composer check green
-  before any change (449 tests at the end of M1).
+Next: S2.02 Phone utilities (propaganistas/laravel-phone, dry-run first). Plan: docs/milestones/M2-identity.md,
+  status approved (in advance); ADR-025 to ADR-028 record its decisions. composer check green (485 tests after S2.01).
   Tag m1 on 053b34d is not pushed yet: push it with the M2 close (S2.13 step 7) if nobody has by then.
+M2 notes:
+  S2.01: send text messages only through Modules\Messaging\Sms\SmsSender (or the SendSms job / SmsChannel). Tests get the fake
+    with $this->fakeSms(); TestCase::setUp calls Http::preventStrayRequests(), so test drivers with Http::fake(). Settings
+    messaging.sms.* (group messaging.sms, core.system.manage). Locally `php artisan sms:fake-outbox` prints the fake's messages.
+    SmsSender logs only Mask::phone(to) (+234803****756), never the text.
 M1 notes (still true):
   M1 done and merged; hosted CI did not run (no runner assigned), closed on the fresh-clone gate (449 tests).
   The gate has run in the cloud workspace only: no local (Windows) run yet, Docker mode never run.
@@ -136,11 +140,11 @@ Also found and fixed in the smoke: `ff5d703` the two-factor set-up modal's Next 
 
 Not run: hosted CI (first run is this pull request), Docker mode, the production image build (first build is the hosted `image` job), and any local (Windows) session.
 
-## M2 Identity and organisations — status: approved (in advance), not started
+## M2 Identity and organisations — status: approved (in advance), in progress
 
 | Slice | Status | Date | Ran in | Commit | Tests | Notes |
 |---|---|---|---|---|---|---|
-| S2.01 SMS channel: interface, fake driver, Termii driver, daily cap | todo | | | | | |
+| S2.01 SMS channel: interface, fake driver, Termii driver, daily cap | done | 2026-11-29 | cloud | this commit | 485 | As planned, plus: `SmsSendFailed` (thrown by `SendSms` for a timeout or 5xx so the queue retries with the backoff; `SmsNotConfigured`/`SmsCapReached` fail the job at once), `SmsResult::isRetryable()`, error `no_message_id` (200 without an id), health message `messaging.health.sms.ok` (metrics `balance`, `currency`). Termii checked against developers.termii.com: endpoints, JSON fields, `X-Termii-Signature` (HMAC SHA512 of the body) and the per-account base URL match the plan; differences fixed in the plan: the reply's `message_id_str` is preferred, report statuses are matched without case and include `Message Failed` and `DND Active on Phone Number` (failed); the `dnd` channel must be turned on by Termii for the account. `sms:fake-outbox` prints one line per message (time, masked number, text) instead of a table. Core lang: settings group `messaging_sms` and option labels `fake`, `termii`. Http::preventStrayRequests broke no M1 test. |
 | S2.02 Phone utilities | todo | | | | | |
 | S2.03 Installer SMS test-send step and SMS health check | todo | | | | | |
 | S2.04 Sign-in codes | todo | | | | | |

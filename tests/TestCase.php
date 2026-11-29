@@ -15,9 +15,11 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Modules\Core\Install\InstallState;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\Reauthentication;
+use Modules\Messaging\Sms\Drivers\FakeSmsDriver;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -32,6 +34,20 @@ abstract class TestCase extends BaseTestCase
 
         // Built assets are not needed to render pages, and a fresh clone has none until the build.
         $this->withoutVite();
+
+        // No test talks to the network: drivers are tested with Http::fake().
+        Http::preventStrayRequests();
+
+        // Text messages go to a fake that records them (the default driver is fake too).
+        $this->app->instance(FakeSmsDriver::class, $this->app->make(FakeSmsDriver::class));
+    }
+
+    /**
+     * The fake text message driver every test uses.
+     */
+    protected function fakeSms(): FakeSmsDriver
+    {
+        return $this->app->make(FakeSmsDriver::class);
     }
 
     /**
