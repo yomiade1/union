@@ -135,6 +135,10 @@ it('filters by branch and searches by name', function () {
         ->assertCanSeeTableRecords([$ours, $council]);
 });
 
+it('keeps the search text out of the address bar', function () {
+    expect((new ReflectionProperty(ListApprovals::class, 'tableSearch'))->getAttributes(Livewire\Attributes\Url::class))->toBe([]);
+});
+
 it('counts open items in the navigation badge', function () {
     approvalItem($this, $this->tree['branch']);
     approvalItem($this, $this->tree['council']);

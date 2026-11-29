@@ -23,6 +23,13 @@ final class ListApprovals extends ListRecords
 {
     protected static string $resource = ApprovalResource::class;
 
+    /**
+     * Livewire state only: a name typed in the search box stays out of the address bar.
+     *
+     * @var ?string
+     */
+    public $tableSearch = '';
+
     public function getTitle(): string
     {
         return __('members.approvals.title');

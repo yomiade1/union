@@ -283,6 +283,15 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.card.ready` | Ready to show |
 | `members.card.ready_body` | Codes for the deals you saved. Open one at the till. |
 | `members.union.nav.approvals` | Approvals |
+| `members.union.nav.members` | Members |
+| `members.union.members.columns.*` | Name · Member ID · Branch · Status · Confirmed · Next check |
+| `members.union.members.empty` | No one has joined yet |
+| `members.status.*` | Waiting · Confirmed · Not confirmed · Lapsed · Retired (pending, verified, rejected, lapsed, retired) |
+| `members.union.stats.heading` | Members |
+| `members.union.stats.confirmed` | Confirmed members |
+| `members.union.stats.waiting` | Waiting for you (description `waiting_open` "Open Approvals", a link, for a person who decides) |
+| `members.union.stats.joined_this_month` | Joined this month |
+| `members.union.stats.matched` | Matched your list on their own |
 | `members.approvals.title` | Approvals |
 | `members.approvals.waiting` | :count people are waiting. (1: ":count person is waiting.") |
 | `members.approvals.matched` | :count matched your list and joined on their own. |

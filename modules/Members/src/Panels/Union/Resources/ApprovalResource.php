@@ -288,7 +288,7 @@ final class ApprovalResource extends Resource
     /**
      * @return array<int, string>
      */
-    private static function branchesOf(Organisation $tenant): array
+    public static function branchesOf(Organisation $tenant): array
     {
         return once(function () use ($tenant): array {
             /** @var array<int, string> */

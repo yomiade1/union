@@ -205,8 +205,29 @@ return [
 
     'union' => [
         'nav' => [
+            'members' => 'Members',
             'lists' => 'Member lists',
             'approvals' => 'Approvals',
+        ],
+        'members' => [
+            'one' => 'member',
+            'empty' => 'No one has joined yet',
+            'columns' => [
+                'name' => 'Name',
+                'member_no' => 'Member ID',
+                'branch' => 'Branch',
+                'status' => 'Status',
+                'confirmed' => 'Confirmed',
+                'recheck' => 'Next check',
+            ],
+        ],
+        'stats' => [
+            'heading' => 'Members',
+            'confirmed' => 'Confirmed members',
+            'waiting' => 'Waiting for you',
+            'waiting_open' => 'Open Approvals',
+            'joined_this_month' => 'Joined this month',
+            'matched' => 'Matched your list on their own',
         ],
         'title' => 'Which union are you in?',
         'search' => 'Search for your union',
@@ -235,6 +256,14 @@ return [
             'missing_name_long' => 'Union name must be 150 characters or fewer',
             'missing_state' => 'Choose a state from the list',
         ],
+    ],
+
+    'status' => [
+        'pending' => 'Waiting',
+        'verified' => 'Confirmed',
+        'rejected' => 'Not confirmed',
+        'lapsed' => 'Lapsed',
+        'retired' => 'Retired',
     ],
 
     'approvals' => [

@@ -8,6 +8,8 @@ use Modules\Members\Jobs\RemindListReupload;
 use Modules\Members\MembersServiceProvider;
 use Modules\Members\Panels\Union\Resources\ApprovalResource;
 use Modules\Members\Panels\Union\Resources\MemberListResource;
+use Modules\Members\Panels\Union\Resources\MemberResource;
+use Modules\Members\Panels\Union\Widgets\MembershipStats;
 use Modules\Members\Settings\Schema;
 
 return [
@@ -19,7 +21,8 @@ return [
     'can_disable' => false,
     'providers' => [MembersServiceProvider::class],
     'routes' => ['web' => 'routes/web.php', 'union' => 'routes/union.php'],
-    'panels' => ['union' => [MemberListResource::class, ApprovalResource::class]],
+    'panels' => ['union' => [MemberResource::class, MemberListResource::class, ApprovalResource::class]],
+    'widgets' => ['union' => [MembershipStats::class]],
     'settings' => Schema::class,
     'permissions' => [
         'members.settings.manage',
@@ -51,7 +54,7 @@ return [
         'members.welcome', 'members.home', 'members.deals', 'members.card', 'members.wallet', 'members.me',
         'members.join.union', 'members.join.prove', 'members.join.payslip', 'members.join.consent',
         'members.join.pending', 'members.join.rejected', 'members.join.done', 'members.contact',
-        'members.union.lists', 'members.union.lists.upload', 'members.union.lists.map',
+        'members.union.members', 'members.union.lists', 'members.union.lists.upload', 'members.union.lists.map',
         'members.union.lists.report', 'members.union.approvals', 'members.union.approvals.review',
     ],
 ];

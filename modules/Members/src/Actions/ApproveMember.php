@@ -20,6 +20,7 @@ use Modules\Members\Exceptions\ProofRefused;
 use Modules\Members\Models\Member;
 use Modules\Members\Models\MemberVerification;
 use Modules\Members\Notifications\MemberVerifiedNotice;
+use Modules\Members\Support\MembershipCounts;
 use Modules\Orgs\Models\Organisation;
 use Modules\Orgs\Scopes\OrgScope;
 use Modules\Orgs\Support\OrgAccess;
@@ -84,8 +85,10 @@ final readonly class ApproveMember
             ]);
 
             $memberId = $member->id;
-            DB::afterCommit(function () use ($memberId): void {
+            $organisationId = $member->organisation_id;
+            DB::afterCommit(function () use ($memberId, $organisationId): void {
                 MemberVerified::dispatch($memberId);
+                ApproveMember::forgetCounts($organisationId);
                 Member::query()->withoutGlobalScope(OrgScope::class)->with('user')->find($memberId)?->user?->notify(new MemberVerifiedNotice($memberId));
             });
 
@@ -93,6 +96,17 @@ final readonly class ApproveMember
         });
 
         return $member;
+    }
+
+    /**
+     * Forgets the dashboard figures of the member's organisation and those above it (after commit).
+     */
+    public static function forgetCounts(int $organisationId): void
+    {
+        $organisation = Organisation::unscoped()->find($organisationId);
+        if ($organisation instanceof Organisation) {
+            app(MembershipCounts::class)->forget($organisation);
+        }
     }
 
     /**
