@@ -38,7 +38,7 @@ State: S1.11 done. composer check is green (259 tests).
 Notes: S1.01 ran in native mode only; docker mode is written but not yet run.
   composer platform php is 8.4.1, not 8.4.0 (see S1.01 notes).
   Cloud: setup-env builds the phpstan/phpstan zip from git into Composer's cache (Environment notes).
-  Local .env: setup-env leaves HASH_KEY empty, and local sign-in then fails with "HASH_KEY is not set" (generate one by hand for now).
+  Local .env: setup-env generates a random base64 HASH_KEY when .env has it empty (never replaces a value; .env.testing keeps its fixed key).
 ```
 
 ## M1 Foundation — status: approved, in progress

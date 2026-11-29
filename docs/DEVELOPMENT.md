@@ -28,7 +28,7 @@ Three scripts hide the difference. They are created in M1 S1.01.
 
 | Script | What it does |
 |---|---|
-| `bash scripts/setup-env.sh` | Gets this environment ready. Safe to run any number of times. Turns on the git hooks. Starts or installs services. Creates the `app` and `app_test` databases. Copies `.env.example` to `.env` and `.env.testing.example` to `.env.testing` if they are missing, with a new app key each. Runs the doctor. |
+| `bash scripts/setup-env.sh` | Gets this environment ready. Safe to run any number of times. Turns on the git hooks. Starts or installs services. Creates the `app` and `app_test` databases. Copies `.env.example` to `.env` and `.env.testing.example` to `.env.testing` if they are missing, with a new app key each. Fills an empty `HASH_KEY` in `.env` with a random one (never replaces a value). Runs the doctor. |
 | `scripts/run.sh <command>` | Runs a command where PHP lives: in the `app` container when Docker is in use, directly otherwise. Example: `scripts/run.sh composer check`. |
 | `bash scripts/doctor.sh` | Checks versions, extensions and services. Prints one pass or fail line per check. |
 

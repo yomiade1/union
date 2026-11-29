@@ -323,6 +323,18 @@ if [ -f .env.example ] && [ ! -f .env ]; then
   cp .env.example .env
   run php artisan key:generate --ansi
 fi
+# HASH_KEY: generated once when .env has it empty; an existing value is never
+# replaced. .env.testing keeps the fixed test key from .env.testing.example.
+if [ -f .env ] && grep -qE '^HASH_KEY=[[:space:]]*$' .env; then
+  step "HASH_KEY in .env"
+  hash_key="$(run php -r 'echo "base64:".base64_encode(random_bytes(32));')"
+  case "$hash_key" in
+    base64:?*) ;;
+    *) fail "could not generate HASH_KEY" ;;
+  esac
+  sed -i -E "s|^HASH_KEY=[[:space:]]*$|HASH_KEY=${hash_key}|" .env
+  echo "    generated"
+fi
 if [ -f .env.testing.example ] && [ ! -f .env.testing ]; then
   step ".env.testing from .env.testing.example"
   cp .env.testing.example .env.testing
