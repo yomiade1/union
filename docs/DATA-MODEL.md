@@ -18,24 +18,25 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 
 | Table | Key columns |
 |---|---|
-| `settings` | key, scope_type (platform, union, council, branch), scope_id, value jsonb (sensitive values as `{"enc": …}`), locked, version, updated_by (users, null on delete), orphaned_at. Unique (key, scope_type, scope_id) NULLS NOT DISTINCT. |
-| `setting_revisions` | setting_id, value jsonb, changed_by (users, null on delete), created_at |
-| `modules` | name, enabled, version, installed_at |
-| `feature_flags` | Pennant's `features` table (name, scope, value). The rule an owner sets for a flag (module default, on, off, or chosen users) is the row with scope `__rule`; other rows are values Pennant stored and are cleared when the rule changes. |
+| `settings` | key, scope_type (platform, union, council, branch), scope_id, value jsonb (sensitive values as `{"enc": …}`), locked (bool, default false), version, updated_by (users, null on delete), orphaned_at (set by `settings:sync` when no module declares the key any more). Unique (key, scope_type, scope_id) NULLS NOT DISTINCT. |
+| `setting_revisions` | setting_id (cascade on delete), value jsonb, version, changed_by (users, null on delete), created_at |
+| `modules` | name (unique), enabled (default true), version, installed_at. One row per module, written by `platform:sync`; the admin toggle flips `enabled`. |
+| `features` | Pennant's table (name, scope, value). The rule an owner sets for a flag (module default, on, off, or chosen users) is the row with scope `__rule`; other rows are values Pennant stored and are cleared when the rule changes. |
 | `translations` | locale, key (full key `group.item`, unique with locale), value, status (draft, reviewed; text + check), updated_by. Overrides lang files; cached per locale and group. |
 | `media` | ulid, disk, path, mime, size, width, height, variants jsonb, owner_type, owner_id, purpose, visibility, expires_at |
-| `audit_logs` | ulid, actor_id (users, restrict on delete), actor_label, action, subject_type, subject_id, before jsonb, after jsonb, meta jsonb, organisation_id, ip inet, ua, created_at, prev_hash, hash. `subject_type` and `subject_id` are nullable text (a model's morph class and key, or a name such as `module` / `Blog`). Append only (trigger refuses UPDATE, and DELETE or TRUNCATE unless `app.audit_purge` is `on`), hash-chained. |
-| `help_keys` | key, module, surface, description, last_seen_at |
+| `audit_logs` | ulid, actor_id (users, restrict on delete), actor_label, action, subject_type, subject_id, before jsonb, after jsonb, meta jsonb, organisation_id, ip inet, ua, created_at (timestamptz, microseconds), prev_hash, hash (both char(64), SHA-256 hex; `hash` covers `prev_hash` and the row's canonical JSON, checked by `audit:verify`). `subject_type` and `subject_id` are nullable text (a model's morph class and key, or a name such as `module` / `Blog`). Append only (trigger refuses UPDATE, and DELETE or TRUNCATE unless `app.audit_purge` is `on`), hash-chained. |
+| `help_keys` | key (unique), module, surface, description, last_seen_at. Written from manifest `help_keys` by `platform:sync`. |
 | `field_definitions` | entity, key, label (lang key), type, options jsonb, rules jsonb, visibility (who can see/edit), sort, organisation_id (null = platform) |
 | `taxonomies`, `terms` | taxonomy (category, tag, partner_type…), term name per locale jsonb, slug, parent_id, sort, icon |
 | `system_errors` | fingerprint (unique; sha1 of class, file and line, or of class and a group key for `CspViolation`), class, message (masked, 1,000 chars), file, line, count, first_seen_at, last_seen_at, resolved_at, reopened_at (set when a resolved group happens again; feeds the digest), sample jsonb (masked, last occurrence) |
+| `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `password_reset_tokens` | Laravel defaults. Cache and queues run on Valkey in production; the tables are there for the database drivers. |
 | `upgrade_tasks` | name, status, progress, log, started_by |
 
 ## Identity
 
 | Table | Key columns |
 |---|---|
-| `users` | ulid, type (staff, member, partner, union; text + check), name, phone_e164 (unique, nullable for staff), phone_hash, email (nullable, unique), email_verified_at, password (nullable for phone-only members), locale, status (invited, active, suspended, deleted; text + check), app_pin_hash (nullable), theme (auto, light, dark), app_authentication_secret 🔒, app_authentication_recovery_codes 🔒, last_seen_at, deleted_at |
+| `users` | ulid, type (staff, member, partner, union; text + check), name, phone_e164 (unique, nullable for staff), phone_hash, email (nullable, unique), email_verified_at, password (nullable for phone-only members), locale, status (invited, active, suspended, deleted; text + check), app_pin_hash (nullable), theme (auto, light, dark), app_authentication_secret 🔒, app_authentication_recovery_codes 🔒 (staff MFA: TOTP secret and recovery codes, Filament app authentication; required for staff), remember_token, last_seen_at, deleted_at. Index (type, status). |
 | `devices` | user_id, device_hash, label (from `ua`, such as "Tecno Spark"), trusted_until, last_seen_at, last_ip inet, last_place, signed_out_at. One row per browser a user has signed in on. |
 | `sign_in_codes` | user_id or phone_hash, code_hash, channel (sms, whatsapp, email), attempts, expires_at, used_at |
 | `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions` | spatie/laravel-permission, with `organisation_id` team scoping. `organisation_id` is nullable (null = platform-wide); the pivots use a unique index with NULLS NOT DISTINCT instead of the package's composite primary key. |

@@ -54,13 +54,12 @@ It is one Laravel application. It serves:
 ```bash
 git clone <repo> platform && cd platform
 bash scripts/setup-env.sh           # services, PHP, Node, .env, git hooks (safe to repeat)
-scripts/run.sh composer setup       # install, key, migrate, seed
-scripts/run.sh composer dev         # serve, queue, vite, logs
+scripts/run.sh composer setup       # .env, key, migrate, seed
+scripts/run.sh php artisan platform:sync
+scripts/run.sh composer dev         # serve, queue worker, vite
 ```
 
-Open `http://localhost:8000/install` to run the setup wizard. It creates the platform owner and sets the brand.
-
-`scripts/setup-env.sh` and `scripts/run.sh` arrive with milestone 1, slice S1.01. Until then the repo holds docs only. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+Set `INSTALL_TOKEN` in `.env`, then open `http://localhost:8000/install` to run the setup wizard. It asks for that token, creates the platform owner and sets the brand. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Glossary
 

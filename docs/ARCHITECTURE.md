@@ -33,7 +33,7 @@ Each surface is a route group with its own middleware. Hosts are settings, so th
 | Admin | `admin.example.ng` | Filament panel `admin`, `2fa`, optional IP allowlist |
 | Partner API | `api.example.ng/partner/v1` | `auth:sanctum`, scopes, rate limit, idempotency |
 | Webhooks in | `api.example.ng/hooks/{provider}` | Signature check per driver |
-| Installer | `/install` | Only while not installed |
+| Installer | `/install` | `EnsureInstalled`: every other page redirects here until set up; needs `INSTALL_TOKEN`; 404 once installed |
 
 Members, family members, partner staff, union admins and platform staff are all `users`, told apart by role and organisation membership. One person can hold several roles (a teacher who is also a branch admin) and switch context.
 
@@ -148,7 +148,7 @@ Scheduled (examples): close due group buys (5 min), retry stuck orders (2 min), 
 
 | What | How | Bust on |
 |---|---|---|
-| Settings, theme, translations, menus | Valkey, forever, tagged | Save in admin |
+| Settings, theme, translations, menus | Valkey, forever. Settings per key and scope, with a per-key index of cached scopes (no cache tags); theme CSS by a hash of its values; translations per locale and group. | Save in admin (`UpdateSetting`, `RevertSetting`, `SaveTranslation`) |
 | Module manifests, routes, config, views | Laravel caches, built at deploy | Deploy |
 | Public pages (anonymous) | Full HTML in Valkey plus `Cache-Control` for Cloudflare, tagged by page and block | Page or block publish |
 | Deals list per audience | 5 minutes, keyed by union and branch | Offer change |
@@ -181,7 +181,7 @@ Webhook → `InboundMessage` → flow engine. Flows are small state machines def
 
 ## 15. Observability
 
-- JSON logs to stdout (Coolify collects them). Personal data is masked by a log processor.
+- JSON logs to stderr in production (Coolify collects them). Personal data is masked by a log processor (`App\Support\Security\Mask`).
 - Health endpoint `/up` for Coolify. Detailed health page in admin.
 - Errors: logged, grouped by fingerprint in a `system_errors` table, shown in admin, with a daily email digest to owners. External error tracking can be added by ADR.
 - Health checks (`Modules\Core\Health`): database, cache, queue and scheduler heartbeats, Horizon, disk, failed jobs, error groups, mail. `/up` runs the database and cache checks only. Horizon's own dashboard is gated but not linked (ADR-024).
@@ -204,6 +204,6 @@ These keep the app able to grow from one server to many without rewrites.
 
 ## 17. Updates without a terminal
 
-- Coolify builds on a push to `main` or on a milestone tag, as configured (during the build: tags, see [DEPLOYMENT.md](DEPLOYMENT.md) §7). Deploy runs `php artisan migrate --force`, cache warm-up and `horizon:terminate` automatically.
+- Coolify builds on a push to `main` or on a milestone tag, as configured (during the build: tags, see [DEPLOYMENT.md](DEPLOYMENT.md) §7). When the `web` container starts, the base image runs `php artisan migrate --force`, then `docker/entrypoint.d/60-platform-sync.sh` runs `platform:sync` and `optimize`. The old worker stops gracefully (Horizon, `stop_grace_period` 60 s) and the new one starts on the new image ([DEPLOYMENT.md](DEPLOYMENT.md) §3).
 - The admin panel shows the running version, pending migrations (should be none) and the changelog.
 - Data changes that need a one-off script ship as queued "upgrade tasks" that an owner starts from the admin panel and can watch.
