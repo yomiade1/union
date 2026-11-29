@@ -6,6 +6,7 @@ use Modules\Members\Events\MemberRejected;
 use Modules\Members\Events\MemberVerified;
 use Modules\Members\Jobs\RemindListReupload;
 use Modules\Members\MembersServiceProvider;
+use Modules\Members\Panels\Union\Resources\ApprovalResource;
 use Modules\Members\Panels\Union\Resources\MemberListResource;
 use Modules\Members\Settings\Schema;
 
@@ -18,7 +19,7 @@ return [
     'can_disable' => false,
     'providers' => [MembersServiceProvider::class],
     'routes' => ['web' => 'routes/web.php', 'union' => 'routes/union.php'],
-    'panels' => ['union' => [MemberListResource::class]],
+    'panels' => ['union' => [MemberListResource::class, ApprovalResource::class]],
     'settings' => Schema::class,
     'permissions' => [
         'members.settings.manage',
@@ -51,6 +52,6 @@ return [
         'members.join.union', 'members.join.prove', 'members.join.payslip', 'members.join.consent',
         'members.join.pending', 'members.join.rejected', 'members.join.done', 'members.contact',
         'members.union.lists', 'members.union.lists.upload', 'members.union.lists.map',
-        'members.union.lists.report',
+        'members.union.lists.report', 'members.union.approvals', 'members.union.approvals.review',
     ],
 ];

@@ -216,7 +216,7 @@ return [
         'dashboard' => [
             'nav' => 'Overview',
             'type_in_state' => ':type in :state',
-            'empty' => 'Your dashboard fills up as members join. Member approvals start here in the next update.',
+            'empty_members' => 'Your dashboard fills up as members join.',
         ],
         'settings' => [
             'nav' => 'Settings',

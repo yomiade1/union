@@ -282,6 +282,35 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.card.show` | Show this when a shop or your union asks for your member card. |
 | `members.card.ready` | Ready to show |
 | `members.card.ready_body` | Codes for the deals you saved. Open one at the till. |
+| `members.union.nav.approvals` | Approvals |
+| `members.approvals.title` | Approvals |
+| `members.approvals.waiting` | :count people are waiting. (1: ":count person is waiting.") |
+| `members.approvals.matched` | :count matched your list and joined on their own. |
+| `members.approvals.private` | Only you and other admins of your union can see these details. Payslip photos are deleted :days days after you decide. |
+| `members.approvals.empty` | Nobody is waiting for you. |
+| `members.approvals.columns.*` | Name, Staff number, Branch, Sent, Why it needs you, Waiting |
+| `members.approvals.method.list_match`, `.payslip` | Staff number, Payslip photo (`.recheck` "Yearly check", `.manual` "Added by your union") |
+| `members.approvals.reasons.surname` | Surname spelt “:list” on list (surname_close and surname_mismatch) |
+| `members.approvals.reasons.*` | First name differs; Branch on list: :branch; Number not on list; No member list yet; Number used by another member; Retired on list; Photo to check; Yearly check; Not on your new list (filter labels: `surname_close` "Surname spelt a little differently", `surname_mismatch` "Surname differs", `branch_any` "Branch differs") |
+| `members.approvals.approve_selected`, `.reject_selected`, `.review` | Approve selected, Reject selected, Review |
+| `members.approvals.approve_confirm` | Approve :count people? We'll text each of them. (1: "Approve :count person? We'll text them.") |
+| `members.approvals.reject_heading` | Reject :count people? (1: "Reject :count person?") |
+| `members.approvals.reject_body` | We text each person the reason. They can try again with different details. |
+| `members.approvals.reason` | Reason |
+| `members.approvals.reject_reasons.*` | Not on our member list, Details do not match, Payslip photo is not clear, No longer a member |
+| `members.approvals.note` | Note to the person (optional) |
+| `members.approvals.reject_button` | Reject :count people (1: "Reject :count person") |
+| `members.approvals.keep_waiting` | Keep waiting |
+| `members.approvals.too_many` | Choose :max people or fewer at a time. |
+| `members.approvals.approved` | :count members approved. We have sent each of them a text. (1: ":count member approved. We have sent them a text.") |
+| `members.approvals.rejected` | :count people rejected. We have sent each of them a text. (1: ":count person rejected. We have sent them a text.") |
+| `members.approvals.skipped` | :count could not be changed. Open them to see why. |
+| `members.approvals.approve`, `.approve_one`, `.approve_retired`, `.reject` | Approve; Approve this person? We'll text them.; Approve as retired; Reject |
+| `members.approvals.decided_already` | Someone has already decided this. |
+| `members.approvals.number_in_use` | Another member already uses this staff number. |
+| `members.approvals.typed` | Staff number they typed |
+| `members.approvals.compare` | What they sent next to your list (columns `they_sent` "What they sent", `your_list` "Your list"; `same` "Same") |
+| `members.approvals.payslip_alt` | Payslip photo from :name |
 | `members.home.hello` | Hello, :name |
 | `members.home.hello_anon` | Hello |
 | `members.home.empty` | Your savings show here once you start using deals. |
@@ -391,7 +420,7 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `orgs.agreement.confirm` | I accept the union agreement for :union |
 | `orgs.agreement.button` | Accept and continue |
 | `orgs.agreement.waiting` | An admin of :union needs to accept the agreement first. |
-| `orgs.union.dashboard.empty` | Your dashboard fills up as members join. Member approvals start here in the next update. |
+| `orgs.union.dashboard.empty_members` | Your dashboard fills up as members join. |
 
 The rest of the form labels, hints and errors, and the review screen copy, are in `modules/Orgs/lang/en/orgs.php` (`orgs.apply.*`, `orgs.applications.*`, `orgs.mail.*`).
 
