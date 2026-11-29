@@ -20,9 +20,9 @@ final class CoreServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(SettingsRegistry::class, fn (Application $app): SettingsRegistry => new SettingsRegistry(
-            $app->make(ModuleRegistry::class),
-        ));
+        // Definitions come from the modules known at boot (the registry is already built by then).
+        $modules = $this->app->make(ModuleRegistry::class);
+        $this->app->singleton(SettingsRegistry::class, fn (): SettingsRegistry => new SettingsRegistry($modules));
 
         $this->app->singleton(SettingsRepository::class, fn (Application $app): SettingsRepository => new SettingsRepository(
             $app->make(SettingsRegistry::class),

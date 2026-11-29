@@ -7,6 +7,10 @@ return [
         'label' => 'Core',
     ],
 
+    'errors' => [
+        'too_many_tries' => "{1} You've tried too many times. Wait 1 minute, then try again.|[2,*] You've tried too many times. Wait :count minutes, then try again.",
+    ],
+
     'settings' => [
         'core_installed_at' => 'Date set up',
         'core_locales' => 'Languages people can choose',

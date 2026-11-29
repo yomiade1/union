@@ -17,4 +17,6 @@ interface AuditAction
     public const string MODULE_DISABLED = 'core.module.disabled';
 
     public const string SETTING_UPDATED = 'core.setting.updated';
+
+    public const string ADMIN_ACCESS_BLOCKED = 'core.admin_access.blocked';
 }
