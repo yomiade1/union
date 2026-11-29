@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Members;
 
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Modules\Members\Models\Member;
+use Modules\Members\Policies\MemberPolicy;
 
 /**
  * Bindings for the Members module. Routes, views, translations, listeners
@@ -14,5 +17,8 @@ final class MembersServiceProvider extends ServiceProvider
 {
     public function register(): void {}
 
-    public function boot(): void {}
+    public function boot(): void
+    {
+        Gate::policy(Member::class, MemberPolicy::class);
+    }
 }

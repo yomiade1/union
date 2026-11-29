@@ -63,7 +63,8 @@ it('seeds the default roles', function () {
         ->and($admin->hasPermissionTo('identity.roles.manage'))->toBeFalse()
         ->and($admin->hasPermissionTo('core.system.manage'))->toBeFalse()
         ->and($admin->hasPermissionTo('core.modules.manage'))->toBeFalse()
-        ->and($compliance->permissions->pluck('name')->sort()->values()->all())->toBe(['core.admin.access', 'core.audit.view'])
+        // S3.02 adds members.data_requests.manage to Compliance (M3 plan, names table).
+        ->and($compliance->permissions->pluck('name')->sort()->values()->all())->toBe(['core.admin.access', 'core.audit.view', 'members.data_requests.manage'])
         ->and(Role::query()->where('context', 'platform')->pluck('name')->sort()->values()->all())
         ->toBe(['Admin', 'Compliance', 'Content editor', 'Finance', 'Owner', 'Support advisor', 'Support lead'])
         // S2.09: the organisation roles (ADR-028).

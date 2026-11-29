@@ -411,6 +411,7 @@ return [
                 'orgs_applications' => 'Union applications',
                 'orgs_union_agreement' => 'Union agreement',
                 'orgs_union_search' => 'Union search',
+                'members_membership' => 'Membership',
                 'brand' => 'Brand',
                 'theme' => 'Theme',
                 'identity_security' => 'Sign-in and security',

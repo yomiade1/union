@@ -28,6 +28,19 @@ return [
         'have_account' => 'I already have an account',
     ],
 
+    'permissions' => [
+        'settings_manage' => 'change member settings',
+        'data_requests_manage' => 'handle members\' data requests',
+        'members_view' => 'see members',
+        'approvals_manage' => 'approve and reject members',
+        'lists_manage' => 'upload member lists',
+    ],
+
+    'settings' => [
+        'members_recheck_months' => 'Months between membership re-checks (0 for never)',
+        'members_retired_access' => 'Retired members keep member access',
+    ],
+
     'union' => [
         'title' => 'Which union are you in?',
         'search' => 'Search for your union',

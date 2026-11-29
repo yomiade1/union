@@ -25,6 +25,8 @@ use Modules\Identity\Actions\SignInMember;
 use Modules\Identity\Enums\RoleContext;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\Reauthentication;
+use Modules\Members\Enums\MemberStatus;
+use Modules\Members\Models\Member;
 use Modules\Messaging\Sms\Drivers\FakeSmsDriver;
 use Modules\Orgs\Actions\CreateOrganisation;
 use Modules\Orgs\Data\OrganisationData;
@@ -38,6 +40,11 @@ use Tests\Concerns\OrgScopeAssertions;
 abstract class TestCase extends BaseTestCase
 {
     use OrgScopeAssertions;
+
+    /** The tree joinedMember() uses when no organisation is given (made once per test). */
+    private ?Organisation $joinBranch = null;
+
+    private int $joinPhones = 0;
 
     protected function setUp(): void
     {
@@ -260,5 +267,42 @@ abstract class TestCase extends BaseTestCase
             'other_union' => $otherUnion,
             'other_branch' => $otherBranch,
         ];
+    }
+
+    /**
+     * A member-type user with a `members` row in $branch (any organisation: a branch, or a
+     * union with no branches), with the given status. Without $branch, the LASUTH branch of
+     * organisationTree() (made once per test). Each call makes a new user with its own phone.
+     *
+     * @param  array<string, mixed>  $attributes  members columns
+     */
+    protected function joinedMember(string $status = 'verified', ?Organisation $branch = null, array $attributes = []): Member
+    {
+        $branch ??= $this->joinBranch ??= $this->organisationTree()['branch'];
+        $status = MemberStatus::from($status);
+
+        $user = $this->member(['phone_e164' => sprintf('+23480355%05d', ++$this->joinPhones), 'name' => fake()->name()]);
+        $confirmed = in_array($status, [MemberStatus::Verified, MemberStatus::Retired, MemberStatus::Lapsed], true);
+
+        return Member::factory()->create([
+            'user_id' => $user->id,
+            'organisation_id' => $branch->id,
+            'union_id' => $branch->union()?->id,
+            'status' => $status,
+            'verified_at' => $confirmed ? now() : null,
+            'verified_method' => $confirmed ? 'list_match' : null,
+            ...$attributes,
+        ]);
+    }
+
+    /**
+     * joinedMember(), then signed in as that member through asMember().
+     */
+    protected function asJoinedMember(string $status = 'verified', ?Organisation $branch = null): Member
+    {
+        $member = $this->joinedMember($status, $branch);
+        $this->asMember($member->user()->firstOrFail());
+
+        return $member;
     }
 }

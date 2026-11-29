@@ -9,8 +9,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Modules\Identity\Models\User;
 use Modules\Members\Actions\SuggestUnion;
+use Modules\Members\Enums\MemberStanding;
 use Modules\Members\Support\JoinSession;
+use Modules\Members\Support\MemberAccess;
 use Modules\Orgs\Models\Organisation;
 use Modules\Orgs\Support\NigerianStates;
 use Modules\Orgs\Support\UnionSearch;
@@ -33,6 +36,10 @@ final class UnionController
 
     public function show(Request $request): View|RedirectResponse
     {
+        if (self::alreadyJoined($request)) {
+            return redirect()->route('members.home');
+        }
+
         if ($request->boolean('change')) {
             $this->join->forget($request);
 
@@ -58,6 +65,10 @@ final class UnionController
 
     public function choose(Request $request): RedirectResponse
     {
+        if (self::alreadyJoined($request)) {
+            return redirect()->route('members.home');
+        }
+
         $ulid = $request->string('union')->toString();
         $union = $this->search->find($ulid);
 
@@ -75,6 +86,10 @@ final class UnionController
 
     public function branch(Request $request): RedirectResponse
     {
+        if (self::alreadyJoined($request)) {
+            return redirect()->route('members.home');
+        }
+
         $union = $this->join->union($request);
         if ($union === null) {
             return redirect()->route('members.join.union');
@@ -90,6 +105,17 @@ final class UnionController
         }
 
         return redirect(self::NEXT);
+    }
+
+    /**
+     * A person whose union is checking them, or who is already confirmed, does not join again.
+     */
+    private static function alreadyJoined(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $user instanceof User
+            && in_array(MemberAccess::standing($user), [MemberStanding::Pending, MemberStanding::Verified], true);
     }
 
     public function missing(Request $request, SuggestUnion $suggest): RedirectResponse

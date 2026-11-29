@@ -216,3 +216,20 @@ it('sends member pages no-store', function () {
 
     expect($this->get('/app/join/union')->headers->get('Cache-Control'))->toContain('no-store');
 });
+
+it('sends a person who is pending or confirmed to the app', function (string $status) {
+    $tree = pickerTree();
+    $this->asJoinedMember($status, $tree['ikeja']);
+
+    $this->get('/app/join/union')->assertRedirect(route('members.home'));
+    $this->post('/app/join/union', ['union' => $tree['union']->ulid])->assertRedirect(route('members.home'));
+    $this->post('/app/join/branch', [])->assertRedirect(route('members.home'));
+    expect(session(JoinSession::KEY))->toBeNull();
+})->with(['pending', 'verified']);
+
+it('lets a person who was rejected or lapsed choose again', function (string $status) {
+    $tree = pickerTree();
+    $this->asJoinedMember($status, $tree['ikeja']);
+
+    $this->get('/app/join/union')->assertOk()->assertSee('Which union are you in?');
+})->with(['rejected', 'lapsed']);

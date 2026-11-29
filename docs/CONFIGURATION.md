@@ -219,8 +219,8 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `members.verification.auto_approve` | list_match | union |
 | `members.verification.payslip_enabled` | true | union |
 | `members.verification.payslip_retention_days` | 30 | platform |
-| `members.recheck_months` | 12 | union |
-| `members.retired_access` | true | union |
+| `members.recheck_months` | 12 (0–60; 0 = never). Platform and union, lockable at the platform (S3.02) | union |
+| `members.retired_access` | true: retired members keep member access; off, they count as lapsed. Platform and union, lockable at the platform (S3.02) | union |
 | `members.referral_reward_kobo` | 20000 | platform |
 | `members.family_max` | 4 | union |
 | `identity.app_pin_enabled` | true (members may turn on an app PIN; off hides the row, 404s the PIN routes and never asks) | platform |

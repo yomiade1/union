@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Members\Settings;
+
+use App\Support\Settings\SettingDefinition;
+use App\Support\Settings\SettingsSchema;
+use App\Support\Settings\SettingType;
+
+/**
+ * Members settings (M3). Union-level values are set at the platform or by a union
+ * and can be locked at the platform. Later slices add their groups here.
+ */
+final class Schema implements SettingsSchema
+{
+    public const array UNION_LEVELS = ['platform', 'union'];
+
+    public static function definitions(): array
+    {
+        return [
+            // Months between membership re-checks; 0 = never (S3.16).
+            self::make('members.recheck_months', 'members.membership')->type(SettingType::Integer)->default(12)
+                ->rules(['min:0', 'max:60'])->scopes(self::UNION_LEVELS)->lockable(),
+            // Whether retired members keep member access.
+            self::make('members.retired_access', 'members.membership')->type(SettingType::Boolean)->default(true)
+                ->scopes(self::UNION_LEVELS)->lockable(),
+        ];
+    }
+
+    private static function make(string $key, string $group): SettingDefinition
+    {
+        return SettingDefinition::make($key)
+            ->group($group)
+            ->label('members.settings.'.str_replace('.', '_', $key))
+            ->permission('members.settings.manage');
+    }
+}

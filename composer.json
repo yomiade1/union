@@ -35,7 +35,8 @@
             "Modules\\Orgs\\": "modules/Orgs/src/",
             "Modules\\Orgs\\Database\\Factories\\": "modules/Orgs/database/factories/",
             "Modules\\Orgs\\Database\\Seeders\\": "modules/Orgs/database/seeders/",
-            "Modules\\Members\\": "modules/Members/src/"
+            "Modules\\Members\\": "modules/Members/src/",
+            "Modules\\Members\\Database\\Factories\\": "modules/Members/database/factories/"
         },
         "files": [
             "app/helpers.php"

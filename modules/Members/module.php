@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Modules\Members\MembersServiceProvider;
+use Modules\Members\Settings\Schema;
 
 return [
     'name' => 'Members',
@@ -13,7 +14,21 @@ return [
     'can_disable' => false,
     'providers' => [MembersServiceProvider::class],
     'routes' => ['web' => 'routes/web.php'],
-    'permissions' => [],
+    'settings' => Schema::class,
+    'permissions' => [
+        'members.settings.manage',
+        'members.data_requests.manage',
+        'members.members.view',
+        'members.approvals.manage',
+        'members.lists.manage',
+    ],
+    // Permissions an organisation role (Union admin, Branch admin) may hold (ADR-028).
+    'org_permissions' => [
+        'members.members.view',
+        'members.approvals.manage',
+        'members.lists.manage',
+        'members.settings.manage',
+    ],
     'notifications' => ['members.union_suggested'],
     'help_keys' => [
         'members.welcome', 'members.home', 'members.deals', 'members.card', 'members.wallet', 'members.me',
