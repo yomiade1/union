@@ -140,6 +140,22 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
+     * Signs in as a union account holding orgs.portal.access and orgs.dashboard.view (plus $permissions)
+     * at $org, and makes the union panel current with $org as the tenant.
+     *
+     * @param  list<string>  $permissions
+     */
+    protected function asUnionAdmin(Organisation $org, array $permissions = []): User
+    {
+        $user = $this->orgUser($org, array_values(array_unique(['orgs.portal.access', 'orgs.dashboard.view', ...$permissions])));
+        $this->actingAs($user);
+        Filament::setCurrentPanel(Filament::getPanel('union'));
+        Filament::setTenant($org);
+
+        return $user;
+    }
+
+    /**
      * An active member with a phone number (0803 412 7756 unless $attributes has another phone_e164).
      *
      * @param  array<string, mixed>  $attributes

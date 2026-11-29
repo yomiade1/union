@@ -29,7 +29,7 @@ Each surface is a route group with its own middleware. Hosts are settings, so th
 | Public site, union pages, help centre | `example.ng` | `web`, page cache |
 | Member app | main host, paths `/app/*` (own host later) | `web`, `member-app` (`auth`, `member`; S2.06 adds `member.restore` and `member.device`), `verified.member` (where needed). Sign-in at `/sign-in` and `/sign-in/code` (`guest`). |
 | Partner portal | `partners.example.ng` | Filament panel `partner`, `2fa` for owners |
-| Union portal | `unions.example.ng` | Filament panel `union`, org scope |
+| Union portal | `/union` on the main host, or the host in `core.hosts.union` | Filament panel `union` (M2 S2.10, `App\Providers\Filament\UnionPanelProvider`): the same sign-in (email, password, required authenticator app), CSP-safe scope script and security middleware as admin (`Concerns\SharedPanelSetup`), without the admin IP allowlist. Tenant `Organisation` by `ulid` (`/union/{ulid}`), chosen with Filament's organisation switcher; the list is `OrgAccess::organisationsFor()` and every request checks `OrgAccess::canEnter()` (404 otherwise). `ApplyTenantOrgContext` sets `OrgContext::tree(tenant)` and the permission team. Pages and widgets from manifests `panels.union` / `widgets.union` only; no database notifications until M8. Union accounts only (`type = union`, active); staff do not get this panel in M2. |
 | Admin | `admin.example.ng` | Filament panel `admin`, `2fa`, optional IP allowlist |
 | Partner API | `api.example.ng/partner/v1` | `auth:sanctum`, scopes, rate limit, idempotency |
 | Webhooks in | `api.example.ng/hooks/{provider}` | Signature check per driver |

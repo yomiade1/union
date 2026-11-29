@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Orgs\OrgsServiceProvider;
 use Modules\Orgs\Panels\Admin\Resources\OrganisationResource;
+use Modules\Orgs\Panels\Union\Pages\Dashboard;
 
 return [
     'name' => 'Orgs',
@@ -13,7 +14,10 @@ return [
     // Organisations are setting levels and scope everything union-side.
     'can_disable' => false,
     'providers' => [OrgsServiceProvider::class],
-    'panels' => ['admin' => [OrganisationResource::class]],
+    'panels' => [
+        'admin' => [OrganisationResource::class],
+        'union' => [Dashboard::class],
+    ],
     'permissions' => [
         'orgs.organisations.view',
         'orgs.organisations.manage',
@@ -31,5 +35,5 @@ return [
         'orgs.team.manage',
         'orgs.agreement.accept',
     ],
-    'help_keys' => ['orgs.admin.organisations', 'orgs.admin.organisation_settings'],
+    'help_keys' => ['orgs.admin.organisations', 'orgs.admin.organisation_settings', 'orgs.union.dashboard'],
 ];

@@ -12,6 +12,7 @@ use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
+use Filament\Models\Contracts\HasTenants;
 use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,12 +22,16 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Modules\Identity\Enums\UserStatus;
 use Modules\Identity\Enums\UserType;
+use Modules\Orgs\Models\Organisation;
+use Modules\Orgs\Support\OrgAccess;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -48,7 +53,7 @@ use Spatie\Permission\Traits\HasRoles;
 #[Fillable(['name', 'email', 'locale'])]
 #[Hidden(['password', 'remember_token', 'app_pin_hash', 'app_authentication_secret', 'app_authentication_recovery_codes'])]
 #[UseFactory(UserFactory::class)]
-final class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasName, MustVerifyEmail
+final class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasName, HasTenants, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
@@ -80,8 +85,29 @@ final class User extends Authenticatable implements FilamentUser, HasAppAuthenti
     {
         return match ($panel->getId()) {
             'admin' => $this->isActiveStaff() && $this->can('core.admin.access'),
+            'union' => $this->type === UserType::Union && $this->status === UserStatus::Active,
             default => false,
         };
+    }
+
+    /**
+     * Union portal organisations: those the person belongs to and can use (OrgAccess).
+     *
+     * @return Collection<int, Organisation>
+     */
+    public function getTenants(Panel $panel): Collection
+    {
+        return $panel->getId() === 'union' && $this->type === UserType::Union
+            ? OrgAccess::organisationsFor($this)
+            : new Collection;
+    }
+
+    /**
+     * Checked on every portal request: membership, usable and orgs.portal.access there.
+     */
+    public function canAccessTenant(Model $tenant): bool
+    {
+        return $tenant instanceof Organisation && OrgAccess::canEnter($this, $tenant);
     }
 
     public function isActiveStaff(): bool

@@ -31,6 +31,8 @@ final class Schema implements SettingsSchema
                 ->options(self::LOCALES)->default('en'),
             // Null: the admin panel is served on the same host, at /admin.
             self::core('core.hosts.admin', 'core.system')->rules(['max:253'])->permission('core.system.manage'),
+            // Null: the union portal is served on the same host, at /union.
+            self::core('core.hosts.union', 'core.system')->rules(['max:253'])->permission('core.system.manage'),
             self::core('core.announcement.enabled', 'core.announcement')->type(SettingType::Boolean)->default(false)->public(),
             self::core('core.announcement.text', 'core.announcement')->type(SettingType::Text)->rules(['max:200'])->public(),
             self::core('core.announcement.level', 'core.announcement')->type(SettingType::Select)

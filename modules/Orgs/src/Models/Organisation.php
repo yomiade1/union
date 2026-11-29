@@ -7,6 +7,7 @@ namespace Modules\Orgs\Models;
 use App\Support\Settings\LabelledScope;
 use App\Support\Settings\ScopeAuthorisation;
 use App\Support\Settings\SettingScope;
+use Filament\Models\Contracts\HasCurrentTenantLabel;
 use Filament\Models\Contracts\HasName;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -55,7 +56,7 @@ use Modules\Orgs\Support\OrgAccess;
  * @property-read Organisation|null $parent
  */
 #[UseFactory(OrganisationFactory::class)]
-final class Organisation extends Model implements HasName, LabelledScope, ScopeAuthorisation, SettingScope
+final class Organisation extends Model implements HasCurrentTenantLabel, HasName, LabelledScope, ScopeAuthorisation, SettingScope
 {
     use BelongsToOrganisation;
 
@@ -215,6 +216,14 @@ final class Organisation extends Model implements HasName, LabelledScope, ScopeA
     public function getFilamentName(): string
     {
         return $this->name;
+    }
+
+    /**
+     * The small line above the name in the union portal's organisation switcher.
+     */
+    public function getCurrentTenantLabel(): string
+    {
+        return $this->type->label();
     }
 
     private static function escapeLike(string $value): string

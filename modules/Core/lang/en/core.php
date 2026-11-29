@@ -244,6 +244,7 @@ return [
         'core_locales' => 'Languages people can choose',
         'core_default_locale' => 'Default language',
         'core_hosts_admin' => 'Admin panel web address',
+        'core_hosts_union' => 'Union portal web address',
         'core_announcement_enabled' => 'Show the announcement',
         'core_announcement_text' => 'Announcement text',
         'core_announcement_level' => 'Announcement type',
