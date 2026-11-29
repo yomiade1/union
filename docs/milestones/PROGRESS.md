@@ -7,14 +7,15 @@ Updated in the same commit as each slice. Status values: `todo`, `in_progress`, 
 Keep this current. It is the first thing the next session reads.
 
 ```
-Branch: main (M1 merged 2026-11-29 as 053b34d, pull request #3). Next milestone branch: milestone/m2 from main.
-Next: tag m1 on 053b34d (not yet pushed); then write the M2 plan (README §2 plan gate) and stop for approval.
-  Hosted CI did not run on the M1 pull request (no runner assigned; Actions minutes or billing). Recorded as CI not run;
-  M1 closed on the fresh-clone gate (449 tests).
-State: S1.17 steps 1-6 done. M1 status: done (pending PR and hosted CI). composer check green (449 tests) here and in a fresh
-  clone; composer audit and npm audit clean. Acceptance checks: all 11 pass (table under M1); paste it into the PR body.
+Branch: y/gallant-einstein-f3ppcv (milestone/m2 work). M1 merged to main 2026-11-29 as 053b34d (pull request #3).
+Next: S2.01 SMS channel (Messaging module, fake and Termii drivers, daily cap). Plan: docs/milestones/M2-identity.md,
+  status approved (in advance); ADR-025 to ADR-028 record its decisions. Start with README §1 orient: composer check green
+  before any change (449 tests at the end of M1).
+  Tag m1 on 053b34d is not pushed yet: push it with the M2 close (S2.13 step 7) if nobody has by then.
+M1 notes (still true):
+  M1 done and merged; hosted CI did not run (no runner assigned), closed on the fresh-clone gate (449 tests).
   The gate has run in the cloud workspace only: no local (Windows) run yet, Docker mode never run.
-  .github/workflows/ci.yml is written but has never run (first run is the M1 pull request); it has an `image` job.
+  .github/workflows/ci.yml has never run a job; it has an `image` job.
   Open question for a person: Q15 (allow 'unsafe-eval' on /admin/horizon only, so Horizon's dashboard works; ADR-024).
   S1.17 fixes: mail sender name, header and signature read brand('name') (Modules\Core\Listeners\UseBrandAsMailSender on
     MessageSending; copied framework mail views in resources/views/vendor/{mail,notifications}, checked against the originals
@@ -135,7 +136,25 @@ Also found and fixed in the smoke: `ff5d703` the two-factor set-up modal's Next 
 
 Not run: hosted CI (first run is this pull request), Docker mode, the production image build (first build is the hosted `image` job), and any local (Windows) session.
 
-## M2 to M10
+## M2 Identity and organisations — status: approved (in advance), not started
+
+| Slice | Status | Date | Ran in | Commit | Tests | Notes |
+|---|---|---|---|---|---|---|
+| S2.01 SMS channel: interface, fake driver, Termii driver, daily cap | todo | | | | | |
+| S2.02 Phone utilities | todo | | | | | |
+| S2.03 Installer SMS test-send step and SMS health check | todo | | | | | |
+| S2.04 Sign-in codes | todo | | | | | |
+| S2.05 Sign-in screens and member accounts | todo | | | | | |
+| S2.06 Member sessions and devices | todo | | | | | |
+| S2.07 App PIN | todo | | | | | |
+| S2.08 Organisation tree, setting scopes and the cascade with locks | todo | | | | | |
+| S2.09 Organisation-scoped roles, membership and scope | todo | | | | | |
+| S2.10 Union portal panel shell | todo | | | | | |
+| S2.11 Union applications and onboarding | todo | | | | | |
+| S2.12 Member app shell | todo | | | | | |
+| S2.13 Milestone close | todo | | | | | |
+
+## M3 to M10
 
 Not planned yet. Each gets its table here when its plan is written.
 
