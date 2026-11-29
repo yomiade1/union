@@ -104,6 +104,7 @@ return [
         'core.install.wizard.owner',
         'core.install.wizard.brand',
         'core.install.wizard.mail',
+        'core.install.wizard.sms',
         'core.install.wizard.finish',
     ],
 ];

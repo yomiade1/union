@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Core\Install;
 
+use App\Support\Phone\PhoneNumber;
+use App\Support\Phone\Rules\PhoneNumberRule;
 use App\Support\Security\NamedLimiter;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\View\View;
@@ -16,6 +18,7 @@ use Modules\Core\Install\Steps\Environment;
 use Modules\Core\Install\Steps\Finish;
 use Modules\Core\Install\Steps\Mail;
 use Modules\Core\Install\Steps\Owner;
+use Modules\Core\Install\Steps\Sms;
 use Modules\Core\Install\Steps\Token;
 use Modules\Core\Settings\Schema;
 use Modules\Identity\Models\User;
@@ -23,7 +26,7 @@ use Modules\Identity\Support\Roles;
 
 /**
  * The installer (PLT-01): setup code, server check, owner account, brand, email,
- * finish. Progress is kept in the (encrypted) session, so a reload or going back
+ * text messages, finish. Progress is kept in the (encrypted) session, so a reload or going back
  * keeps it; the browser's copy of the step is never trusted. Every action counts
  * against the `install` limiter. Once setup has finished this answers 404.
  */
@@ -31,7 +34,7 @@ final class InstallWizard extends Component
 {
     public const string HELP_KEY = 'core.install.wizard';
 
-    public const array STEPS = ['token', 'environment', 'owner', 'brand', 'mail', 'finish'];
+    public const array STEPS = ['token', 'environment', 'owner', 'brand', 'mail', 'sms', 'finish'];
 
     private const string SESSION = 'core.install';
 
@@ -41,6 +44,10 @@ final class InstallWizard extends Component
     private const array BRAND_FIELDS = [
         'name' => 'brandName', 'short_name' => 'shortName', 'code' => 'code',
         'support_email' => 'supportEmail', 'locale' => 'locale',
+    ];
+
+    private const array SMS_FIELDS = [
+        'provider' => 'smsProvider', 'api_key' => 'smsApiKey', 'sender_id' => 'smsSenderId', 'base_url' => 'smsBaseUrl',
     ];
 
     #[Locked]
@@ -73,6 +80,18 @@ final class InstallWizard extends Component
 
     public string $locale = '';
 
+    /** termii or later */
+    public string $smsProvider = 'termii';
+
+    /** Never filled from the server: it is emptied as soon as it is sent. */
+    public string $smsApiKey = '';
+
+    public string $smsSenderId = '';
+
+    public string $smsBaseUrl = '';
+
+    public string $smsTestPhone = '';
+
     public function boot(InstallState $state): void
     {
         abort_if($state->installed(), 404);
@@ -91,6 +110,9 @@ final class InstallWizard extends Component
 
         if ($this->step === 'environment') {
             $this->checks = app(Environment::class)->run();
+        }
+        if ($this->step === 'sms') {
+            $this->fillSms();
         }
     }
 
@@ -229,7 +251,7 @@ final class InstallWizard extends Component
         }
 
         $this->progress('mail', 'confirmed');
-        $this->step = 'finish';
+        $this->toSms();
     }
 
     public function skipMail(): void
@@ -239,6 +261,76 @@ final class InstallWizard extends Component
         }
 
         $this->progress('mail', 'skipped');
+        $this->toSms();
+    }
+
+    public function saveSms(Sms $sms): void
+    {
+        $apiKey = $this->smsApiKey;
+        $this->smsApiKey = '';
+
+        if (! $this->onStep('sms') || ! $this->allowed() || ! $this->authorised()) {
+            return;
+        }
+
+        try {
+            $sms->save($this->smsProvider, $apiKey, $this->smsSenderId, $this->smsBaseUrl);
+        } catch (ValidationException $e) {
+            $this->showErrors($e, self::SMS_FIELDS);
+
+            return;
+        }
+
+        if ($this->smsProvider !== 'termii') {
+            $this->progress('sms', 'skipped');
+            $this->step = 'finish';
+
+            return;
+        }
+
+        $this->progress('sms', 'saved');
+        $this->fillSms();
+    }
+
+    public function sendSmsTest(Sms $sms): void
+    {
+        if (! $this->onStep('sms') || ! $this->allowed() || ! $this->authorised()) {
+            return;
+        }
+
+        $validator = validator(['phone' => $this->smsTestPhone], ['phone' => ['required', 'string', new PhoneNumberRule(regions: [])]], [], [
+            'phone' => __('core.install.sms.test_phone'),
+        ]);
+        if ($validator->fails()) {
+            foreach ($validator->errors()->get('phone') as $message) {
+                $this->addError('smsTestPhone', $message);
+            }
+
+            return;
+        }
+
+        $result = $sms->sendTest(PhoneNumber::parse($this->smsTestPhone));
+        if (! $result->sent) {
+            $this->addError('form', __($result->error === Sms::TEST_LIMIT ? 'core.install.sms.test_limit' : 'core.install.sms.failed'));
+
+            return;
+        }
+
+        $this->progress('sms', 'sent');
+    }
+
+    /** "Yes, it came" (only after a test was sent) or "Skip for now". Both go to Finish. */
+    public function confirmSms(bool $received): void
+    {
+        if (! $this->onStep('sms') || ! $this->allowed() || ! $this->authorised()) {
+            return;
+        }
+        if ($received && $this->state('sms') !== 'sent') {
+            return;
+        }
+
+        app(Sms::class)->confirm($received);
+        $this->progress('sms', $received ? 'confirmed' : 'skipped');
         $this->step = 'finish';
     }
 
@@ -280,6 +372,9 @@ final class InstallWizard extends Component
         if ($this->step === 'brand') {
             $this->fillBrand();
         }
+        if ($this->step === 'sms') {
+            $this->fillSms();
+        }
         if ($this->step === 'environment' && $this->checks === []) {
             $this->checks = app(Environment::class)->run();
             $this->progress('environment', Environment::passes($this->checks));
@@ -292,6 +387,7 @@ final class InstallWizard extends Component
         $index = (int) array_search($this->step, self::STEPS, true);
         $owner = $this->owner();
         $mailState = $this->state('mail');
+        $smsState = $this->state('sms');
 
         return view('core::install.wizard', [
             'index' => $index,
@@ -303,6 +399,10 @@ final class InstallWizard extends Component
             'mail' => $this->step === 'mail' ? app(Mail::class)->describe() : null,
             'mailState' => is_string($mailState) ? $mailState : null,
             'ownerEmail' => $owner?->email,
+            'sms' => $this->step === 'sms' ? app(Sms::class)->describe() : null,
+            'smsState' => is_string($smsState) ? $smsState : null,
+            'smsProviders' => array_combine(Sms::PROVIDERS, array_map(fn (string $provider): string => __('core.install.sms.providers.'.$provider), Sms::PROVIDERS)),
+            'smsSentTo' => $smsState === 'sent' ? PhoneNumber::tryParse($this->smsTestPhone)?->display() : null,
             'summary' => $this->step === 'finish' && $owner instanceof User
                 ? app(Finish::class)->summary($owner, $mailState === 'confirmed')
                 : null,
@@ -323,6 +423,7 @@ final class InstallWizard extends Component
             'owner' => $this->owner() instanceof User,
             'brand' => $this->state('brand') === true,
             'mail' => in_array($this->state('mail'), ['confirmed', 'skipped'], true),
+            'sms' => in_array($this->state('sms'), ['confirmed', 'skipped'], true),
         ];
 
         $index = 1;
@@ -389,6 +490,24 @@ final class InstallWizard extends Component
         $user = User::role(Roles::OWNER, Roles::GUARD)->whereKey($id)->first();
 
         return $user instanceof User ? $user : null;
+    }
+
+    private function toSms(): void
+    {
+        $this->step = 'sms';
+        $this->fillSms();
+    }
+
+    /** Fills the SMS fields from the saved settings. The API key is never filled. */
+    private function fillSms(): void
+    {
+        $saved = app(Sms::class)->describe();
+        if ($this->smsSenderId === '' && $saved['sender_id'] !== null) {
+            $this->smsSenderId = $saved['sender_id'];
+        }
+        if ($this->smsBaseUrl === '') {
+            $this->smsBaseUrl = $saved['base_url'];
+        }
     }
 
     private function fillBrand(): void

@@ -12,7 +12,7 @@ use Throwable;
 /**
  * Step 5: shows how mail is set up (from the server settings) and sends a test
  * email to the owner. The owner says whether it came, or skips with a warning
- * that stays on the health page. The SMS test arrives in M2.
+ * that stays on the health page.
  */
 final readonly class Mail
 {

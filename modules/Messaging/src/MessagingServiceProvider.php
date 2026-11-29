@@ -6,6 +6,7 @@ namespace Modules\Messaging;
 
 use Illuminate\Support\ServiceProvider;
 use Modules\Messaging\Console\SmsFakeOutboxCommand;
+use Modules\Messaging\Health\SmsCheck;
 use Modules\Messaging\Sms\Drivers\FakeSmsDriver;
 use Modules\Messaging\Sms\SmsManager;
 use Modules\Messaging\Sms\SmsSender;
@@ -21,6 +22,8 @@ final class MessagingServiceProvider extends ServiceProvider
         $this->app->singleton(SmsManager::class);
         $this->app->singleton(SmsSender::class);
         $this->app->singleton(FakeSmsDriver::class);
+        // System → Health runs every check tagged health.checks after its own list.
+        $this->app->tag([SmsCheck::class], 'health.checks');
     }
 
     public function boot(): void

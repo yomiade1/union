@@ -8,8 +8,8 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m2 work). M1 merged to main 2026-11-29 as 053b34d (pull request #3).
-Next: S2.03 Installer SMS test-send step and SMS health check. Plan: docs/milestones/M2-identity.md,
-  status approved (in advance); ADR-025 to ADR-028 record its decisions. composer check green (517 tests after S2.02).
+Next: S2.04 Sign-in codes. Plan: docs/milestones/M2-identity.md,
+  status approved (in advance); ADR-025 to ADR-028 record its decisions. composer check green (541 tests after S2.03).
   Tag m1 on 053b34d is not pushed yet: push it with the M2 close (S2.13 step 7) if nobody has by then.
 M2 notes:
   S2.01: send text messages only through Modules\Messaging\Sms\SmsSender (or the SendSms job / SmsChannel). Tests get the fake
@@ -21,6 +21,13 @@ M2 notes:
     mobile only). User::setPhone() fills phone_e164 and phone_hash; look up with User::query()->wherePhone($phone).
     phone_display($e164) for views. propaganistas/laravel-phone 6.1.0 with giggsey/libphonenumber-for-php-lite 9.0.44.
     Test numbers libphonenumber accepts: 0803 412 7756 (NG mobile), 0201 234 5678 (Lagos landline), +447400123456 (GB mobile).
+  S2.03: installer steps are token, environment, owner, brand, mail, sms, finish (step class Modules\Core\Install\Steps\Sms).
+    Installer tests that finish setup call confirmSms(false) after the mail step. More health checks: tag the class
+    `health.checks` (HealthRunner::TAG) in the module's provider; Messaging tags Health\SmsCheck (name `sms`, provider answer
+    cached 10 min under messaging:sms:health; SmsCheck::forget()). Setting messaging.sms.test_skipped. SmsSender's first
+    SmsCapReached of a Lagos day sends SmsDailyCapReached (mail, database; queued) to active staff with core.health.view.
+    The install limiter (10 a minute) is easy to hit in a browser walk: wait a minute between bursts.
+    Local `app` database was reset (migrate:fresh --seed, platform:sync) and left mid-install at Finish; re-run the installer.
 M1 notes (still true):
   M1 done and merged; hosted CI did not run (no runner assigned), closed on the fresh-clone gate (449 tests).
   The gate has run in the cloud workspace only: no local (Windows) run yet, Docker mode never run.
@@ -151,7 +158,7 @@ Not run: hosted CI (first run is this pull request), Docker mode, the production
 |---|---|---|---|---|---|---|
 | S2.01 SMS channel: interface, fake driver, Termii driver, daily cap | done | 2026-11-29 | cloud | this commit | 485 | As planned, plus: `SmsSendFailed` (thrown by `SendSms` for a timeout or 5xx so the queue retries with the backoff; `SmsNotConfigured`/`SmsCapReached` fail the job at once), `SmsResult::isRetryable()`, error `no_message_id` (200 without an id), health message `messaging.health.sms.ok` (metrics `balance`, `currency`). Termii checked against developers.termii.com: endpoints, JSON fields, `X-Termii-Signature` (HMAC SHA512 of the body) and the per-account base URL match the plan; differences fixed in the plan: the reply's `message_id_str` is preferred, report statuses are matched without case and include `Message Failed` and `DND Active on Phone Number` (failed); the `dnd` channel must be turned on by Termii for the account. `sms:fake-outbox` prints one line per message (time, masked number, text) instead of a table. Core lang: settings group `messaging_sms` and option labels `fake`, `termii`. Http::preventStrayRequests broke no M1 test. |
 | S2.02 Phone utilities | done | 2026-11-29 | cloud | this commit | 517 | `composer require --dry-run` resolved against Laravel 13.44 / PHP 8.4 first: propaganistas/laravel-phone 6.1.0 with giggsey/libphonenumber-for-php-lite 9.0.44 (installed; no direct giggsey require). Deviations, fixed in the plan: `SettingType::Phone` drops the E.164 regex from its base rules (now `string` + `PhoneNumberRule(regions: [], mobileOnly: false)`) because `UpdateSetting` validates before it casts, so the regex would refuse `0803 412 7756`; stored values still are E.164 through `cast()`, and the M1 SettingDefinitionTest phone case passes unchanged. The GB test number is `+447400123456` (the plan's `+447700900123` is in Ofcom's drama range, invalid in libphonenumber); the Lagos landline is `0201 234 5678`. Plus: `PhoneNumber::display()` (national at home, international abroad; used by `phone_display`), `DEFAULT_REGION`. `Mask::PHONE` now matches numbers with spaces or dashes (`0803 412 7756`, `+234 803 412 7756`) and `Mask::phone()` drops spaces and dashes before masking (this slice owns that change). `SettingType::baseRules()` returns `list<mixed>` (it holds a rule object). |
-| S2.03 Installer SMS test-send step and SMS health check | todo | | | | | |
+| S2.03 Installer SMS test-send step and SMS health check | done | 2026-11-29 | cloud | this commit | 541 | As planned, plus: `Sms::confirm(bool)`, `Sms::MAX_TESTS` (3; counter in session key `core.install.sms_tests`, inside the installer's session key), `Sms::TEST_LIMIT`; `SmsCheck::forget()` (the step clears the cached provider answer after saving); `Messaging\Settings\Schema::SENDER_ID_PATTERN` shared by the setting and the step. `confirmSms(true)` does nothing until a test was sent. Test number: any valid mobile number (`PhoneNumberRule(regions: [])`). Copy beyond the plan: `install.sms.providers.*`, `api_key_saved`, `sender_id_rule`, `save`, `saved`, `test_limit`; `core.health.checks.sms`; `messaging.health.sms.unconfirmed`, `cap_reached`; `messaging.notifications.cap_reached.*`; `messaging.health.sms.not_configured` now reads the plan's full sentence. The step title is `core.install.steps.sms` ("Set up text messages"), as the other steps. **Test change beyond the plan's two**: three more InstallTest cases (brand step, gone after setup, authenticator app at first sign-in) finish setup and now call `confirmSms(false)` after `skipMail`; no assertion in them changed. Browser walk (headless Chromium, 360 px, after `migrate:fresh --seed`): mail skip -> SMS step; select shows Termii and Set up later; API key is a password field and empty after saving; sender `ab` and an `http://` base URL show field errors and the summary; Termii saved shows the test form; Set up later hides the Termii fields and reaches Finish; dark theme; no horizontal scroll, console errors, CSP violations or server errors. Docs: CONFIGURATION §14, DEPLOYMENT (installer steps). Tests written first. |
 | S2.04 Sign-in codes | todo | | | | | |
 | S2.05 Sign-in screens and member accounts | todo | | | | | |
 | S2.06 Member sessions and devices | todo | | | | | |

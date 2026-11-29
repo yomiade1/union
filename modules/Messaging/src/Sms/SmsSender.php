@@ -8,15 +8,25 @@ use App\Support\Security\Mask;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
+use Modules\Identity\Enums\UserStatus;
+use Modules\Identity\Enums\UserType;
+use Modules\Identity\Models\User;
+use Modules\Messaging\Notifications\SmsDailyCapReached;
+use Spatie\Permission\Exceptions\PermissionDoesNotExist;
+use Throwable;
 
 /**
  * The only way to send a text message (ADR-025). Applies the daily cap
  * (messaging.sms.daily_cap, counted per Africa/Lagos day) and writes one log
- * line per send with a masked number and never the text.
+ * line per send with a masked number and never the text. The first refusal of
+ * a day for the cap tells staff who see system health (SmsDailyCapReached).
  */
 final readonly class SmsSender
 {
     public const string COUNT_KEY = 'messaging:sms:count:';
+
+    public const string CAP_NOTIFIED_KEY = 'messaging:sms:cap_notified:';
 
     public const string TIMEZONE = 'Africa/Lagos';
 
@@ -34,6 +44,8 @@ final readonly class SmsSender
         $driver = $this->manager->driver();
         $cap = $this->cap();
         if ($this->countToday() >= $cap) {
+            $this->notifyCapReached($cap);
+
             throw SmsCapReached::forToday($cap);
         }
 
@@ -82,6 +94,29 @@ final readonly class SmsSender
         return is_numeric($count) ? (int) $count : 0;
     }
 
+    /**
+     * Once a day: the first refusal for the cap tells active staff with core.health.view.
+     */
+    private function notifyCapReached(int $cap): void
+    {
+        try {
+            if (! $this->cache->add(self::CAP_NOTIFIED_KEY.$this->today(), true, Carbon::now()->addDays(2))) {
+                return;
+            }
+
+            $recipients = User::permission('core.health.view')
+                ->where('type', UserType::Staff)
+                ->where('status', UserStatus::Active)
+                ->get();
+            Notification::send($recipients, new SmsDailyCapReached($cap));
+        } catch (PermissionDoesNotExist) {
+            // No permissions synced yet: nobody to tell.
+        } catch (Throwable $e) {
+            // The notice must never stop the refusal itself.
+            report($e);
+        }
+    }
+
     private function cap(): int
     {
         $cap = setting('messaging.sms.daily_cap');
@@ -91,6 +126,11 @@ final readonly class SmsSender
 
     private function countKey(): string
     {
-        return self::COUNT_KEY.Carbon::now(self::TIMEZONE)->format('Y-m-d');
+        return self::COUNT_KEY.$this->today();
+    }
+
+    private function today(): string
+    {
+        return Carbon::now(self::TIMEZONE)->format('Y-m-d');
     }
 }

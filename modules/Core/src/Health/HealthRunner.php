@@ -19,7 +19,8 @@ use Modules\Core\Health\Checks\SchedulerHeartbeat;
 use Throwable;
 
 /**
- * Runs health checks. A check that throws counts as failed. The last full run is
+ * Runs health checks: its own list, then every class a module tags
+ * `health.checks` in the container. A check that throws counts as failed. The last full run is
  * kept for a minute so the dashboard widget does not run every check on each view.
  */
 final readonly class HealthRunner
@@ -40,6 +41,9 @@ final readonly class HealthRunner
     /** The checks /up runs: fast, and fatal when they fail. */
     public const array FAST = [Database::class, Cache::class];
 
+    /** The container tag modules use to add their own checks. */
+    public const string TAG = 'health.checks';
+
     private const string CACHE_KEY = 'core:health:last';
 
     private const int CACHE_SECONDS = 60;
@@ -53,8 +57,7 @@ final readonly class HealthRunner
     public function run(?array $only = null): array
     {
         $results = [];
-        foreach ($only ?? self::CHECKS as $class) {
-            $check = $this->container->make($class);
+        foreach ($this->checks($only) as $check) {
             try {
                 $results[$check->name()] = $check->run();
             } catch (Throwable $e) {
@@ -68,6 +71,24 @@ final readonly class HealthRunner
         }
 
         return $results;
+    }
+
+    /**
+     * @param  list<class-string<HealthCheck>>|null  $only
+     * @return list<HealthCheck>
+     */
+    private function checks(?array $only): array
+    {
+        $checks = array_map(fn (string $class): HealthCheck => $this->container->make($class), $only ?? self::CHECKS);
+        if ($only === null) {
+            foreach ($this->container->tagged(self::TAG) as $check) {
+                if ($check instanceof HealthCheck) {
+                    $checks[] = $check;
+                }
+            }
+        }
+
+        return $checks;
     }
 
     /**

@@ -63,7 +63,8 @@ The hosted CI `image` job builds the image (not pushed), fails over 300 MB, chec
    - Server check: database, cache, disk space, email, `APP_KEY`, `HASH_KEY` (base64, 32+ bytes), file storage (write and delete on each disk), queue worker (a test job on each queue, run within 10 seconds), scheduled tasks (a warning only) and HTTPS. A failed check blocks Next.
    - Your account: name, email and password. It becomes the Owner, with every permission.
    - The brand: name, short name, code for member IDs (suggested from the name), help email address and default language. All can be changed later in Settings → Brand.
-   - Email: shows the mail settings from the server and sends a test email to the owner. Skipping leaves a warning on System → Health. (The SMS test arrives with the SMS driver in M2.)
+   - Email: shows the mail settings from the server and sends a test email to the owner. Skipping leaves a warning on System → Health.
+   - Text messages: choose Termii (API key, sender ID registered with Termii, base URL from the Termii dashboard) or Set up later. The API key is saved encrypted at once and never shown again. Send a test message (at most 3 per setup session) to a phone number you type, then choose "Yes, it came" or "Skip for now". Skipping, or Set up later, leaves a warning on System → Health; with Set up later members cannot sign in until text messages are set up in Settings → Messaging.
    - Finish: records `core.installed_at`, after which `/install` answers 404. Sign in at `/admin`; the panel asks for an authenticator app first.
 7. Remove `INSTALL_TOKEN` from Coolify and redeploy.
 
