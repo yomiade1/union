@@ -7,6 +7,8 @@ namespace Modules\Members;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Members\Models\Member;
+use Modules\Members\Models\MemberList;
+use Modules\Members\Policies\MemberListPolicy;
 use Modules\Members\Policies\MemberPolicy;
 
 /**
@@ -20,5 +22,6 @@ final class MembersServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Member::class, MemberPolicy::class);
+        Gate::policy(MemberList::class, MemberListPolicy::class);
     }
 }

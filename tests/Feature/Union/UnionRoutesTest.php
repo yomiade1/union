@@ -60,7 +60,7 @@ it('does not load union route files on the main site', function () {
         ->and(collect(app('router')->getRoutes()->getRoutes())->contains(fn (RoutingRoute $route): bool => $route->uri() === 'fixture-rota'))->toBeFalse();
 });
 
-it('has no module routes in the union panel yet', function () {
+it('holds only the declared module routes in the union panel', function () {
     $moduleRoutes = collect(app('router')->getRoutes()->getRoutes())
         ->filter(fn (RoutingRoute $route): bool => str_starts_with((string) $route->getName(), 'filament.union.'))
         ->filter(fn (RoutingRoute $route): bool => collect($route->gatherMiddleware())->contains(fn ($m): bool => is_string($m) && str_starts_with($m, EnsureModuleEnabled::class)))
@@ -68,5 +68,5 @@ it('has no module routes in the union panel yet', function () {
         ->values()
         ->all();
 
-    expect($moduleRoutes)->toBe([]);
+    expect($moduleRoutes)->toBe(['filament.union.members.lists.upload']);
 });

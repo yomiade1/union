@@ -412,6 +412,7 @@ return [
                 'orgs_union_agreement' => 'Union agreement',
                 'orgs_union_search' => 'Union search',
                 'members_membership' => 'Membership',
+                'members_lists' => 'Member lists',
                 'brand' => 'Brand',
                 'theme' => 'Theme',
                 'identity_security' => 'Sign-in and security',

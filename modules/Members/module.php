@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Modules\Members\MembersServiceProvider;
+use Modules\Members\Panels\Union\Resources\MemberListResource;
 use Modules\Members\Settings\Schema;
 
 return [
@@ -13,7 +14,8 @@ return [
     // The member app shell: welcome, the five tabs (M3 fills them).
     'can_disable' => false,
     'providers' => [MembersServiceProvider::class],
-    'routes' => ['web' => 'routes/web.php'],
+    'routes' => ['web' => 'routes/web.php', 'union' => 'routes/union.php'],
+    'panels' => ['union' => [MemberListResource::class]],
     'settings' => Schema::class,
     'permissions' => [
         'members.settings.manage',
@@ -29,9 +31,10 @@ return [
         'members.lists.manage',
         'members.settings.manage',
     ],
-    'notifications' => ['members.union_suggested'],
+    'notifications' => ['members.union_suggested', 'members.list.processed'],
     'help_keys' => [
         'members.welcome', 'members.home', 'members.deals', 'members.card', 'members.wallet', 'members.me',
         'members.join.union',
+        'members.union.lists', 'members.union.lists.upload', 'members.union.lists.map',
     ],
 ];

@@ -25,6 +25,12 @@ final class Schema implements SettingsSchema
             // Whether retired members keep member access.
             self::make('members.retired_access', 'members.membership')->type(SettingType::Boolean)->default(true)
                 ->scopes(self::UNION_LEVELS)->lockable(),
+            // Largest member list file a union may upload, in MB (S3.04).
+            self::make('members.lists.max_upload_mb', 'members.lists')->type(SettingType::Integer)->default(10)
+                ->rules(['min:1', 'max:50']),
+            // Most rows a member list may have; a longer list fails (S3.04).
+            self::make('members.lists.max_rows', 'members.lists')->type(SettingType::Integer)->default(200000)
+                ->rules(['min:1000', 'max:1000000']),
         ];
     }
 

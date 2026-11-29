@@ -221,6 +221,8 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `members.verification.payslip_retention_days` | 30 | platform |
 | `members.recheck_months` | 12 (0–60; 0 = never). Platform and union, lockable at the platform (S3.02) | union |
 | `members.retired_access` | true: retired members keep member access; off, they count as lapsed. Platform and union, lockable at the platform (S3.02) | union |
+| `members.lists.max_upload_mb` | 10 (1–50) MB, largest member list file a union may upload (S3.04) | platform |
+| `members.lists.max_rows` | 200000 (1000–1000000) rows; a longer list fails with "too many rows" and keeps none (S3.04) | platform |
 | `members.referral_reward_kobo` | 20000 | platform |
 | `members.family_max` | 4 | union |
 | `identity.app_pin_enabled` | true (members may turn on an app PIN; off hides the row, 404s the PIN routes and never asks) | platform |
