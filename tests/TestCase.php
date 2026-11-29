@@ -23,6 +23,11 @@ use Modules\Identity\Actions\SignInMember;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\Reauthentication;
 use Modules\Messaging\Sms\Drivers\FakeSmsDriver;
+use Modules\Orgs\Actions\CreateOrganisation;
+use Modules\Orgs\Data\OrganisationData;
+use Modules\Orgs\Enums\OrganisationStatus;
+use Modules\Orgs\Enums\OrganisationType;
+use Modules\Orgs\Models\Organisation;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -173,5 +178,38 @@ abstract class TestCase extends BaseTestCase
         $this->app->forgetInstance(SettingsRepository::class);
 
         return $registry;
+    }
+
+    /**
+     * An active organisation tree, made through CreateOrganisation: federation → union → council → branch,
+     * plus a sibling union with its own branch. All in Lagos (LA).
+     *
+     * @return array{federation: Organisation, union: Organisation, council: Organisation, branch: Organisation, other_union: Organisation, other_branch: Organisation}
+     */
+    protected function organisationTree(): array
+    {
+        $make = function (OrganisationType $type, string $name, ?Organisation $parent = null): Organisation {
+            $org = $this->app->make(CreateOrganisation::class)
+                ->handle('system', new OrganisationData(type: $type, name: $name, parent: $parent, state: 'LA'));
+            $org->forceFill(['status' => OrganisationStatus::Active])->save();
+
+            return $org;
+        };
+
+        $federation = $make(OrganisationType::Federation, 'Nigeria Labour Congress');
+        $union = $make(OrganisationType::Union, 'Medical and Health Workers Union', $federation);
+        $council = $make(OrganisationType::Council, 'Lagos State Council', $union);
+        $branch = $make(OrganisationType::Branch, 'LASUTH Branch', $council);
+        $otherUnion = $make(OrganisationType::Union, 'Nigeria Union of Teachers', $federation);
+        $otherBranch = $make(OrganisationType::Branch, 'Ikeja Branch', $otherUnion);
+
+        return [
+            'federation' => $federation,
+            'union' => $union,
+            'council' => $council,
+            'branch' => $branch,
+            'other_union' => $otherUnion,
+            'other_branch' => $otherBranch,
+        ];
     }
 }

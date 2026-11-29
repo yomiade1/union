@@ -176,6 +176,7 @@ Status: accepted (M2 plan)
 Context: ORG-01 needs any depth (platform → federation → union → council → branch), and every scoped query in the union portal needs "this organisation and everything under it" cheaply.
 Decision: `organisations.path` holds the ancestor ids (`/3/12/40/`) with a `text_pattern_ops` index; subtree queries use `path LIKE` with a bound value. There is no platform row: the platform is `PlatformScope`. A parent is fixed when the organisation is created; M2 has no "move". Federations are tree levels but not settings levels (`SettingScope::TYPES` has no federation), so the settings cascade skips them.
 Consequences: Fast subtree reads with no recursive queries. Moving an organisation later needs a path rewrite for the subtree and a settings cache clear for every key, written as its own feature with an ADR. Rejected: recursive CTEs on every scoped query (cost on every portal request); the `ltree` extension (another extension to manage for one column).
+As built (M2 S2.08): `CreateOrganisation` takes the id from the sequence and writes `path` and `depth` in the same insert; names are unique under one parent; `Organisation::withinTree()` and `ancestorIds()` read the path; the admin list is ordered by `path` (a subtree stays together because `/` sorts before digits).
 
 ## ADR-028 Organisation roles and scope
 Status: accepted (M2 plan)

@@ -270,6 +270,14 @@ return [
         'theme_radius' => 'Corner roundness (pixels)',
         'theme_font' => 'Font',
         'theme_default_mode' => 'Light or dark',
+        // Where a value comes from, on settings pages (CONFIGURATION.md §3).
+        'default' => 'Using the default',
+        'inherited_from' => 'Inherited from :name',
+        'lock' => 'Lock for the levels below',
+        'locked_by' => 'Locked by :name. Levels below cannot change it.',
+        'levels' => [
+            'platform' => 'the platform',
+        ],
     ],
 
     'permissions' => [

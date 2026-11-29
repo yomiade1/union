@@ -6,6 +6,7 @@ namespace Modules\Core\Panels\Admin\Pages\Concerns;
 
 use App\Support\Settings\PlatformScope;
 use App\Support\Settings\SettingDefinition;
+use App\Support\Settings\SettingScope;
 use App\Support\Settings\SettingsRepository;
 use App\Support\Settings\SettingType;
 use Filament\Actions\Action;
@@ -26,7 +27,10 @@ use Modules\Identity\Models\User;
 
 /**
  * A page whose form is generated from setting definitions and saved through
- * UpdateSetting, one call per changed key, all in one transaction.
+ * UpdateSetting, one call per changed key, all in one transaction, at the
+ * page's scope (the platform unless settingScope() says otherwise). Lockable
+ * settings save their "Lock for the levels below" checkbox too; a setting
+ * locked at a level above is not saved.
  *
  * @property-read Schema $form
  */
@@ -36,11 +40,19 @@ trait EditsSettings
     public ?array $data = [];
 
     /**
-     * The definitions this page edits, at the platform scope.
+     * The definitions this page edits.
      *
      * @return list<SettingDefinition>
      */
     abstract protected function settingDefinitions(): array;
+
+    /**
+     * The level this page reads and writes.
+     */
+    protected function settingScope(): SettingScope
+    {
+        return new PlatformScope;
+    }
 
     public function mount(): void
     {
@@ -55,6 +67,7 @@ trait EditsSettings
                 $this->settingsUser(),
                 $this->keysSetHere(),
                 $this->secretsSet(),
+                $this->settingScope(),
             ))
             ->statePath('data');
     }
@@ -78,7 +91,10 @@ trait EditsSettings
         $builder = app(SettingsFormBuilder::class);
         $settings = app(SettingsRepository::class);
         $user = $this->settingsUser();
+        $scope = $this->settingScope();
         $state = $this->form->getState();
+        $locksState = is_array($state['locks'] ?? null) ? $state['locks'] : [];
+        $lockedHere = $this->locksHere();
 
         $changes = [];
         $errors = [];
@@ -87,12 +103,17 @@ trait EditsSettings
             if ($definition->permission === null || ! $user->can($definition->permission) || ! array_key_exists($field, $state)) {
                 continue;
             }
+            if ($settings->lockedAbove($definition->key, $scope) !== null) {
+                continue;
+            }
             if ($builder->keepsOldValue($definition, $state[$field])) {
                 continue;
             }
 
+            $lock = $definition->lockable && ($locksState[$field] ?? false) === true;
             $value = $builder->fromState($definition, $state[$field]);
-            if ($definition->type !== SettingType::Secret && $value === $settings->get($definition->key)) {
+            $lockChanged = $lock !== ($lockedHere[$definition->key] ?? false);
+            if ($definition->type !== SettingType::Secret && ! $lockChanged && $value === $settings->get($definition->key, $scope)) {
                 continue;
             }
 
@@ -104,16 +125,16 @@ trait EditsSettings
                 continue;
             }
 
-            $changes[$definition->key] = $value;
+            $changes[$definition->key] = [$value, $lock];
         }
 
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
 
-        DB::transaction(function () use ($changes, $user): void {
-            foreach ($changes as $key => $value) {
-                app(UpdateSetting::class)->handle($user, $key, $value);
+        DB::transaction(function () use ($changes, $user, $scope): void {
+            foreach ($changes as $key => [$value, $lock]) {
+                app(UpdateSetting::class)->handle($user, $key, $value, $scope, $lock);
             }
         });
 
@@ -125,7 +146,7 @@ trait EditsSettings
     public function resetSetting(string $key): void
     {
         $definition = $this->definitionFor($key);
-        app(UpdateSetting::class)->handle($this->settingsUser(), $key, $definition->default);
+        app(UpdateSetting::class)->handle($this->settingsUser(), $key, $definition->default, $this->settingScope(), $this->locksHere()[$key] ?? false);
         $this->fillSettings();
 
         Notification::make()->success()->title(__('core.panels.settings.reset_done'))->send();
@@ -149,18 +170,20 @@ trait EditsSettings
     }
 
     /**
-     * The last 20 platform revisions of a setting, newest first. Values are not shown.
+     * The last 20 revisions of a setting at this page's scope, newest first. Values are not shown.
      *
      * @return list<array{id: int, label: string}>
      */
     public function settingHistory(string $key): array
     {
         $this->definitionFor($key);
+        $scope = $this->settingScope();
 
         $rows = DB::table('setting_revisions')
             ->join('settings', 'settings.id', '=', 'setting_revisions.setting_id')
             ->leftJoin('users', 'users.id', '=', 'setting_revisions.changed_by')
-            ->where('settings.key', $key)->where('settings.scope_type', 'platform')->whereNull('settings.scope_id')
+            ->where('settings.key', $key)->where('settings.scope_type', $scope->settingScopeType())
+            ->when($scope->settingScopeId() === null, fn ($q) => $q->whereNull('settings.scope_id'), fn ($q) => $q->where('settings.scope_id', $scope->settingScopeId()))
             ->orderByDesc('setting_revisions.version')->limit(20)
             ->get(['setting_revisions.id', 'setting_revisions.version', 'setting_revisions.created_at', 'users.name']);
 
@@ -184,10 +207,16 @@ trait EditsSettings
     {
         $builder = app(SettingsFormBuilder::class);
         $settings = app(SettingsRepository::class);
+        $scope = $this->settingScope();
+        $lockedHere = $this->locksHere();
 
-        $state = [];
+        $state = ['locks' => []];
         foreach ($this->settingDefinitions() as $definition) {
-            $state[SettingsFormBuilder::fieldName($definition->key)] = $builder->toState($definition, $settings->get($definition->key, new PlatformScope));
+            $field = SettingsFormBuilder::fieldName($definition->key);
+            $state[$field] = $builder->toState($definition, $settings->get($definition->key, $scope));
+            if ($definition->lockable) {
+                $state['locks'][$field] = $lockedHere[$definition->key] ?? false;
+            }
         }
 
         $this->form->fill($state);
@@ -219,11 +248,29 @@ trait EditsSettings
      */
     private function keysSetHere(): array
     {
-        $keys = DB::table('settings')->where('scope_type', 'platform')->whereNull('scope_id')
-            ->whereIn('key', array_map(fn (SettingDefinition $definition): string => $definition->key, $this->settingDefinitions()))
-            ->pluck('key')->all();
+        return array_keys($this->locksHere());
+    }
 
-        return array_values(array_filter($keys, is_string(...)));
+    /**
+     * Keys of this page's definitions stored at its scope, with their lock flag.
+     *
+     * @return array<string, bool>
+     */
+    private function locksHere(): array
+    {
+        $scope = $this->settingScope();
+        $rows = DB::table('settings')->where('scope_type', $scope->settingScopeType())
+            ->when($scope->settingScopeId() === null, fn ($q) => $q->whereNull('scope_id'), fn ($q) => $q->where('scope_id', $scope->settingScopeId()))
+            ->whereIn('key', array_map(fn (SettingDefinition $definition): string => $definition->key, $this->settingDefinitions()))
+            ->get(['key', 'locked']);
+
+        $locks = [];
+        foreach ($rows as $row) {
+            /** @var object{key: string, locked: bool} $row */
+            $locks[(string) $row->key] = (bool) $row->locked;
+        }
+
+        return $locks;
     }
 
     /**
@@ -232,9 +279,10 @@ trait EditsSettings
     private function secretsSet(): array
     {
         $settings = app(SettingsRepository::class);
+        $scope = $this->settingScope();
         $keys = [];
         foreach ($this->settingDefinitions() as $definition) {
-            if ($definition->type === SettingType::Secret && $settings->get($definition->key) !== null) {
+            if ($definition->type === SettingType::Secret && $settings->get($definition->key, $scope) !== null) {
                 $keys[] = $definition->key;
             }
         }

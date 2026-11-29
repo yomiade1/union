@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\Core\Panels;
 
+use App\Support\Settings\LabelledScope;
+use App\Support\Settings\PlatformScope;
 use App\Support\Settings\SettingDefinition;
+use App\Support\Settings\SettingScope;
+use App\Support\Settings\SettingsRepository;
 use App\Support\Settings\SettingType;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Field;
@@ -19,6 +24,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
 use JsonException;
 use Modules\Identity\Models\User;
@@ -29,18 +35,23 @@ use Modules\Identity\Models\User;
  * shown; percent is basis points stored and percent shown. Conversions use strings,
  * never floats. Selects are native and multi-selects are checkbox lists: the JavaScript
  * select cannot run under the CSP-safe Alpine build (ADR-014).
+ *
+ * Each field says where its value comes from at the page's scope ("Set here",
+ * "Inherited from :name", "Using the default"); a field locked at a level above
+ * is disabled, and a lockable setting gets a "Lock for the levels below" checkbox
+ * (state `locks.<field>`).
  */
 final class SettingsFormBuilder
 {
     /**
-     * Sections by definition group, one field per definition.
+     * Sections by definition group, one field per definition (and its lock checkbox).
      *
      * @param  list<SettingDefinition>  $definitions
      * @param  list<string>  $setHere  keys with a value stored at this scope
      * @param  list<string>  $secretsSet  secret keys that hold a value
      * @return list<Section>
      */
-    public function sections(array $definitions, User $user, array $setHere, array $secretsSet): array
+    public function sections(array $definitions, User $user, array $setHere, array $secretsSet, ?SettingScope $scope = null): array
     {
         $groups = [];
         foreach ($definitions as $definition) {
@@ -49,24 +60,27 @@ final class SettingsFormBuilder
 
         $sections = [];
         foreach ($groups as $group => $items) {
-            $sections[] = Section::make(self::groupLabel($group))
-                ->schema(array_map(
-                    fn (SettingDefinition $definition): Field => $this->field(
-                        $definition,
-                        $user,
-                        in_array($definition->key, $setHere, true),
-                        in_array($definition->key, $secretsSet, true),
-                    ),
-                    $items,
-                ));
+            $components = [];
+            foreach ($items as $definition) {
+                $field = $this->field($definition, $user, in_array($definition->key, $setHere, true), in_array($definition->key, $secretsSet, true), $scope);
+                $components[] = $field;
+                if ($definition->lockable && $definition->permission !== null && $user->can($definition->permission)
+                    && app(SettingsRepository::class)->lockedAbove($definition->key, $scope ?? new PlatformScope) === null) {
+                    $components[] = $this->lockField($definition);
+                }
+            }
+            $sections[] = Section::make(self::groupLabel($group))->schema($components);
         }
 
         return $sections;
     }
 
-    public function field(SettingDefinition $definition, User $user, bool $setHere, bool $secretSet = false): Field
+    public function field(SettingDefinition $definition, User $user, bool $setHere, bool $secretSet = false, ?SettingScope $scope = null): Field
     {
         $name = self::fieldName($definition->key);
+        $scope ??= new PlatformScope;
+        $settings = app(SettingsRepository::class);
+        $lockedBy = $settings->lockedAbove($definition->key, $scope);
 
         $field = match ($definition->type) {
             SettingType::String => TextInput::make($name),
@@ -94,12 +108,14 @@ final class SettingsFormBuilder
             SettingType::Media => FileUpload::make($name)->disk('public')->directory('settings')->image(),
         };
 
-        $disabled = $definition->permission === null || ! $user->can($definition->permission);
+        $disabled = $definition->permission === null || ! $user->can($definition->permission) || $lockedBy !== null;
         $field->label(__($definition->label ?? $definition->key))
-            ->hint($setHere ? __('core.panels.settings.set_here') : __('core.panels.settings.default'))
+            ->hint(self::sourceLabel($settings->source($definition->key, $scope), $scope))
             ->disabled($disabled);
 
-        if ($definition->help !== null && trans()->has($definition->help)) {
+        if ($lockedBy !== null) {
+            $field->helperText(__('core.settings.locked_by', ['name' => self::scopeLabel($lockedBy)]));
+        } elseif ($definition->help !== null && trans()->has($definition->help)) {
             $field->helperText(__($definition->help));
         }
 
@@ -120,6 +136,34 @@ final class SettingsFormBuilder
         }
 
         return $field->hintActions($actions);
+    }
+
+    /**
+     * "Lock for the levels below": a native checkbox.
+     */
+    public function lockField(SettingDefinition $definition): Component
+    {
+        return Checkbox::make(self::lockName($definition->key))->label(__('core.settings.lock'));
+    }
+
+    /**
+     * "Set here", "Inherited from :name" or "Using the default".
+     */
+    public static function sourceLabel(?SettingScope $source, SettingScope $scope): string
+    {
+        if ($source === null) {
+            return (string) __('core.settings.default');
+        }
+        if ($source->settingScopeType() === $scope->settingScopeType() && $source->settingScopeId() === $scope->settingScopeId()) {
+            return (string) __('core.panels.settings.set_here');
+        }
+
+        return (string) __('core.settings.inherited_from', ['name' => self::scopeLabel($source)]);
+    }
+
+    public static function scopeLabel(SettingScope $scope): string
+    {
+        return $scope instanceof LabelledScope ? $scope->settingScopeLabel() : $scope->settingScopeType();
     }
 
     /**
@@ -172,6 +216,12 @@ final class SettingsFormBuilder
     public static function fieldName(string $key): string
     {
         return str_replace('.', '__', $key);
+    }
+
+    /** The state path of a setting's lock checkbox. */
+    public static function lockName(string $key): string
+    {
+        return 'locks.'.self::fieldName($key);
     }
 
     public static function groupLabel(string $group): string

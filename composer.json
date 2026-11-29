@@ -31,7 +31,10 @@
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
             "Modules\\Identity\\": "modules/Identity/src/",
-            "Modules\\Messaging\\": "modules/Messaging/src/"
+            "Modules\\Messaging\\": "modules/Messaging/src/",
+            "Modules\\Orgs\\": "modules/Orgs/src/",
+            "Modules\\Orgs\\Database\\Factories\\": "modules/Orgs/database/factories/",
+            "Modules\\Orgs\\Database\\Seeders\\": "modules/Orgs/database/seeders/"
         },
         "files": [
             "app/helpers.php"

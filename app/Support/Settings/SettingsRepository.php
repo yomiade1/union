@@ -160,14 +160,26 @@ final readonly class SettingsRepository
     }
 
     /**
+     * The level whose stored value wins at the scope (a locked ancestor first, then
+     * the nearest stored value at an allowed level), or null when the default applies.
+     * Not cached: for the admin panel.
+     *
+     * @throws UnknownSetting
+     */
+    public function source(string $key, SettingScope $scope): ?SettingScope
+    {
+        $definition = $this->registry->get($key);
+        $chain = $this->allowedChain($definition, $scope);
+
+        return $this->winner($chain, $this->rows($key, $chain))[0];
+    }
+
+    /**
      * @return array{found: bool, raw: string|null}|null null when the settings table does not exist yet
      */
     private function resolve(SettingDefinition $definition, SettingScope $scope): ?array
     {
-        $chain = array_values(array_filter(
-            self::chain($scope),
-            fn (SettingScope $level): bool => $definition->allowsScope($level->settingScopeType()),
-        ));
+        $chain = $this->allowedChain($definition, $scope);
 
         try {
             $rows = $this->rows($definition->key, $chain);
@@ -180,21 +192,48 @@ final readonly class SettingsRepository
             throw $e;
         }
 
+        $raw = $this->winner($chain, $rows)[1];
+
+        return $raw === null ? ['found' => false, 'raw' => null] : ['found' => true, 'raw' => $raw];
+    }
+
+    /**
+     * The scope's chain without the levels the definition does not allow.
+     *
+     * @return list<SettingScope>
+     */
+    private function allowedChain(SettingDefinition $definition, SettingScope $scope): array
+    {
+        return array_values(array_filter(
+            self::chain($scope),
+            fn (SettingScope $level): bool => $definition->allowsScope($level->settingScopeType()),
+        ));
+    }
+
+    /**
+     * The winning level and its stored value: the highest locked level, else the nearest stored one.
+     *
+     * @param  list<SettingScope>  $chain
+     * @param  array<string, array{value: string, locked: bool}>  $rows
+     * @return array{0: SettingScope|null, 1: string|null}
+     */
+    private function winner(array $chain, array $rows): array
+    {
         foreach (array_reverse($chain) as $level) {
             $row = $rows[self::scopeId($level)] ?? null;
             if ($row !== null && $row['locked']) {
-                return ['found' => true, 'raw' => $row['value']];
+                return [$level, $row['value']];
             }
         }
 
         foreach ($chain as $level) {
             $row = $rows[self::scopeId($level)] ?? null;
             if ($row !== null) {
-                return ['found' => true, 'raw' => $row['value']];
+                return [$level, $row['value']];
             }
         }
 
-        return ['found' => false, 'raw' => null];
+        return [null, null];
     }
 
     /**

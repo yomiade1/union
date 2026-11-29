@@ -51,6 +51,8 @@ Resolution order: **branch → council → union → platform → code default**
 
 Union admins see only settings their role allows, for their own organisation.
 
+As built (M2 S2.08): organisations are setting levels (`Modules\Orgs\Models\Organisation` implements `SettingScope`); the chain is the organisation, its ancestors, then the platform. Federations are in the tree but hold no settings: no definition allows the `federation` scope, so the cascade skips them. A definition's `scopes` list where it can be set; `lockable()` definitions get a "Lock for the levels below" checkbox, and a value locked at a level wins over every value below it and blocks saving below (`SettingLocked`). `SettingsRepository::source($key, $scope)` names the level whose value wins (null for the default). Settings pages show "Set here", "Inherited from :name" or "Using the default" per field, and "Locked by :name. Levels below cannot change it." on a field locked above. Platform staff edit an organisation's settings at Admin → Unions → Organisations → Settings; the page lists every definition whose scopes allow the organisation's type. The cached value is per (key, level, id) and the cascade reads the ancestors when it fills the cache: safe only because a parent never changes (ADR-027).
+
 ## 4. Brand and theme
 
 ### The brand is data, not code

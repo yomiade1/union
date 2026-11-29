@@ -7,7 +7,7 @@ namespace App\Support\Settings;
 /**
  * The top of every scope chain.
  */
-final readonly class PlatformScope implements SettingScope
+final readonly class PlatformScope implements LabelledScope, SettingScope
 {
     public function settingScopeType(): string
     {
@@ -22,5 +22,10 @@ final readonly class PlatformScope implements SettingScope
     public function settingParent(): ?SettingScope
     {
         return null;
+    }
+
+    public function settingScopeLabel(): string
+    {
+        return (string) __('core.settings.levels.platform');
     }
 }
