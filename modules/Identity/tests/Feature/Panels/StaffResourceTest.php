@@ -52,3 +52,10 @@ it('needs identity.staff.view to see the list', function () {
 
     $this->get('/admin/staff')->assertForbidden();
 });
+
+it('names the invite button for what it does', function () {
+    $this->asStaff(['identity.staff.view', 'identity.staff.manage']);
+
+    Livewire::test(ListStaff::class)
+        ->assertActionExists('invite', fn (Filament\Actions\Action $action): bool => $action->getModalSubmitAction()?->getLabel() === 'Send invitation');
+});

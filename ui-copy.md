@@ -319,6 +319,7 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `orgs.applications.reject_effect` | We email the contact with your reason. This cannot be undone. |
 | `orgs.errors.email_other_account` | This email is already used by another kind of account. |
 | `orgs.members.invite` | Invite admin |
+| `orgs.members.invite_send` | Send invitation (the invite form's button; `identity.staff.invite_send` on the staff list) |
 | `orgs.agreement.title` | Accept the union agreement |
 | `orgs.agreement.placeholder` | The full union agreement is still being written. We'll send it to you before your members can join. By accepting, you agree to work with us on the terms we discussed. |
 | `orgs.agreement.name` | Type your full name to sign |

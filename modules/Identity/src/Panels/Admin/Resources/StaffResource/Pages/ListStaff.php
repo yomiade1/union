@@ -23,6 +23,7 @@ final class ListStaff extends ListRecords
         return [
             Action::make('invite')
                 ->label(__('identity.staff.invite'))
+                ->modalSubmitActionLabel(__('identity.staff.invite_send'))
                 ->visible(fn (): bool => auth()->user()?->can('create', User::class) === true)
                 ->schema([
                     TextInput::make('name')->label(__('identity.staff.name'))->required()->maxLength(255),

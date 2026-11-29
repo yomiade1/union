@@ -74,6 +74,7 @@ final class MembersRelationManager extends RelationManager
                     ->visible(fn (): bool => $this->mayManage())
                     ->modalHeading(fn (): string => __('orgs.members.invite_heading', ['organisation' => $this->organisation()->name]))
                     ->modalDescription(__('orgs.members.invite_effect'))
+                    ->modalSubmitActionLabel(__('orgs.members.invite_send'))
                     ->schema([
                         TextInput::make('name')->label(__('orgs.members.name'))->required()->maxLength(120),
                         TextInput::make('email')->label(__('orgs.members.email'))->email()->required()->maxLength(254),

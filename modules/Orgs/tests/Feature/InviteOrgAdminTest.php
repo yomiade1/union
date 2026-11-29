@@ -98,3 +98,11 @@ it('sets the password from the link and sends the person to the union sign-in', 
 
     expect($user->fresh()->status)->toBe(UserStatus::Active);
 });
+
+it('names the invite button for what it does', function () {
+    $this->asStaff(['orgs.organisations.view', 'orgs.organisations.manage', 'orgs.scope.all', 'orgs.team.manage',
+        'orgs.portal.access', 'orgs.dashboard.view', 'orgs.agreement.accept']);
+
+    Livewire::test(MembersRelationManager::class, ['ownerRecord' => $this->tree['union'], 'pageClass' => EditOrganisation::class])
+        ->assertActionExists(TestAction::make('invite')->table(), fn (Filament\Actions\Action $action): bool => $action->getModalSubmitAction()?->getLabel() === 'Send invitation');
+});

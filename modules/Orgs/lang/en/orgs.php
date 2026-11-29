@@ -91,6 +91,7 @@ return [
         'removed' => ':name removed',
         'empty' => 'Nobody here yet',
         'invite' => 'Invite admin',
+        'invite_send' => 'Send invitation',
         'invite_heading' => 'Invite an admin for :organisation',
         'invite_effect' => 'We email them a link to set a password. Someone with a union account already gets the role straight away.',
         'role' => 'Role here',

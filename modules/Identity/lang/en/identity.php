@@ -234,6 +234,7 @@ return [
             'deleted' => 'Deleted',
         ],
         'invite' => 'Invite someone',
+        'invite_send' => 'Send invitation',
         'invited' => 'We emailed an invitation to :email',
         'change_roles' => 'Change roles',
         'roles_saved' => 'Roles saved',
