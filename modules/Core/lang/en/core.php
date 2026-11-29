@@ -7,6 +7,30 @@ return [
         'label' => 'Core',
     ],
 
+    'locales' => [
+        'en' => 'English',
+        'pcm' => 'Nigerian Pidgin',
+        'ha' => 'Hausa',
+        'yo' => 'Yorùbá',
+        'ig' => 'Igbo',
+    ],
+
+    'translations' => [
+        'errors' => [
+            'unknown_key' => 'There is no English wording for :key. Check the key.',
+            'unknown_locale' => 'We do not support the language :locale.',
+            'unknown_status' => 'Status :status is not one we use. Use draft or reviewed.',
+            'placeholders' => 'The wording for :key must use these placeholders: :list.',
+            'no_placeholders' => 'none',
+        ],
+        'import' => [
+            'bad_header' => 'The first row must name the columns :columns.',
+            'bad_row' => 'This row has the wrong number of columns.',
+            'row_error' => 'Row :row: :message',
+            'empty' => 'The file is empty.',
+        ],
+    ],
+
     'errors' => [
         'not_allowed' => 'You cannot do this. Ask an owner to give you access.',
         'too_many_tries' => "{1} You've tried too many times. Wait 1 minute, then try again.|[2,*] You've tried too many times. Wait :count minutes, then try again.",
@@ -64,6 +88,34 @@ return [
         'nav' => [
             'settings' => 'Settings',
             'system' => 'System',
+            'content' => 'Content',
+        ],
+        'translations' => [
+            'title' => 'Translations',
+            'nav' => 'Translations',
+            'empty' => 'No wording matches.',
+            'key' => 'Key',
+            'english' => 'English',
+            'value' => 'Wording',
+            'value_in' => 'Wording in :language',
+            'value_help' => 'Keep every placeholder (a word that starts with a colon) as it is in English. Leave empty to use the standard wording.',
+            'status' => 'Status',
+            'statuses' => [
+                'missing' => 'Missing',
+                'draft' => 'Draft',
+                'reviewed' => 'Reviewed',
+            ],
+            'locale' => 'Language',
+            'module' => 'Module',
+            'edit' => 'Edit',
+            'saved' => 'Wording saved',
+            'export' => 'Export CSV',
+            'import' => 'Import CSV',
+            'import_heading' => 'Import translations',
+            'csv' => 'CSV',
+            'csv_help' => 'Paste the file. Columns: key, locale, value, status. Empty values are skipped.',
+            'import_failed' => 'Nothing was imported. Fix these rows and try again.',
+            'imported' => ':saved saved, :skipped skipped',
         ],
         'dashboard' => [
             'title' => 'Home',

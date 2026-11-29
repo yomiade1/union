@@ -16,7 +16,7 @@ use Modules\Core\Theme\ThemeCss;
  */
 final class Schema implements SettingsSchema
 {
-    private const array LOCALES = ['en', 'pcm', 'ha', 'yo', 'ig'];
+    public const array LOCALES = ['en', 'pcm', 'ha', 'yo', 'ig'];
 
     public static function definitions(): array
     {

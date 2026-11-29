@@ -28,6 +28,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Modules\Core\Http\Middleware\SetLocale;
 use Modules\Core\Theme\Colour;
 use Modules\Core\Theme\ThemeCss;
 use Modules\Identity\Panels\Admin\Pages\Login;
@@ -74,6 +75,7 @@ final class AdminPanelProvider extends PanelProvider
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 SubstituteBindings::class,
+                SetLocale::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
                 // Also before sign-in, so the allowlist covers the sign-in page.

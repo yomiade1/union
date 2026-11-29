@@ -10,6 +10,7 @@ use Modules\Core\Panels\Admin\Pages\MaintenancePage;
 use Modules\Core\Panels\Admin\Pages\ModulesPage;
 use Modules\Core\Panels\Admin\Pages\SettingsPage;
 use Modules\Core\Panels\Admin\Pages\ThemePage;
+use Modules\Core\Panels\Admin\Pages\TranslationsPage;
 use Modules\Core\Panels\Admin\Resources\AuditLogResource;
 use Modules\Core\Panels\Admin\Widgets\SystemStatusWidget;
 use Modules\Core\Settings\Schema;
@@ -31,6 +32,7 @@ return [
             ModulesPage::class,
             FeatureFlagsPage::class,
             MaintenancePage::class,
+            TranslationsPage::class,
             AuditLogResource::class,
         ],
     ],
@@ -61,6 +63,7 @@ return [
         'core.admin.flags',
         'core.admin.maintenance',
         'core.admin.audit',
+        'core.admin.translations',
         'core.settings.history',
         'core.audit.diff',
         'core.announcement.banner',

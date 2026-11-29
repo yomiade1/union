@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Core;
 
 use App\Console\Commands\AuditVerifyCommand;
+use App\Console\Commands\LangMissingCommand;
 use App\Console\Commands\SettingsSyncCommand;
 use App\Support\Modules\ModuleRegistry;
 use App\Support\Settings\SettingsRegistry;
@@ -38,7 +39,7 @@ final class CoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([AuditVerifyCommand::class, SettingsSyncCommand::class]);
+            $this->commands([AuditVerifyCommand::class, SettingsSyncCommand::class, LangMissingCommand::class]);
         }
     }
 }

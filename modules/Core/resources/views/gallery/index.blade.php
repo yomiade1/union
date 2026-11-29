@@ -30,7 +30,7 @@
         <h2 class="h2">{{ __('core.gallery.colour') }}</h2>
         <div class="swatches">
             @foreach ($swatches as $name => $hex)
-                <div class="sw"><i style="--sw:var(--color-{{ $name }})" class="sw-fill"></i><div><b>--color-{{ $name }}</b><span class="mono">{{ $hex }}</span></div></div>
+                <div class="sw"><i style="--sw:var(--color-{{ $name }})" class="sw-fill"></i><div><b>{{ '--color-'.$name }}</b><span class="mono">{{ $hex }}</span></div></div>
             @endforeach
         </div>
 
@@ -80,7 +80,7 @@
         <x-ui.card>
             <div class="stack s-sm">
                 @foreach (['en', 'pcm', 'ha', 'yo', 'ig'] as $language)
-                    <p lang="{{ $language === 'en' ? 'en-NG' : $language }}">{{ __('core.gallery.specimen.'.$language) }}</p>
+                    <p lang="{{ \Modules\Core\Http\Middleware\SetLocale::htmlLang($language) }}">{{ __('core.gallery.specimen.'.$language) }}</p>
                 @endforeach
             </div>
         </x-ui.card>

@@ -22,7 +22,7 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 | `setting_revisions` | setting_id, value jsonb, changed_by (users, null on delete), created_at |
 | `modules` | name, enabled, version, installed_at |
 | `feature_flags` | Pennant's `features` table (name, scope, value). The rule an owner sets for a flag (module default, on, off, or chosen users) is the row with scope `__rule`; other rows are values Pennant stored and are cleared when the rule changes. |
-| `translations` | locale, key, value, updated_by. Overrides lang files. |
+| `translations` | locale, key (full key `group.item`, unique with locale), value, status (draft, reviewed; text + check), updated_by. Overrides lang files; cached per locale and group. |
 | `media` | ulid, disk, path, mime, size, width, height, variants jsonb, owner_type, owner_id, purpose, visibility, expires_at |
 | `audit_logs` | ulid, actor_id (users, restrict on delete), actor_label, action, subject_type, subject_id, before jsonb, after jsonb, meta jsonb, organisation_id, ip inet, ua, created_at, prev_hash, hash. `subject_type` and `subject_id` are nullable text (a model's morph class and key, or a name such as `module` / `Blog`). Append only (trigger refuses UPDATE, and DELETE or TRUNCATE unless `app.audit_purge` is `on`), hash-chained. |
 | `help_keys` | key, module, surface, description, last_seen_at |

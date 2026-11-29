@@ -3,12 +3,11 @@
     owner's theme (ThemeCss) after the stylesheet so it wins.
 --}}
 @php
-    $locale = str_replace('_', '-', app()->getLocale());
     $theme = app(\Modules\Core\Theme\ThemeCss::class);
     $themeCss = $theme->render();
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $locale === 'en' ? 'en-NG' : $locale }}" data-theme="{{ $theme->mode(request()) }}">
+<html lang="{{ \Modules\Core\Http\Middleware\SetLocale::htmlLang() }}" data-theme="{{ $theme->mode(request()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

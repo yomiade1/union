@@ -122,7 +122,7 @@ Features:
 
 ## 6. Copy and templates
 
-**Translations:** the editor lists every lang key with English, each locale, status (missing, draft, reviewed) and where it appears. Overrides are stored in `translations` and win over files. Import and export as CSV for translators.
+**Translations:** the editor lists every lang key with English, each locale, status (missing, draft, reviewed) and where it appears. Overrides are stored in `translations` and win over files. Import and export as CSV for translators. A line is `missing` in a locale when that locale has no line or still holds the English stand-in (the copies of the framework files in `lang/{pcm,ha,yo,ig}` start that way); `lang:missing` lists them per module. CSV columns are `key,locale,value,status`; an import is checked in full first (the key must exist in English, `:placeholders` must match) and saves nothing if any row fails. The language for a request comes from the signed-in user, then the `locale` cookie (`GET /locale/{code}`), then `Accept-Language`, then `core.default_locale`, limited to `core.locales`.
 
 **Templates:** email, SMS, WhatsApp, in-app and push templates per locale.
 - Admin-editable text never runs as Blade or PHP. It uses a small safe template syntax: `{{ member.first_name }}`, `{{ order.total | money }}`, `{{ date | date }}`, `{% if %}…{% endif %}`. Only variables declared by the template's notification type are available. Unknown variables fail validation on save.

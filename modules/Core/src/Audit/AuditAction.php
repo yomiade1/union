@@ -25,4 +25,6 @@ interface AuditAction
     public const string MAINTENANCE_DISABLED = 'core.maintenance.disabled';
 
     public const string FLAG_UPDATED = 'core.flag.updated';
+
+    public const string TRANSLATION_UPDATED = 'core.translation.updated';
 }
