@@ -249,11 +249,51 @@ native_database() {
   echo "    ready"
 }
 
+native_github_dists() {
+  # Some packages (phpstan/phpstan) publish only a GitHub zipball and no git
+  # source. Where the zipball URL is refused but git can still read the public
+  # repository, build the same zip from the locked commit with git archive and
+  # put it in Composer's download cache, so composer install uses it.
+  [ -f composer.lock ] || return 0
+  step "GitHub dist-only packages in Composer's cache"
+  local cache_dir lines name url owner repo ref file tmp
+  cache_dir="$(cd / && COMPOSER_ALLOW_SUPERUSER=1 composer config --global cache-files-dir)"
+  lines="$(php -r '
+    $lock = json_decode(file_get_contents("composer.lock"), true);
+    foreach (array_merge($lock["packages"] ?? [], $lock["packages-dev"] ?? []) as $p) {
+        $url = $p["dist"]["url"] ?? "";
+        if (($p["source"]["url"] ?? "") === "" && preg_match("#^https://api\.github\.com/repos/([^/]+)/([^/]+)/zipball/([0-9a-f]{40})$#", $url, $m)) {
+            echo $p["name"], " ", $url, " ", $m[1], " ", $m[2], " ", $m[3], " ", sha1($url), "\n";
+        }
+    }')"
+  [ -n "$lines" ] || { echo "    none"; return 0; }
+  while read -r name url owner repo ref file; do
+    file="$cache_dir/$name/$file.zip"
+    if [ -s "$file" ]; then
+      echo "    $name: cached"
+      continue
+    fi
+    if curl -fsS -o /dev/null -r 0-0 "$url" 2> /dev/null; then
+      echo "    $name: zipball reachable, composer downloads it"
+      continue
+    fi
+    tmp="$(mktemp -d)"
+    git init -q --bare "$tmp/repo"
+    git -C "$tmp/repo" fetch -q --depth 1 "https://github.com/$owner/$repo" "$ref" \
+      || { rm -rf "$tmp"; fail "cannot fetch $name ($ref) from github.com/$owner/$repo with git"; }
+    mkdir -p "$(dirname "$file")"
+    git -C "$tmp/repo" archive --format=zip --prefix="$owner-$repo-${ref:0:7}/" -o "$file" "$ref"
+    rm -rf "$tmp"
+    echo "    $name: built from git at ${ref:0:7}"
+  done <<< "$lines"
+}
+
 setup_native() {
   command -v apt-get > /dev/null 2>&1 || fail "native mode needs apt (Debian or Ubuntu)"
   apt_install ca-certificates curl git unzip rsync
   native_php
   native_composer
+  native_github_dists
   native_node
   native_postgres
   native_valkey
