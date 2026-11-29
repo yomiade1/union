@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Orgs\Panels\Admin\Resources\OrganisationResource\RelationManagers;
 
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\IconColumn;
@@ -14,17 +16,21 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Modules\Identity\Enums\RoleContext;
 use Modules\Identity\Models\User;
+use Modules\Orgs\Actions\InviteOrgAdmin;
 use Modules\Orgs\Actions\RemoveOrgMember;
 use Modules\Orgs\Models\Organisation;
 use Modules\Orgs\Models\OrgUser;
 use Modules\Orgs\Panels\Admin\Resources\OrganisationResource;
 use Modules\Orgs\Support\OrgAccess;
+use Spatie\Permission\Models\Role;
 
 /**
  * The people of an organisation with their roles there, on the edit page.
- * Remove takes their roles here away (RemoveOrgMember). Adding people is the
- * union admin invitation (S2.11).
+ * Invite admin adds someone by email with an organisation role (InviteOrgAdmin);
+ * Remove takes their roles here away (RemoveOrgMember).
  */
 final class MembersRelationManager extends RelationManager
 {
@@ -61,6 +67,40 @@ final class MembersRelationManager extends RelationManager
                 TextColumn::make('role_names')->label(__('orgs.members.roles')),
                 TextColumn::make('title')->label(__('orgs.members.job_title')),
                 IconColumn::make('is_primary')->label(__('orgs.members.is_primary'))->boolean(),
+            ])
+            ->headerActions([
+                Action::make('invite')
+                    ->label(__('orgs.members.invite'))
+                    ->visible(fn (): bool => $this->mayManage())
+                    ->modalHeading(fn (): string => __('orgs.members.invite_heading', ['organisation' => $this->organisation()->name]))
+                    ->modalDescription(__('orgs.members.invite_effect'))
+                    ->schema([
+                        TextInput::make('name')->label(__('orgs.members.name'))->required()->maxLength(120),
+                        TextInput::make('email')->label(__('orgs.members.email'))->email()->required()->maxLength(254),
+                        Select::make('role')->label(__('orgs.members.role'))->native()->required()
+                            ->options(fn (): array => Role::query()->where('context', RoleContext::Organisation->value)
+                                ->orderBy('name')->pluck('name', 'id')->all()),
+                    ])
+                    ->action(function (array $data, Action $action): void {
+                        $role = Role::query()->where('context', RoleContext::Organisation->value)->whereKey($data['role'] ?? null)->firstOrFail();
+
+                        try {
+                            $user = app(InviteOrgAdmin::class)->handle(OrganisationResource::actor(), $this->organisation(),
+                                (string) ($data['name'] ?? ''), (string) ($data['email'] ?? ''), $role);
+                        } catch (ValidationException $e) {
+                            Notification::make()->danger()->title((string) (collect($e->errors())->flatten()->first() ?? $e->getMessage()))->send();
+                            $action->halt();
+
+                            return;
+                        } catch (AuthorizationException $e) {
+                            Notification::make()->danger()->title($e->getMessage())->send();
+                            $action->halt();
+
+                            return;
+                        }
+
+                        Notification::make()->success()->title(__('orgs.members.invited', ['name' => (string) $user->name]))->send();
+                    }),
             ])
             ->recordActions([
                 Action::make('remove')

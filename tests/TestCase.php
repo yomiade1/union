@@ -237,7 +237,10 @@ abstract class TestCase extends BaseTestCase
         $make = function (OrganisationType $type, string $name, ?Organisation $parent = null): Organisation {
             $org = $this->app->make(CreateOrganisation::class)
                 ->handle('system', new OrganisationData(type: $type, name: $name, parent: $parent, state: 'LA'));
-            $org->forceFill(['status' => OrganisationStatus::Active])->save();
+            // Active unions have accepted the union agreement (S2.11); UnionAgreementTest undoes it.
+            $org->forceFill(['status' => OrganisationStatus::Active] + ($type === OrganisationType::Union
+                ? ['agreement_version' => 'draft-1', 'agreement_accepted_at' => now()]
+                : []))->save();
 
             return $org;
         };

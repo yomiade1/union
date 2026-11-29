@@ -281,6 +281,33 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `groupbuys.pickup.title` | Your pickup pass |
 | `groupbuys.pickup.body` | Show this at the union office when you collect. |
 
+### Organisations (`orgs.*`)
+| Key | English |
+|---|---|
+| `orgs.apply.title` | Bring :brand to your union |
+| `orgs.apply.body` | Tell us about your union. It takes about 3 minutes. We'll reply by email within :days working days. |
+| `orgs.apply.can_act` | I can act for this union |
+| `orgs.apply.button` | Send application |
+| `orgs.apply.sent_title` | Application sent |
+| `orgs.apply.sent` | Thanks. We've got your application. We'll reply by email within :days working days. |
+| `orgs.apply.errors.name` | Enter the union name |
+| `orgs.apply.errors.state` | Choose a state |
+| `orgs.apply.errors.contact_email_format` | Enter an email address like name@example.com |
+| `orgs.apply.errors.can_act` | Tick the box to say you can act for this union |
+| `orgs.applications.approve_effect` | We add the union, and email :contact an invitation to be its union admin. The union stays in set-up until they accept the union agreement. |
+| `orgs.applications.reject_effect` | We email the contact with your reason. This cannot be undone. |
+| `orgs.errors.email_other_account` | This email is already used by another kind of account. |
+| `orgs.members.invite` | Invite admin |
+| `orgs.agreement.title` | Accept the union agreement |
+| `orgs.agreement.placeholder` | The full union agreement is still being written. We'll send it to you before your members can join. By accepting, you agree to work with us on the terms we discussed. |
+| `orgs.agreement.name` | Type your full name to sign |
+| `orgs.agreement.confirm` | I accept the union agreement for :union |
+| `orgs.agreement.button` | Accept and continue |
+| `orgs.agreement.waiting` | An admin of :union needs to accept the agreement first. |
+| `orgs.union.dashboard.empty` | Your dashboard fills up as members join. Member approvals start here in the next update. |
+
+The rest of the form labels, hints and errors, and the review screen copy, are in `modules/Orgs/lang/en/orgs.php` (`orgs.apply.*`, `orgs.applications.*`, `orgs.mail.*`).
+
 ### Partners (`partners.*`)
 | Key | English |
 |---|---|

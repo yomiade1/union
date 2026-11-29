@@ -9,6 +9,7 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Modules\Orgs\Http\Middleware\ApplyTenantOrgContext;
+use Modules\Orgs\Http\Middleware\EnsureUnionAgreementAccepted;
 use Modules\Orgs\Models\Organisation;
 
 /**
@@ -38,7 +39,8 @@ final class UnionPanelProvider extends PanelProvider
             ->pages($pages)
             ->widgets($widgets)
             ->authMiddleware([Authenticate::class], isPersistent: true)
-            ->tenantMiddleware([ApplyTenantOrgContext::class], isPersistent: true);
+            ->tenantMiddleware([ApplyTenantOrgContext::class], isPersistent: true)
+            ->tenantMiddleware([EnsureUnionAgreementAccepted::class]);
 
         return $host === null ? $panel : $panel->domain($host);
     }

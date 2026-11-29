@@ -72,6 +72,13 @@ final class SecurityServiceProvider extends ServiceProvider
             ));
         });
 
+        // Public forms such as the union application (core.forms.per_ip_per_hour).
+        RateLimiter::for('public-form', function (Request $request): Limit {
+            $perHour = setting('core.forms.per_ip_per_hour');
+
+            return $this->limit(Limit::perHour(is_int($perHour) && $perHour > 0 ? $perHour : 5)->by('ip:'.$request->ip()));
+        });
+
         RateLimiter::for('csp-report', fn (Request $request): Limit => $this->limit(Limit::perMinute(30)->by('ip:'.$request->ip())));
     }
 

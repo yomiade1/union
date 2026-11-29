@@ -46,6 +46,11 @@ final class Schema implements SettingsSchema
             // System → Health warns when the database passes 80% of this size.
             self::core('core.health.db_size_warn_gb', 'core.health')->type(SettingType::Integer)->default(50)
                 ->rules(['min:1', 'max:100000'])->permission('core.system.manage'),
+            // Public forms (Honeypot, the public-form limiter): the least time a person takes, and posts per address an hour.
+            self::core('core.forms.min_fill_seconds', 'core.forms')->type(SettingType::Integer)->default(3)
+                ->rules(['min:0', 'max:60'])->permission('core.system.manage'),
+            self::core('core.forms.per_ip_per_hour', 'core.forms')->type(SettingType::Integer)->default(5)
+                ->rules(['min:1', 'max:1000'])->permission('core.system.manage'),
 
             self::brand('brand.name')->default('Platform')->rules(['max:40'])->public(),
             self::brand('brand.short_name')->default('Platform')->rules(['max:12'])->public(),
