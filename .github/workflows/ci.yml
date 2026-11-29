@@ -109,6 +109,16 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
+      # The Filament panel themes import CSS from vendor/filament, so the
+      # build needs the PHP packages on disk (no scripts, no autoloader).
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Install PHP packages for their CSS
+        run: composer install --no-interaction --prefer-dist --no-progress --no-dev --no-scripts --no-autoloader --ignore-platform-req=ext-*
+
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: '22'

@@ -50,7 +50,7 @@ it('comes after the mail step', function () {
 it('saves the Termii details as settings, with the API key encrypted and not in the session', function () {
     smsStep()
         ->set('smsProvider', 'termii')
-        ->set('smsApiKey', 'live-key-0123456789')
+        ->set('smsApiKey', 'fake-sms-key')
         ->set('smsSenderId', 'LMWunion')
         ->set('smsBaseUrl', 'https://v3.api.termii.com')
         ->call('saveSms')
@@ -62,15 +62,15 @@ it('saves the Termii details as settings, with the API key encrypted and not in 
     expect(setting('messaging.sms.driver'))->toBe('termii')
         ->and(setting('messaging.sms.sender_id'))->toBe('LMWunion')
         ->and(setting('messaging.sms.termii.base_url'))->toBe('https://v3.api.termii.com')
-        ->and(setting('messaging.sms.termii.api_key'))->toBe('live-key-0123456789')
-        ->and((string) DB::table('settings')->where('key', 'messaging.sms.termii.api_key')->value('value'))->not->toContain('live-key-0123456789')
-        ->and(json_encode(session()->all()))->not->toContain('live-key-0123456789');
+        ->and(setting('messaging.sms.termii.api_key'))->toBe('fake-sms-key')
+        ->and((string) DB::table('settings')->where('key', 'messaging.sms.termii.api_key')->value('value'))->not->toContain('fake-sms-key')
+        ->and(json_encode(session()->all()))->not->toContain('fake-sms-key');
 
     // A saved key need not be typed again.
     Livewire::test(InstallWizard::class)->assertSet('step', 'sms')->assertSet('smsSenderId', 'LMWunion')->assertSet('smsApiKey', '')
         ->set('smsProvider', 'termii')->set('smsSenderId', 'LMW')->call('saveSms')->assertHasNoErrors();
     expect(setting('messaging.sms.sender_id'))->toBe('LMW')
-        ->and(setting('messaging.sms.termii.api_key'))->toBe('live-key-0123456789');
+        ->and(setting('messaging.sms.termii.api_key'))->toBe('fake-sms-key');
 });
 
 it('needs an API key the first time', function () {
