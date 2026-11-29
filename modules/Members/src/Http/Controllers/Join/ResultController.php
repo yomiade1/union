@@ -10,12 +10,14 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Modules\Identity\Models\User;
 use Modules\Identity\Notifications\NewDeviceNotice;
+use Modules\Members\Data\CardView;
 use Modules\Members\Enums\MemberStanding;
 use Modules\Members\Enums\RejectReason;
 use Modules\Members\Enums\VerificationMethod;
 use Modules\Members\Enums\VerificationResult;
 use Modules\Members\Models\Member;
 use Modules\Members\Models\MemberVerification;
+use Modules\Members\Support\CardQr;
 use Modules\Members\Support\MemberAccess;
 use Modules\Members\Support\RejectionText;
 use Modules\Orgs\Scopes\OrgScope;
@@ -77,9 +79,13 @@ final class ResultController
             return redirect()->route('members.home');
         }
 
+        $member->setRelation('user', $user);
+        $card = CardView::for($member);
+
         return view('members::join.done', [
             'member' => $member,
-            'user' => $user,
+            'card' => $card,
+            'qr' => $card->cardNo === null ? null : CardQr::svg($card->cardNo),
             'firstName' => self::firstWord($user->name),
         ]);
     }

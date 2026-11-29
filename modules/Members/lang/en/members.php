@@ -52,6 +52,7 @@ return [
         'members_verification_payslip_enabled' => 'People may send a payslip photo instead',
         'members_verification_payslip_retention_days' => 'Days we keep a payslip photo after the union decides',
         'members_payslip_max_mb' => 'Largest payslip photo, in MB',
+        'members_card_offline_days' => 'Days a saved member card works without data',
     ],
 
     'verify' => [
@@ -379,8 +380,24 @@ return [
         'title' => 'Your card',
         'empty' => 'Your member card shows here once your union confirms you.',
         'confirmed' => 'Confirmed member',
+        'retired' => 'Retired member',
         'member_id' => 'Member ID',
         'valid_until' => 'Valid until',
+        'no_end' => 'No end date',
+        'qr_label' => 'Member QR code',
+        'show' => 'Show this when a shop or your union asks for your member card.',
+        'offline' => 'Your card works without data.',
+        'ready' => 'Ready to show',
+        'ready_body' => 'Codes for the deals you saved. Open one at the till.',
+        'ready_empty' => 'Deals you save show here, ready to open at the till.',
+        'recheck' => 'Your union checks your membership again each year. Next check: :date.',
+        'saved_at' => 'Saved :date. Open the app with data to update it.',
+        'see_progress' => 'See where your union is',
+        'rejected' => 'Your union could not confirm you, so there is no card yet.',
+        'see_why' => 'See why and what to do',
+        'lapsed' => 'Your card has stopped. Confirm you\'re still a member to use it again.',
+        'confirm_again' => 'Confirm you\'re still a member',
+        'join' => 'Join your union',
     ],
 
     'when' => [

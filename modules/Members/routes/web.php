@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Members\Http\Controllers\CardController;
 use Modules\Members\Http\Controllers\ContactController;
 use Modules\Members\Http\Controllers\Join\ConsentController;
 use Modules\Members\Http\Controllers\Join\ProveController;
@@ -19,7 +20,9 @@ Route::middleware('member-app')->group(function (): void {
     // A person with no member record is sent to the union picker (S3.11).
     Route::get('/app', [TabController::class, 'home'])->middleware('member.joined')->name('members.home');
     Route::get('/app/deals', [TabController::class, 'deals'])->name('members.deals');
-    Route::get('/app/card', [TabController::class, 'card'])->name('members.card');
+    Route::get('/app/card', [CardController::class, 'show'])->name('members.card');
+    // The saved card (S3.14; S3.15's service worker caches it): confirmed members only, 404 for anyone else.
+    Route::get('/app/card/offline', [CardController::class, 'offline'])->name('members.card.offline');
     Route::get('/app/wallet', [TabController::class, 'wallet'])->name('members.wallet');
     Route::get('/app/me', [TabController::class, 'me'])->name('members.me');
 

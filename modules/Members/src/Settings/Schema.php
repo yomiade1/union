@@ -65,6 +65,9 @@ final class Schema implements SettingsSchema
                 ->rules(['min:1', 'max:90']),
             self::make('members.payslip.max_mb', 'members.payslips')->type(SettingType::Integer)->default(5)
                 ->rules(['min:1', 'max:10']),
+            // Days the phone may show the saved member card without data (S3.14, S3.15).
+            self::make('members.card.offline_days', 'members.card')->type(SettingType::Integer)->default(30)
+                ->rules(['min:1', 'max:365']),
         ];
     }
 

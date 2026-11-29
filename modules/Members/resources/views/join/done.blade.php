@@ -10,7 +10,7 @@
         <h1 class="h1" tabindex="-1">{{ $firstName !== null ? __('members.verified.title', ['name' => $firstName]) : __('members.verified.title_anon') }}</h1>
         <p class="lead">{{ __('members.verified.body', ['union' => (string) $member->union?->name]) }}</p>
     </div>
-    <x-members::member-card :member="$member" :user="$user" />
+    <x-members::member-card :card="$card" :qr="$qr" size="mini" />
     <p class="trust"><x-ui.icon name="wifi-off" size="sm" /><span>{{ __('members.verified.offline') }}</span></p>
 @endsection
 

@@ -282,6 +282,16 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.card.show` | Show this when a shop or your union asks for your member card. |
 | `members.card.ready` | Ready to show |
 | `members.card.ready_body` | Codes for the deals you saved. Open one at the till. |
+| `members.card.ready_empty` | Deals you save show here, ready to open at the till. |
+| `members.card.retired` | Retired member |
+| `members.card.no_end` | No end date |
+| `members.card.qr_label` | Member QR code |
+| `members.card.recheck` | Your union checks your membership again each year. Next check: :date. |
+| `members.card.saved_at` | Saved :date. Open the app with data to update it. |
+| `members.card.see_progress` | See where your union is |
+| `members.card.rejected`, `.see_why` | Your union could not confirm you, so there is no card yet. · See why and what to do |
+| `members.card.lapsed`, `.confirm_again` | Your card has stopped. Confirm you're still a member to use it again. · Confirm you're still a member |
+| `members.card.join` | Join your union |
 | `members.union.nav.approvals` | Approvals |
 | `members.union.nav.members` | Members |
 | `members.union.members.columns.*` | Name · Member ID · Branch · Status · Confirmed · Next check |

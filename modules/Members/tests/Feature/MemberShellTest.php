@@ -64,7 +64,7 @@ it('shows each placeholder text', function () {
 
     $this->get('/app')->assertSee('Hello, Amina Okafor')->assertSee('Your savings show here once you start using deals.');
     $this->get('/app/deals')->assertSee('<h1', false)->assertSee('Deals for your union show here soon.');
-    $this->get('/app/card')->assertSee('Your card')->assertSee('Your member card shows here once your union confirms you.');
+    $this->get('/app/card')->assertSee('Your card')->assertSee('class="mcard"', false);
     $this->get('/app/wallet')->assertSee('Wallet')->assertSee('Your wallet balance and history show here.');
 });
 

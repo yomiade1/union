@@ -10,7 +10,7 @@ beforeEach(function () {
 
 it('shows the first name, the card with member ID and valid-until date, the offline line and Start saving', function () {
     $member = $this->joinedMember('verified', $this->tree['branch']);
-    $member->forceFill(['member_no' => 'XX-LA-000042', 'recheck_due_at' => CarbonImmutable::parse('2027-12-14 10:00:00', 'UTC')])->save();
+    $member->forceFill(['member_no' => 'XX-LA-000042', 'card_no' => 'K7QM2XPA9DRT4WNC', 'recheck_due_at' => CarbonImmutable::parse('2027-12-14 10:00:00', 'UTC')])->save();
     $user = $member->user()->firstOrFail();
     $user->forceFill(['name' => 'Amina Okafor'])->save();
     $this->asMember($user);
@@ -26,6 +26,7 @@ it('shows the first name, the card with member ID and valid-until date, the offl
         ->assertSee('<span class="mono strong">XX-LA-000042</span>', false)
         ->assertSee('Valid until')
         ->assertSee('14 Dec 2027')
+        ->assertSee('<div class="qrmini"><svg class="qr" role="img" aria-label="Member QR code"', false)
         ->assertSee('Your card works without data. Find it under Card at any time.')
         ->assertSee('href="'.url('/app').'"', false)
         ->assertSee('Start saving')

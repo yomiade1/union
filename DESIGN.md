@@ -163,7 +163,7 @@ Blade components live in `resources/views/components/ui/`. Livewire is used only
 | `trust-note` | One line with a shield or lock icon, for the safety copy in ui-copy.md §7 |
 | `empty-state` | Icon, one line saying what is missing, one action |
 | `skeleton` | Shown for anything that takes over 300 ms |
-| `member-card` | Panel-colour header with brand and "Confirmed member", yellow rule, then name, union, branch, member ID, valid-until date and QR code. Works offline. |
+| `member-card` | Panel-colour header with brand and "Confirmed member" (or "Retired member"), yellow rule, then name, union, branch, member ID, valid-until date and QR code. Works offline. As built (S3.14): `<x-members::member-card :card :qr size>` with a `CardView`; `size="full"` on the Card tab (QR in its own `.qrbox` below, with the card number in groups of four), `size="mini"` on the done screen (`.qrmini` inside the card). The QR is inline SVG from `CardQr` (card number only; no style attribute, CSP-safe). |
 | `coupon` | A `ticket` with the code in monospace, the QR code, time left and the member's name and card ending |
 | `result` | Cashier result: accepted (success) or not (danger), with an icon, a heading and what to do |
 | `stat` | Label, value, change. For dashboards. Sits on a ruled line. |

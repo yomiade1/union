@@ -12,8 +12,8 @@ use Modules\Identity\Models\Device;
 use Modules\Identity\Models\User;
 
 /**
- * The member app's five tabs. Placeholders until M3 fills them (members, card,
- * deals, wallet).
+ * The member app's tabs. Placeholders until later slices fill them (home, deals,
+ * wallet); the Card tab is CardController (S3.14).
  */
 final class TabController
 {
@@ -25,11 +25,6 @@ final class TabController
     public function deals(): View
     {
         return view('members::tabs.deals');
-    }
-
-    public function card(): View
-    {
-        return view('members::tabs.card');
     }
 
     public function wallet(): View
