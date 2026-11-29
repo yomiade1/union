@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-{{-- Prototype "Security and devices" (docs/design/passbook-prototype.html, SCREENS.security), without the app PIN row (S2.07). --}}
+{{-- Prototype "Security and devices" (docs/design/passbook-prototype.html, SCREENS.security). The prototype's App PIN switch is a link here: the PIN must be typed anyway, and a link works without JavaScript. --}}
 @section('title', __('identity.devices.title'))
 @section('help', \Modules\Identity\Http\Controllers\SecurityController::HELP_KEY)
 
@@ -9,6 +9,14 @@
 @endsection
 
 @section('content')
+    @if ($pinEnabled)
+        <x-ui.list>
+            <x-ui.list-item :title="__('identity.pin.label')" :meta="__('identity.pin.hint')" :href="route('identity.pin.edit')">
+                <x-slot:lead><x-ui.tile icon="lock" /></x-slot:lead>
+                <x-slot:trail><span class="muted">{{ $pinOn ? __('identity.pin.on') : __('identity.pin.off') }}</span><x-ui.icon name="chev-r" /></x-slot:trail>
+            </x-ui.list-item>
+        </x-ui.list>
+    @endif
     <section class="stack s-sm" aria-labelledby="devices-where">
         <h2 class="h3" id="devices-where">{{ __('identity.devices.where') }}</h2>
         <x-ui.list>

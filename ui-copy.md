@@ -335,6 +335,24 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `identity.sms.new_device` | :brand: new sign-in on :device at :time. Not you? In the app go to Me, then Security and devices, and choose Sign out everywhere. |
 | `identity.pin.label` | App PIN |
 | `identity.pin.hint` | Ask for a 4-digit PIN when the app opens |
+| `identity.pin.on` | On |
+| `identity.pin.off` | Off |
+| `identity.pin.new` | New PIN |
+| `identity.pin.confirm` | Type it again |
+| `identity.pin.current` | Current PIN |
+| `identity.pin.save` | Save PIN |
+| `identity.pin.turn_off` | Turn off app PIN |
+| `identity.pin.saved` | Your app PIN is on. |
+| `identity.pin.removed` | Your app PIN is off. |
+| `identity.pin.set_new` | Set a new PIN. |
+| `identity.pin.never_share` | Never tell anyone your PIN. We will never ask for it. |
+| `identity.pin.errors.length` | Enter 4 to 6 numbers |
+| `identity.pin.errors.weak` | Choose a PIN that is harder to guess |
+| `identity.pin.errors.mismatch` | The two PINs do not match |
+| `identity.unlock.title` | Enter your app PIN |
+| `identity.unlock.button` | Unlock |
+| `identity.unlock.forgot` | Forgot your PIN? Sign in with a code |
+| `identity.unlock.wrong` | That PIN is not right. You have :count tries left. |
 | `identity.phone.title` | What's your phone number? |
 | `identity.phone.body` | We'll text you a :length-digit code to check it's you. |
 | `identity.phone.label` | Phone number |

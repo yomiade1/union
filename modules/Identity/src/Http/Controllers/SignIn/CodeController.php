@@ -11,12 +11,15 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\View\View;
 use Modules\Identity\Actions\CheckSignInCode;
+use Modules\Identity\Actions\RemoveAppPin;
 use Modules\Identity\Actions\RequestSignInCode;
 use Modules\Identity\Actions\SignInMember;
 use Modules\Identity\Codes\CodeChannel;
 use Modules\Identity\Codes\CodeCheckFailed;
 use Modules\Identity\Codes\CodeRequestRefused;
 use Modules\Identity\Codes\WhatsAppCodeSender;
+use Modules\Identity\Http\Controllers\UnlockController;
+use Modules\Identity\Http\Middleware\RequireAppPin;
 use Modules\Identity\Support\SignInMessages;
 
 /**
@@ -45,7 +48,7 @@ final class CodeController
         ]);
     }
 
-    public function store(Request $request, CheckSignInCode $check, SignInMember $signIn): RedirectResponse
+    public function store(Request $request, CheckSignInCode $check, SignInMember $signIn, RemoveAppPin $removePin): RedirectResponse
     {
         $phone = self::phone($request);
         if ($phone === null) {
@@ -65,6 +68,13 @@ final class CodeController
 
         $signIn->handle($request, $member);
         $request->session()->forget(PhoneController::SESSION_KEY);
+
+        // "Forgot your PIN?": the code is checked, so the old PIN can go (MEM-11).
+        if ($request->session()->pull(UnlockController::RESET_KEY) === true && RequireAppPin::enabled()) {
+            $removePin->handle($member, null, force: true);
+
+            return redirect()->route('identity.pin.edit')->with('toast', __('identity.pin.set_new'));
+        }
 
         return redirect()->intended('/app');
     }

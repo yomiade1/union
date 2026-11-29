@@ -73,11 +73,17 @@ return [
         'identity_code_checks_per_ip_per_minute' => 'Most code checks a minute from one internet address',
         'identity_code_allowed_regions' => 'Countries that can get codes',
         'identity_code_whatsapp_enabled' => 'Send codes by WhatsApp',
+        'identity_app_pin_enabled' => 'Let members turn on an app PIN',
+        'identity_app_pin_max_attempts' => 'Wrong PINs before the app PIN is locked',
+        'identity_app_pin_lock_minutes' => 'Minutes the app PIN stays locked',
+        'identity_app_pin_idle_minutes' => 'Minutes the app can be left before it asks for the PIN again',
         'help' => [
             'member_trusted_days' => 'Each code sign-in trusts the phone or computer for this long. Members can sign out any device in the app.',
             'code_per_ip_range_per_day' => 'Counts nearby addresses together (the same /24 or /48 network). This stops people running up your text message bill.',
             'code_allowed_regions' => 'Two-letter country codes, such as NG. Codes are only sent to mobile numbers from these countries.',
             'code_whatsapp_enabled' => 'Only works once WhatsApp is set up.',
+            'app_pin_enabled' => 'Members choose a 4 to 6 digit PIN that the app asks for when it opens. It does not replace the sign-in code.',
+            'app_pin_idle_minutes' => 'Also asked each time a trusted phone or computer signs the member back in.',
         ],
     ],
 
@@ -161,6 +167,40 @@ return [
             'linux' => 'This computer',
             'other' => 'This phone or computer',
         ],
+    ],
+
+    'pin' => [
+        'title' => 'App PIN',
+        'label' => 'App PIN',
+        'hint' => 'Ask for a 4-digit PIN when the app opens',
+        'on' => 'On',
+        'off' => 'Off',
+        'body' => 'The app asks for this PIN when you open it after a while. Choose 4 to 6 numbers.',
+        'current' => 'Current PIN',
+        'new' => 'New PIN',
+        'confirm' => 'Type it again',
+        'save' => 'Save PIN',
+        'turn_off' => 'Turn off app PIN',
+        'turn_off_body' => 'Enter your current PIN to turn it off.',
+        'saved' => 'Your app PIN is on.',
+        'removed' => 'Your app PIN is off.',
+        'set_new' => 'Set a new PIN.',
+        'never_share' => 'Never tell anyone your PIN. We will never ask for it.',
+        'errors' => [
+            'length' => 'Enter 4 to 6 numbers',
+            'weak' => 'Choose a PIN that is harder to guess',
+            'mismatch' => 'The two PINs do not match',
+            'current_empty' => 'Enter your current PIN',
+        ],
+    ],
+
+    'unlock' => [
+        'title' => 'Enter your app PIN',
+        'label' => 'App PIN',
+        'button' => 'Unlock',
+        'forgot' => 'Forgot your PIN? Sign in with a code',
+        'empty' => 'Enter your app PIN',
+        'wrong' => '{1} That PIN is not right. You have 1 try left.|[0,*] That PIN is not right. You have :count tries left.',
     ],
 
     'sms' => [

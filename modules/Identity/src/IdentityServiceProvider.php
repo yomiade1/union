@@ -13,6 +13,7 @@ use Illuminate\Support\ServiceProvider;
 use Modules\Identity\Codes\UnavailableWhatsAppCodeSender;
 use Modules\Identity\Codes\WhatsAppCodeSender;
 use Modules\Identity\Http\Middleware\EnsureMember;
+use Modules\Identity\Http\Middleware\RequireAppPin;
 use Modules\Identity\Http\Middleware\RestoreMemberSession;
 use Modules\Identity\Http\Middleware\TrackMemberDevice;
 use Modules\Identity\Models\Device;
@@ -45,7 +46,8 @@ final class IdentityServiceProvider extends ServiceProvider
         $router->aliasMiddleware('member', EnsureMember::class);
         $router->aliasMiddleware('member.restore', RestoreMemberSession::class);
         $router->aliasMiddleware('member.device', TrackMemberDevice::class);
-        $router->middlewareGroup('member-app', ['member.restore', 'auth', 'member', 'member.device']);
+        $router->aliasMiddleware('app.pin', RequireAppPin::class);
+        $router->middlewareGroup('member-app', ['member.restore', 'auth', 'member', 'member.device', 'app.pin']);
         // `auth` is in the framework's priority list and would be moved in front of
         // member.restore; a trusted device must be resumed before `auth` looks.
         $this->app->make(HttpKernel::class)->addToMiddlewarePriorityBefore(AuthenticatesRequests::class, RestoreMemberSession::class);

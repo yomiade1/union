@@ -9,13 +9,15 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Modules\Identity\Actions\SignOutDevice;
 use Modules\Identity\Actions\SignOutEverywhere;
+use Modules\Identity\Http\Middleware\RequireAppPin;
 use Modules\Identity\Http\Middleware\TrackMemberDevice;
 use Modules\Identity\Models\Device;
 use Modules\Identity\Models\User;
 
 /**
  * Me → Security and devices (prototype SCREENS.security, MEM-11): where the
- * member is signed in, sign out one device or every other device.
+ * member is signed in, sign out one device or every other device, and the
+ * App PIN row (S2.07).
  */
 final class SecurityController
 {
@@ -32,7 +34,12 @@ final class SecurityController
             ->orderByDesc('last_seen_at')
             ->get();
 
-        return view('identity::security.devices', ['current' => $current, 'others' => $others]);
+        return view('identity::security.devices', [
+            'current' => $current,
+            'others' => $others,
+            'pinEnabled' => RequireAppPin::enabled(),
+            'pinOn' => self::member($request)->getAttribute('app_pin_hash') !== null,
+        ]);
     }
 
     public function signOutDevice(Request $request, Device $device, SignOutDevice $signOut): RedirectResponse

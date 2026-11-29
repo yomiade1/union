@@ -7,6 +7,7 @@ namespace Modules\Identity\Actions;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Modules\Identity\Http\Middleware\RequireAppPin;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\DeviceCookies;
 
@@ -26,6 +27,8 @@ final readonly class SignInMember
         $this->auth->guard('web')->login($member);
         $request->session()->regenerate();
         $request->session()->put(self::SIGNED_IN_AT, Carbon::now()->toIso8601String());
+        // The code is the stronger check: the app PIN is not asked straight after it.
+        RequireAppPin::markUnlocked($request->session());
 
         // Every code sign-in trusts this browser (ADR-026).
         [$device, $token] = $this->devices->handle($member, $request);

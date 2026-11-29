@@ -221,7 +221,10 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `members.retired_access` | true | union |
 | `members.referral_reward_kobo` | 20000 | platform |
 | `members.family_max` | 4 | union |
-| `identity.app_pin_enabled` | true | platform |
+| `identity.app_pin_enabled` | true (members may turn on an app PIN; off hides the row, 404s the PIN routes and never asks) | platform |
+| `identity.app_pin.max_attempts` | 5 (3–10) wrong PINs before the PIN locks | platform |
+| `identity.app_pin.lock_minutes` | 15 (1–1440) | platform |
+| `identity.app_pin.idle_minutes` | 15 (1–1440) minutes without a request before the PIN is asked again | platform |
 | `offers.rotating_code_minutes` | 30 | platform |
 | `offers.min_discount_bps` | 500 | platform |
 | `offers.auto_approve_trusted` | true | platform |

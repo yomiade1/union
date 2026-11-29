@@ -39,5 +39,8 @@ return [
         Failed::class => [RecordFailedSignIn::class],
         NewDeviceSignedIn::class => [SendNewDeviceNotice::class],
     ],
-    'help_keys' => ['identity.invitation.accept', 'identity.signin.form', 'identity.admin.staff', 'identity.admin.roles'],
+    'help_keys' => [
+        'identity.invitation.accept', 'identity.signin.form', 'identity.admin.staff', 'identity.admin.roles',
+        'identity.sign_in.phone', 'identity.sign_in.code', 'identity.security.devices', 'identity.security.pin', 'identity.unlock',
+    ],
 ];

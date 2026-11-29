@@ -9,7 +9,7 @@ use App\Support\Settings\SettingsSchema;
 use App\Support\Settings\SettingType;
 
 /**
- * Sign-in, sign-in code and invitation settings (docs/SECURITY.md §1–2). Platform scope only.
+ * Sign-in, sign-in code, app PIN and invitation settings (docs/SECURITY.md §1–2). Platform scope only.
  */
 final class Schema implements SettingsSchema
 {
@@ -24,6 +24,13 @@ final class Schema implements SettingsSchema
             self::make('identity.member.trusted_days')->default(90)->rules(['min:1', 'max:365'])
                 ->help('identity.settings.help.member_trusted_days'),
             self::make('identity.device.seen_every_minutes')->default(5)->rules(['min:1', 'max:60']),
+            // App PIN (MEM-11): a convenience lock, not a replacement for the code.
+            self::pin('identity.app_pin_enabled')->type(SettingType::Boolean)->default(true)
+                ->help('identity.settings.help.app_pin_enabled'),
+            self::pin('identity.app_pin.max_attempts')->default(5)->rules(['min:3', 'max:10']),
+            self::pin('identity.app_pin.lock_minutes')->default(15)->rules(['min:1', 'max:1440']),
+            self::pin('identity.app_pin.idle_minutes')->default(15)->rules(['min:1', 'max:1440'])
+                ->help('identity.settings.help.app_pin_idle_minutes'),
             // Member sign-in codes (MEM-01).
             self::code('identity.code_length')->default(6)->rules(['min:4', 'max:8']),
             self::code('identity.code_ttl_minutes')->default(10)->rules(['min:1', 'max:60']),
@@ -39,6 +46,11 @@ final class Schema implements SettingsSchema
             self::code('identity.code.whatsapp_enabled')->type(SettingType::Boolean)->default(false)
                 ->help('identity.settings.help.code_whatsapp_enabled'),
         ];
+    }
+
+    private static function pin(string $key): SettingDefinition
+    {
+        return self::make($key)->group('identity.app_pin');
     }
 
     private static function code(string $key): SettingDefinition

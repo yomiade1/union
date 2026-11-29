@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Identity\Http\Controllers\AppPinController;
 use Modules\Identity\Http\Controllers\InvitationController;
 use Modules\Identity\Http\Controllers\SecurityController;
 use Modules\Identity\Http\Controllers\SignIn\CodeController;
 use Modules\Identity\Http\Controllers\SignIn\PhoneController;
 use Modules\Identity\Http\Controllers\SignOutController;
+use Modules\Identity\Http\Controllers\UnlockController;
 
 // The link in the invitation email. Both requests carry the signed query string.
 Route::middleware('signed')->group(function (): void {
@@ -31,5 +33,16 @@ Route::middleware('member-app')->group(function (): void {
     Route::get('/app/me/security', [SecurityController::class, 'show'])->name('identity.security');
     Route::post('/app/me/security/devices/{device:ulid}/sign-out', [SecurityController::class, 'signOutDevice'])->name('identity.security.sign_out_device');
     Route::post('/app/me/security/sign-out-everywhere', [SecurityController::class, 'signOutEverywhere'])->name('identity.security.sign_out_everywhere');
+    Route::get('/app/me/security/pin', [AppPinController::class, 'edit'])->name('identity.pin.edit');
+    Route::post('/app/me/security/pin', [AppPinController::class, 'update'])->name('identity.pin.update');
+    Route::post('/app/me/security/pin/remove', [AppPinController::class, 'destroy'])->name('identity.pin.destroy');
+});
+
+// The app PIN prompt sits outside `member-app`, so `app.pin` does not send it to
+// itself. member.restore lets a trusted device that lands here directly resume first.
+Route::middleware(['member.restore', 'auth', 'member'])->group(function (): void {
+    Route::get('/app/unlock', [UnlockController::class, 'show'])->name('identity.unlock');
+    Route::post('/app/unlock', [UnlockController::class, 'store'])->name('identity.unlock.store');
+    Route::post('/app/unlock/forgot', [UnlockController::class, 'forgot'])->name('identity.unlock.forgot');
 });
 Route::post('/sign-out', SignOutController::class)->middleware('auth')->name('identity.sign_out');
