@@ -128,3 +128,21 @@ it('builds nothing twice', function () {
     expect(Media::query()->count())->toBe(1);
     expect(fn () => app(RequestDataExport::class)->handle($this->user))->toThrow(Modules\Members\Exceptions\DataRequestRefused::class);
 });
+
+it('gives a family member only their own data, nothing of the member who added them', function () {
+    $familyUser = Modules\Identity\Models\User::factory()->create(['name' => 'Kemi Okafor']);
+    Dependant::factory()->create(['member_id' => $this->member->id, 'user_id' => $familyUser->id, 'name' => 'Kemi Okafor', 'status' => 'active', 'activated_at' => now()]);
+    $this->user->forceFill(['name' => 'Amina Okafor'])->save();
+
+    $document = BuildDataExport::document($familyUser);
+    $json = json_encode($document, JSON_THROW_ON_ERROR);
+
+    expect($document['account']['name'])->toBe('Kemi Okafor')
+        ->and($document['membership'])->toBeNull()
+        ->and($document['verifications'])->toBe([])
+        ->and($document['family'])->toBe([])
+        ->and($document['referrals']['invited'])->toBe([]);
+    foreach (['Amina', 'LS-48121', 'ITU-LA-100777', 'ABCDEFGHJKMNPQRS'] as $needle) {
+        expect($json)->not->toContain($needle);
+    }
+});

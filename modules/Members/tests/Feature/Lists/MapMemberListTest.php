@@ -116,3 +116,14 @@ it('refuses a branch admin', function () {
     expect(fn () => app(MapMemberListAction::class)->handle(auth()->user(), $list, new ListMapping(staffNo: 0, surname: 1)))
         ->toThrow(Illuminate\Auth\Access\AuthorizationException::class);
 });
+
+it('gives 404 for another union\'s list, on the map page and on its action', function () {
+    $otherAdmin = $this->orgUser($this->tree['other_union'], ['members.lists.manage']);
+    $theirs = mappableList($otherAdmin, $this->tree['other_union'], "Staff no,Surname\n1,2\n");
+
+    $this->get(MapMemberList::getUrl(['record' => $theirs], tenant: $this->tree['union']))->assertNotFound();
+    expect(fn () => app(MapMemberListAction::class)->handle($this->admin, $theirs, new ListMapping(staffNo: 0, surname: 1)))
+        ->toThrow(Illuminate\Auth\Access\AuthorizationException::class);
+    expect($theirs->refresh()->status)->toBe(MemberListStatus::Uploaded);
+    Queue::assertNotPushed(ProcessMemberList::class);
+});
