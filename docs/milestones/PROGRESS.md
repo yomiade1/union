@@ -209,7 +209,7 @@ M3 notes (as built):
     data-me="key"); S3.18 adds `family`, S3.19 `invite`, S3.20 `messages` and `data`. Partial members::partials.standing-card
     ($standing, $rechecking). Me badge keys members.status.badge.*. Icons clock, alert and globe are now dynamic
     (dynamic-icons.txt). CSS: .avatar-lg, .chart, .book-foot wraps, .badge no longer nowrap (max-width 100%): at 200% text
-    the retired badge overflowed on Me and on the Card tab. Still overflowing at 200% (not touched): /app/me/security rows.
+    the retired badge overflowed on Me and on the Card tab. /app/me/security rows: fixed after S3.18 (below).
     Query-count tests make one request first (settings and translation caches fill on the first request).
   S3.18: Models\Dependant (no organisation_id, so no OrgScope/BelongsToOrganisation: read only through the member or
     MemberAccess::familyOf($user)); enums DependantStatus (live()), DependantRelation (label(), options()), DependantRemoval.
@@ -224,6 +224,12 @@ M3 notes (as built):
     FamilyInvitedNotice (on demand, ShouldBeEncrypted, messages) and FamilyRemovedNotice. Later wallet, history and inbox
     pages must refuse Family explicitly. Local `app` DB: walk member user 47 (Ngozi Walk, …142, verified ITU-LA-100003 in
     organisation 17) made for this walk; its family row (…199, user created by the walk) is left removed.
+  Fix after S3.18 (fix(identity): security and devices rows reflow at 200% text): CSS only. .li wraps (flex-wrap), .li-b
+    keeps min(8rem, 50%) of the row, .li-x may wrap and sits right (margin-left auto): a wide trail (Sign out button, This
+    device badge) drops under the text at large text; nothing moves at 100%. .badge clips (overflow hidden: the check icon
+    in the Me badge widened the page by 11 px at 200%), .banner>.grow uses overflow-wrap anywhere. Headless Chromium at
+    360 px, light and dark, 200% text: no horizontal scroll and nothing past the edge on /app/me/security, /app/me/security/pin,
+    /app/me, /app, /app/card, /app/me/family, /app/contact; no console errors or CSP reports.
   Fix after S3.12 (fix(core): readable nav badges): panel nav badges use the accent pair from the panel theme
     (resources/css/filament/admin/theme.css: --app-accent / --app-on-accent on the rail, swapped on the active item), so
     any badge colour a resource returns is drawn the same. Measured (computed colours, headless Chromium): active item

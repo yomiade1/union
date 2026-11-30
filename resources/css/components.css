@@ -165,12 +165,13 @@ h1:focus,h2:focus,main:focus{outline:0;box-shadow:none}
 .card{background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-lg);padding:1rem}
 .list{background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-lg);overflow:hidden}
 .list>li+li{border-top:1px solid var(--color-line)}
-.li{display:flex;align-items:center;gap:.75rem;width:100%;min-height:4rem;padding:.75rem 1rem;color:var(--color-ink)!important;text-decoration:none;background:none;border:0;text-align:left}
+.li{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;width:100%;min-height:4rem;padding:.75rem 1rem;color:var(--color-ink)!important;text-decoration:none;background:none;border:0;text-align:left}
 a.li:hover,button.li:hover{background:var(--color-primary-tint)}
-.li-b{flex:1;min-width:0}
+/* Reflow (WCAG 1.4.10): the text keeps at least half the row; a wide trail (a button, a badge) wraps under it at large text. */
+.li-b{flex:1 1 0;min-width:min(8rem,50%)}
 .li-t{display:block;font-weight:600;line-height:1.35}
 .li-m{display:block;color:var(--color-ink-2);font-size:.875rem;line-height:1.4}
-.li-x{display:flex;align-items:center;gap:.375rem;color:var(--color-ink-2);text-align:right;flex:none}
+.li-x{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.375rem;color:var(--color-ink-2);text-align:right;flex:none;max-width:100%;margin-left:auto}
 .li-x b{color:var(--color-ink);display:block}
 .li-x .small{display:block}
 .unread .li-t::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--color-link);margin-right:.375rem;vertical-align:.1em}
@@ -182,7 +183,7 @@ a.li:hover,button.li:hover{background:var(--color-primary-tint)}
 .tile-lg{width:3.5rem;height:3.5rem}
 .logo{display:grid;place-items:center;width:3rem;height:3rem;border-radius:var(--radius-sm);border:1px solid var(--color-line);font-weight:800;font-size:.9375rem;letter-spacing:.02em;flex:none;color:var(--color-ink);background:var(--color-surface-2)}
 .logo-1{background:var(--color-success-soft)}.logo-2{background:var(--color-accent-soft)}.logo-3{background:var(--color-info-soft)}.logo-4{background:var(--color-danger-soft)}.logo-5{background:var(--color-primary-soft)}
-.badge{display:inline-flex;align-items:center;gap:.25rem;padding:.125rem .5rem;border-radius:999px;font-size:.8125rem;font-weight:700;line-height:1.25rem;max-width:100%;background:var(--color-line);color:var(--color-ink)}
+.badge{display:inline-flex;align-items:center;gap:.25rem;padding:.125rem .5rem;border-radius:999px;font-size:.8125rem;font-weight:700;line-height:1.25rem;max-width:100%;overflow:hidden;background:var(--color-line);color:var(--color-ink)}
 .badge-success{background:var(--color-success-soft);color:var(--color-success)}
 .badge-accent{background:var(--color-accent-soft);color:var(--color-accent-ink)}
 .badge-danger{background:var(--color-danger-soft);color:var(--color-danger)}
@@ -195,6 +196,7 @@ a.li:hover,button.li:hover{background:var(--color-primary-tint)}
 .banner-warning{background:var(--color-warning-soft);border-color:var(--color-warning)}.banner-warning>.ic{color:var(--color-warning)}
 .banner-danger{background:var(--color-danger-soft);border-color:var(--color-danger)}.banner-danger>.ic{color:var(--color-danger)}
 .banner b{display:block}
+.banner>.grow{overflow-wrap:anywhere}
 .trust{display:flex;gap:.5rem;align-items:flex-start;color:var(--color-ink-2);font-size:.875rem}
 .trust .ic{color:var(--color-success)}
 .progress{height:.75rem;border-radius:999px;background:var(--color-surface);border:1px solid var(--color-line-strong);overflow:hidden}
