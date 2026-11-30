@@ -168,6 +168,20 @@ it('says how many matched the list and joined on their own while a list is activ
         ->assertSee('Only you and other admins of your union can see these details. Payslip photos are deleted 30 days after you decide.');
 });
 
+it('counts only people confirmed by the list with no person deciding, as the dashboard does', function () {
+    $admin = $this->orgUser($this->tree['union'], ['members.approvals.manage']);
+    $this->joinedMember('verified', $this->tree['branch']);
+    $this->joinedMember('retired', $this->tree['branch']);
+    // Approved by an admin from the queue: not "on their own".
+    $this->joinedMember('verified', $this->tree['branch'], ['verified_by_user_id' => $admin->id]);
+    $this->joinedMember('verified', $this->tree['branch'], ['verified_by_user_id' => $admin->id]);
+    $this->memberList($this->tree['union'], [['1', 'Okafor']]);
+
+    $this->asUnionAdmin($this->tree['union'], ['members.approvals.manage']);
+    $this->get(approvalsUrl($this->tree['union']))->assertSee('2 matched your list and joined on their own.');
+    expect(app(Modules\Members\Support\MembershipCounts::class)->for($this->tree['union'])['matched'])->toBe(2);
+});
+
 it('shows 25 items in fewer than 15 queries', function () {
     $list = $this->memberList($this->tree['union'], [['48121', 'Okafor']]);
     $row = $list->rows()->firstOrFail();

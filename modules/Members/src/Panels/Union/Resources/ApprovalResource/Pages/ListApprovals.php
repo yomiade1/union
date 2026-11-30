@@ -41,8 +41,9 @@ final class ListApprovals extends ListRecords
         $text = trans_choice('members.approvals.waiting', $waiting, ['count' => number_format($waiting)]);
 
         if (MemberList::query()->where('status', MemberListStatus::Active)->exists()) {
-            $matched = Member::query()->where('status', MemberStatus::Verified)
-                ->where('verified_method', VerificationMethod::ListMatch)->count();
+            // The dashboard's "Matched your list on their own" (MembershipCounts): confirmed by the list, no person deciding.
+            $matched = Member::query()->whereIn('status', [MemberStatus::Verified, MemberStatus::Retired])
+                ->where('verified_method', VerificationMethod::ListMatch)->whereNull('verified_by_user_id')->count();
             $text .= ' '.trans_choice('members.approvals.matched', $matched, ['count' => number_format($matched)]);
         }
 
