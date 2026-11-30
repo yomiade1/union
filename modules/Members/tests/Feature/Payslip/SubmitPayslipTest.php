@@ -142,6 +142,7 @@ it('withdraws the open payslip on a new proof and sets its file to expire now', 
 });
 
 it('expires the open payslip when the person then sends a staff number', function () {
+    $this->freezeTime();
     $first = app(SubmitPayslip::class)->handle($this->person, payslipProof($this->tree, $this->payslipUpload()));
 
     app(SubmitStaffNumber::class)->handle($this->person, new StaffNumberProof($this->tree['union'], $this->tree['branch'], '48121', 'Ada', 'Okafor'));
