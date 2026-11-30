@@ -76,6 +76,9 @@ final readonly class AnonymiseAccount
                     ->where('member_id', $member->id)->pluck('id')->all();
                 MemberVerification::query()->withoutGlobalScope(OrgScope::class)->whereKey($verificationIds)
                     ->whereNotNull('note')->update(['note' => null, 'updated_at' => $now]);
+                // The union's list row holds an encrypted copy of the staff number and names: unlink it.
+                MemberVerification::query()->withoutGlobalScope(OrgScope::class)->whereKey($verificationIds)
+                    ->whereNotNull('member_list_row_id')->update(['member_list_row_id' => null, 'updated_at' => $now]);
 
                 // Family members the member added: the rows stay, without the name or the number.
                 Dependant::query()->where('member_id', $member->id)->get()
@@ -98,6 +101,8 @@ final readonly class AnonymiseAccount
                 ->update(['expires_at' => $now, 'updated_at' => $now]);
 
             Device::query()->where('user_id', $locked->id)->delete();
+            // Stored sessions keep the address and the User-Agent (database session driver).
+            $this->db->table(self::sessionTable())->where('user_id', $locked->id)->delete();
             SignInCode::query()->where('user_id', $locked->id)
                 ->when(is_string($phoneHash), fn ($query) => $query->orWhere('phone_hash', $phoneHash))->delete();
             $this->db->table('notifications')
@@ -131,6 +136,13 @@ final readonly class AnonymiseAccount
             $dependant->user_id = null;
         }
         $dependant->save();
+    }
+
+    private static function sessionTable(): string
+    {
+        $table = config('session.table');
+
+        return is_string($table) && $table !== '' ? $table : 'sessions';
     }
 
     private static function defaultLocale(): string

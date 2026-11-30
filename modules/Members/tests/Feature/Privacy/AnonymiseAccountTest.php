@@ -204,3 +204,17 @@ it('lets the same phone sign up again as a new member', function () {
         ->and($fresh->status)->toBe(UserStatus::Active)
         ->and($fresh->phone_hash)->toBe($this->phone->hash());
 });
+
+it('unlinks the verifications from the union\'s list row and deletes stored sessions', function () {
+    $list = $this->memberList($this->member->organisation()->firstOrFail(), [['LS-48121', 'Okafor', 'Amina']]);
+    $row = $list->rows()->firstOrFail();
+    $this->verification->forceFill(['member_list_row_id' => $row->id])->save();
+    DB::table('sessions')->insert(['id' => Str::random(40), 'user_id' => $this->user->id, 'ip_address' => '102.89.34.10', 'ua' => 'Phone', 'payload' => '', 'last_activity' => now()->timestamp]);
+
+    runAnonymiseJob();
+
+    // The list row (the union's data) stays, but nothing leads from the anonymised member back to it.
+    expect($this->verification->refresh()->member_list_row_id)->toBeNull()
+        ->and(DB::table('member_list_rows')->where('id', $row->id)->exists())->toBeTrue()
+        ->and(DB::table('sessions')->where('user_id', $this->user->id)->count())->toBe(0);
+});
