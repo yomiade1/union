@@ -124,3 +124,16 @@ it('runs at most 8 queries', function () {
 
     $this->assertQueryCountBelow(8, fn () => $this->get('/app/me/family')->assertOk());
 });
+
+it('says to try again tomorrow after too many tries in a day', function () {
+    app(UpdateSetting::class)->handle('system', 'members.family_adds_per_day', 1);
+    screenFamily($this, '0803 412 7702', 'Bayo Okafor');
+
+    $this->post('/app/me/family', ['name' => 'Kemi Okafor', 'phone' => '0803 412 7701', 'relation' => 'child'])
+        ->assertRedirect(route('members.family'));
+    $this->get('/app/me/family')->assertOk()->assertSee('There is a problem')
+        ->assertSee('<a href="#family">You&#039;ve tried to add a lot of family members today. Try again tomorrow.</a>', false)
+        ->assertSee('id="family"', false);
+    expect(Dependant::query()->count())->toBe(1);
+    $this->fakeSms()->assertSentCount(1);
+});

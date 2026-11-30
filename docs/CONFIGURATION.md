@@ -244,6 +244,7 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `members.referral_reward_kobo` | 20000 (0–10000000) kobo recorded for each side of a referral when it is made (`referrals.reward_kobo`); paid into wallets in M6 after the first purchase (S3.19) | platform |
 | `members.referral.max_per_month` | 20 (1–1000) referrals one member may record in a Lagos month; later ones are recorded as void (`cap`) (S3.19) | platform |
 | `members.family_max` | 4 (0–10) family members a confirmed member may add; 0 turns family members off (the Me row and add form are hidden). Live rows (invited and active) count. Read at the member's organisation. Platform and union, lockable (S3.18) | union |
+| `members.family_adds_per_day` | 6 (1–50) times a member may try to add a family member in a Lagos day, refused tries included (each addition sends a text, and a refusal says whether a number belongs to a member). Platform (M3 close review) | platform |
 | `identity.app_pin_enabled` | true (members may turn on an app PIN; off hides the row, 404s the PIN routes and never asks) | platform |
 | `identity.app_pin.max_attempts` | 5 (3–10) wrong PINs before the PIN locks | platform |
 | `identity.app_pin.lock_minutes` | 15 (1–1440) | platform |

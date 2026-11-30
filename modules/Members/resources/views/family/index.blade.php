@@ -69,7 +69,7 @@
     </x-ui.card>
 
     @if ($max > 0 && ! $full)
-        <form method="post" action="{{ route('members.family.store') }}" class="stack s-lg" novalidate>
+        <form method="post" action="{{ route('members.family.store') }}" id="family" class="stack s-lg" tabindex="-1" novalidate>
             @csrf
             <h2 class="h3">{{ __('members.family.add_title') }}</h2>
             <x-ui.field id="name" :label="__('members.family.name')" :error="$errors->first('name') ?: null">

@@ -153,3 +153,33 @@ it('audits the addition without the name or the phone', function () {
         ->and($json)->not->toContain('8034127756')
         ->and($json)->not->toContain($dependant->phone_hash);
 });
+
+it('stops after members.family_adds_per_day tries in a day, refusals included, with no text', function () {
+    app(UpdateSetting::class)->handle('system', 'members.family_adds_per_day', 3);
+    $other = $this->joinedMember('verified', $this->tree['other_branch']);
+    $otherPhone = (string) $other->user()->firstOrFail()->phone()?->e164();
+
+    // Refused tries count too: a member cannot test many numbers to learn who is a member.
+    expect(familyRefusal(fn () => addFamily($this->member, $otherPhone)))->toBe(FamilyRefused::PHONE_IS_MEMBER)
+        ->and(familyRefusal(fn () => addFamily($this->member, $otherPhone)))->toBe(FamilyRefused::PHONE_IS_MEMBER);
+    $first = addFamily($this->member, '0803 412 7756');
+    app(RemoveFamilyMember::class)->handle($this->member, $first, DependantRemoval::ByMember);
+    $sms = $this->fakeSms();
+    $sent = count($sms->sent());
+
+    expect(familyRefusal(fn () => addFamily($this->member, '0803 412 7756')))->toBe(FamilyRefused::TOO_MANY_ADDS)
+        ->and((new FamilyRefused(FamilyRefused::TOO_MANY_ADDS))->field())->toBe('family');
+    $sms->assertSentCount($sent);
+
+    $this->travel(1)->days();
+    expect(addFamily($this->member, '0803 412 7756')->status)->toBe(DependantStatus::Invited);
+});
+
+it('counts tries per member', function () {
+    app(UpdateSetting::class)->handle('system', 'members.family_adds_per_day', 1);
+    addFamily($this->member, '0803 412 7756');
+    $other = $this->joinedMember('verified', $this->tree['other_branch']);
+
+    expect(addFamily($other, '0803 412 7757')->status)->toBe(DependantStatus::Invited)
+        ->and(familyRefusal(fn () => addFamily($this->member, '0803 412 7758')))->toBe(FamilyRefused::TOO_MANY_ADDS);
+});

@@ -37,6 +37,10 @@ final class Schema implements SettingsSchema
             // Family members a confirmed member may add; 0 = family members off (S3.18, MEM-05).
             self::make('members.family_max', 'members.membership')->type(SettingType::Integer)->default(4)
                 ->rules(['min:0', 'max:10'])->scopes(self::UNION_LEVELS)->lockable(),
+            // Family members a member may try to add in a day, refused tries included: each addition
+            // sends a text, and refusals say whether a number belongs to a member (M3 close review).
+            self::make('members.family_adds_per_day', 'members.membership')->type(SettingType::Integer)->default(6)
+                ->rules(['min:1', 'max:50']),
             // Largest member list file a union may upload, in MB (S3.04).
             self::make('members.lists.max_upload_mb', 'members.lists')->type(SettingType::Integer)->default(10)
                 ->rules(['min:1', 'max:50']),

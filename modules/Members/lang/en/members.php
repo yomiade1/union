@@ -40,6 +40,7 @@ return [
         'members_recheck_months' => 'Months between membership re-checks (0 for never)',
         'members_retired_access' => 'Retired members keep member access',
         'members_family_max' => 'Family members a member may add (0 turns family members off)',
+        'members_family_adds_per_day' => 'Times a member may try to add a family member in a day',
         'members_recheck_on_list_upload' => 'Check confirmed members again when you upload a new list',
         'members_recheck_grace_days' => 'Days a member keeps their card while you check them again',
         'members_lists_max_upload_mb' => 'Largest member list file, in MB',
@@ -502,6 +503,7 @@ return [
             'own_phone' => 'You cannot add your own phone number.',
             'phone_is_member' => 'This number belongs to a member. They can use deals with their own card.',
             'phone_taken' => 'This number is already a family member of someone else.',
+            'too_many_adds' => 'You\'ve tried to add a lot of family members today. Try again tomorrow.',
         ],
     ],
 

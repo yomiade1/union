@@ -390,6 +390,7 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.family.refused.own_phone` | You cannot add your own phone number. |
 | `members.family.refused.phone_is_member` | This number belongs to a member. They can use deals with their own card. |
 | `members.family.refused.phone_taken` | This number is already a family member of someone else. (never says whose) |
+| `members.family.refused.too_many_adds` | You've tried to add a lot of family members today. Try again tomorrow. (refused tries count too; M3 close review) |
 | `members.card.family` | The member card belongs to :name, who added you. You can use deals with your own phone. (`family_anon` without a name; link `family_deals` "Look at deals") |
 | `members.status.badge.family` | Family member (Me badge) |
 | `members.sms.family_invited` | :brand: :name added you as a family member. Sign in at :host with this number to use member deals. |

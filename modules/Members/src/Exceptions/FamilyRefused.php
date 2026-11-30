@@ -23,6 +23,8 @@ final class FamilyRefused extends RuntimeException
 
     public const string PHONE_TAKEN = 'phone_taken';
 
+    public const string TOO_MANY_ADDS = 'too_many_adds';
+
     public function __construct(public readonly string $reason)
     {
         parent::__construct($reason);

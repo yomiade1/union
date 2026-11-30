@@ -6,6 +6,7 @@ namespace Modules\Members\Actions;
 
 use App\Support\Phone\PhoneNumber;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiter;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -30,7 +31,11 @@ use Modules\Orgs\Scopes\OrgScope;
  */
 final readonly class AddFamilyMember
 {
-    public function __construct(private ConnectionInterface $db, private Audit $audit) {}
+    public const string ATTEMPTS_KEY = 'members:family-add:';
+
+    private const int ATTEMPTS_TTL = 172800;
+
+    public function __construct(private ConnectionInterface $db, private Audit $audit, private RateLimiter $limiter) {}
 
     /**
      * @throws FamilyRefused
@@ -48,6 +53,14 @@ final readonly class AddFamilyMember
         if ($max === 0) {
             throw new FamilyRefused(FamilyRefused::FAMILY_OFF);
         }
+
+        // Every try counts, refused ones too: each addition sends a text, and a refusal says
+        // whether a number belongs to a member, so tries are limited per member per day.
+        $key = self::ATTEMPTS_KEY.$member->id.':'.CarbonImmutable::now('Africa/Lagos')->format('Y-m-d');
+        if ($this->limiter->tooManyAttempts($key, self::addsPerDay())) {
+            throw new FamilyRefused(FamilyRefused::TOO_MANY_ADDS);
+        }
+        $this->limiter->hit($key, self::ATTEMPTS_TTL);
 
         $hash = $invite->phone->hash();
 
@@ -95,6 +108,16 @@ final readonly class AddFamilyMember
         });
 
         return $dependant;
+    }
+
+    /**
+     * Tries a member may make in a Lagos day (members.family_adds_per_day).
+     */
+    public static function addsPerDay(): int
+    {
+        $limit = setting('members.family_adds_per_day');
+
+        return is_int($limit) && $limit > 0 ? $limit : 6;
     }
 
     /**
