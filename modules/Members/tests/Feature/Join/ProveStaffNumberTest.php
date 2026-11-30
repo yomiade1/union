@@ -147,3 +147,19 @@ it('works as a plain form post', function () {
 it('sends the page no-store', function () {
     expect($this->withSession($this->join)->get('/app/join/prove')->headers->get('Cache-Control'))->toContain('no-store');
 });
+
+it('opens the proof pages and takes a proof when the union has several branches', function () {
+    // branchesOf() returns several branches; reading a setting at one walks up its parents.
+    $second = app(Modules\Orgs\Actions\CreateOrganisation::class)->handle('system', new Modules\Orgs\Data\OrganisationData(
+        type: Modules\Orgs\Enums\OrganisationType::Branch, name: 'Yaba Branch', parent: $this->tree['council'], state: 'LA',
+    ));
+    $second->forceFill(['status' => Modules\Orgs\Enums\OrganisationStatus::Active])->save();
+    $this->memberList($this->tree['union'], [['LS-48121', 'Okafor', 'Ada']]);
+
+    $this->withSession($this->join)->get('/app/join/prove')->assertOk();
+    $this->get('/app/join/prove/payslip')->assertOk();
+    $this->post('/app/join/prove', staffForm())->assertRedirect();
+
+    expect(Member::query()->withoutGlobalScope(OrgScope::class)->where('user_id', $this->person->id)->value('organisation_id'))
+        ->toBe($this->tree['branch']->id);
+});
