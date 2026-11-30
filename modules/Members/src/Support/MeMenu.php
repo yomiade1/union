@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\App;
 use Modules\Identity\Models\Device;
 use Modules\Identity\Models\User;
 use Modules\Members\Actions\AddFamilyMember;
+use Modules\Members\Actions\AttachReferral;
 use Modules\Members\Enums\MemberStanding;
 use Modules\Members\Models\Dependant;
 
@@ -33,6 +34,11 @@ final class MeMenu
                 $count = Dependant::query()->where('member_id', $member->id)->live()->count();
                 $account[] = new MenuRow('family', 'users', (string) __('members.family.title'),
                     (string) __('members.family.meta', ['count' => $count, 'max' => $max]), route('members.family'));
+            }
+            // Referrals (S3.19, MEM-07): only while they are on.
+            if (AttachReferral::enabled()) {
+                $account[] = new MenuRow('invite', 'gift', (string) __('members.invite.screen'),
+                    (string) __('members.invite.meta', ['amount' => money(AttachReferral::reward())->format()]), route('members.invite'));
             }
         }
 

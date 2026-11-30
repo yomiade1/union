@@ -10,6 +10,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\View\View;
 use InvalidArgumentException;
 use Modules\Identity\Models\User;
+use Modules\Members\Actions\AttachReferral;
 use Modules\Members\Actions\SubmitPayslip;
 use Modules\Members\Actions\SubmitStaffNumber;
 use Modules\Members\Data\PayslipProof;
@@ -25,7 +26,9 @@ use Modules\Members\Support\JoinSession;
 use Modules\Members\Support\MemberAccess;
 use Modules\Members\Support\PayslipImage;
 use Modules\Members\Support\ProofMessages;
+use Modules\Members\Support\ReferralCookie;
 use Modules\Orgs\Models\Organisation;
+use Modules\Orgs\Scopes\OrgScope;
 use Modules\Orgs\Support\UnionSearch;
 
 /**
@@ -43,7 +46,11 @@ final class ProveController
     /** Error bag key for a refusal that belongs to no single field (the summary links to the form). */
     public const string FORM_ERROR = 'proof';
 
-    public function __construct(private readonly JoinSession $join, private readonly UnionSearch $unions) {}
+    public function __construct(
+        private readonly JoinSession $join,
+        private readonly UnionSearch $unions,
+        private readonly AttachReferral $referrals,
+    ) {}
 
     public function show(Request $request): View|RedirectResponse
     {
@@ -198,8 +205,26 @@ final class ProveController
     private function next(Request $request, MemberVerification $verification): RedirectResponse
     {
         $request->session()->put(ConsentController::SESSION_KEY, $verification->id);
+        $this->attachReferral($request, $verification);
 
         return redirect()->route('members.join.consent');
+    }
+
+    /**
+     * Referrals (S3.19): the invite link's cookie is read once, after the proof was accepted, then forgotten.
+     */
+    private function attachReferral(Request $request, MemberVerification $verification): void
+    {
+        $code = ReferralCookie::code($request);
+        if ($request->cookie(ReferralCookie::NAME) === null) {
+            return;
+        }
+        ReferralCookie::forget();
+
+        $member = Member::query()->withoutGlobalScope(OrgScope::class)->find($verification->member_id);
+        if ($code !== null && $member instanceof Member) {
+            $this->referrals->handle($member, $code);
+        }
     }
 
     private static function payslipEnabled(Organisation $organisation): bool

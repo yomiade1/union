@@ -40,6 +40,8 @@ use Modules\Orgs\Scopes\OrgScope;
  * @property int|null $verified_by_user_id
  * @property \Carbon\CarbonImmutable|null $recheck_due_at
  * @property array<string, mixed> $meta
+ * @property string|null $referral_code
+ * @property int|null $referred_by_member_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read User|null $user

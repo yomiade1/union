@@ -74,6 +74,13 @@ final class Schema implements SettingsSchema
                 ->rules(['min:1', 'max:90']),
             self::make('members.payslip.max_mb', 'members.payslips')->type(SettingType::Integer)->default(5)
                 ->rules(['min:1', 'max:10']),
+            // Referrals (S3.19, MEM-07): on or off, the reward recorded for each side (kobo; paid in M6), and the most
+            // referrals one member may record in a Lagos month before the rest are recorded as void.
+            self::make('members.referrals_enabled', 'members.referrals')->type(SettingType::Boolean)->default(true),
+            self::make('members.referral_reward_kobo', 'members.referrals')->type(SettingType::Money)->default(20000)
+                ->rules(['min:0', 'max:10000000']),
+            self::make('members.referral.max_per_month', 'members.referrals')->type(SettingType::Integer)->default(20)
+                ->rules(['min:1', 'max:1000']),
             // Days the phone may show the saved member card without data (S3.14, S3.15).
             self::make('members.card.offline_days', 'members.card')->type(SettingType::Integer)->default(30)
                 ->rules(['min:1', 'max:365']),

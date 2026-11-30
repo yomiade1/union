@@ -25,3 +25,4 @@ clock
 alert
 # Me screen rows (MeMenu)
 globe
+gift

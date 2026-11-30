@@ -10,11 +10,16 @@ use Modules\Members\Http\Controllers\Join\ConsentController;
 use Modules\Members\Http\Controllers\Join\ProveController;
 use Modules\Members\Http\Controllers\Join\ResultController;
 use Modules\Members\Http\Controllers\Join\UnionController;
+use Modules\Members\Http\Controllers\ReferralController;
 use Modules\Members\Http\Controllers\TabController;
 use Modules\Members\Http\Controllers\WelcomeController;
 
 // Welcome and language (prototype "Welcome and language"). Signed-in people go to /app.
 Route::get('/welcome', WelcomeController::class)->middleware(['offline.clear', 'guest'])->name('members.welcome');
+
+// Invite links (S3.19): the same redirect for every code, so codes cannot be tested.
+Route::get('/j/{code}', [ReferralController::class, 'open'])->where('code', '[0-9A-HJKMNP-TV-Z]{8}')
+    ->middleware('throttle:referral-open')->name('members.referral.open');
 
 // The member app's five tabs (prototype tab bar). M3 fills them.
 Route::middleware('member-app')->group(function (): void {
@@ -32,6 +37,8 @@ Route::middleware('member-app')->group(function (): void {
         Route::get('/app/me/family', [FamilyController::class, 'index'])->name('members.family');
         Route::post('/app/me/family', [FamilyController::class, 'store'])->name('members.family.store');
         Route::post('/app/me/family/{dependant}/remove', [FamilyController::class, 'remove'])->name('members.family.remove');
+        // Referrals (S3.19, MEM-07): 404 while referrals are off.
+        Route::get('/app/me/invite', [ReferralController::class, 'invite'])->name('members.invite');
     });
 
     // Joining (S3.01): find your union and branch (prototype "Find your union").

@@ -56,6 +56,9 @@ return [
         'members_verification_payslip_retention_days' => 'Days we keep a payslip photo after the union decides',
         'members_payslip_max_mb' => 'Largest payslip photo, in MB',
         'members_card_offline_days' => 'Days a saved member card works without data',
+        'members_referrals_enabled' => 'Members can invite co-workers',
+        'members_referral_reward_kobo' => 'Reward for each side of a referral',
+        'members_referral_max_per_month' => 'Referrals one member can make in a month',
     ],
 
     'verify' => [
@@ -568,5 +571,20 @@ return [
             'save' => 'Save appearance',
         ],
         'sign_out' => 'Sign out',
+    ],
+
+    'invite' => [
+        'screen' => 'Invite a co-worker',
+        'meta' => 'You both get :amount',
+        'title' => 'You both get :amount',
+        'body' => 'When a co-worker joins and makes a first purchase, we add :amount to each wallet.',
+        'your_link' => 'Your invite link',
+        'link_label' => 'invite link',
+        'share' => 'Share on WhatsApp',
+        'message' => 'Join me on :brand. Union members save on airtime, data and shopping: :link',
+        'joined' => 'Joined',
+        'confirmed' => 'Confirmed by their union',
+        'waiting' => 'Rewards waiting',
+        'rules' => 'Your co-worker must be in a union that works with us. 1 reward for each person.',
     ],
 ];

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Members;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Modules\Members\Http\Middleware\EnsureJoined;
 use Modules\Members\Http\Middleware\EnsureVerified;
@@ -45,6 +48,9 @@ final class MembersServiceProvider extends ServiceProvider
         $router = $this->app->make(Router::class);
         $router->aliasMiddleware('member.joined', EnsureJoined::class);
         $router->aliasMiddleware('member.verified', EnsureVerified::class);
+
+        // Invite links (S3.19): 30 a minute per address.
+        RateLimiter::for('referral-open', fn (Request $request): Limit => Limit::perMinute(30)->by('ip:'.$request->ip()));
 
         // x-members::* components (member card).
         Blade::anonymousComponentPath(dirname(__DIR__).'/resources/views/components', 'members');
