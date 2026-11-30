@@ -43,7 +43,7 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 | `partner_user` | partner_id, user_id, role (owner, manager, cashier, finance, developer), location_ids jsonb (null = all) |
 | `sessions`, `personal_access_tokens` | Laravel defaults (sessions in Valkey in production). The database sessions table stores the User-Agent header as `ua` (`App\Support\Session\DatabaseSessionHandler`). |
 | `impersonations` | staff_id, user_id, reason, started_at, ended_at |
-| `data_requests` | user_id, type (export, delete, correct), status, due_at, completed_at, file_media_id |
+| `data_requests` | As built (M3 S3.20): id, ulid (unique), user_id (users, cascade), type (export, delete, correct; text + check), status (received, in_progress, completed, refused; default received; text + check), details 🔒 text nullable (encrypted cast: the member's correction text, at most 1,000 characters), due_at (created + `members.privacy.request_days`), completed_at, handled_by (users, null on delete), note varchar(1000) nullable (staff reply, shown to the member on Your data), file_media_id (media, null on delete; the export file, purpose `data_export`, owner the request, expiring after `members.privacy.export_keep_days`), timestamps. Indexes (status, due_at), (user_id, created_at). Platform data: no organisation_id, no `OrgScope`. |
 
 ## Organisations and members
 

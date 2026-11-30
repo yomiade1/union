@@ -81,6 +81,14 @@ final class Schema implements SettingsSchema
                 ->rules(['min:0', 'max:10000000']),
             self::make('members.referral.max_per_month', 'members.referrals')->type(SettingType::Integer)->default(20)
                 ->rules(['min:1', 'max:1000']),
+            // Privacy (S3.20, ADR-036): days to answer a data request (its due date), days an export file is kept,
+            // and minutes a text-message code re-check lasts before a download or data request.
+            self::make('members.privacy.request_days', 'members.privacy')->type(SettingType::Integer)->default(30)
+                ->rules(['min:1', 'max:30']),
+            self::make('members.privacy.export_keep_days', 'members.privacy')->type(SettingType::Integer)->default(7)
+                ->rules(['min:1', 'max:30']),
+            self::make('members.reauth_minutes', 'members.privacy')->type(SettingType::Integer)->default(10)
+                ->rules(['min:1', 'max:60']),
             // Days the phone may show the saved member card without data (S3.14, S3.15).
             self::make('members.card.offline_days', 'members.card')->type(SettingType::Integer)->default(30)
                 ->rules(['min:1', 'max:365']),

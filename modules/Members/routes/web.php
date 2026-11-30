@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Members\Http\Controllers\CardController;
+use Modules\Members\Http\Controllers\ConfirmController;
+use Modules\Members\Http\Controllers\ConsentsController;
 use Modules\Members\Http\Controllers\ContactController;
 use Modules\Members\Http\Controllers\FamilyController;
 use Modules\Members\Http\Controllers\Join\ConsentController;
 use Modules\Members\Http\Controllers\Join\ProveController;
 use Modules\Members\Http\Controllers\Join\ResultController;
 use Modules\Members\Http\Controllers\Join\UnionController;
+use Modules\Members\Http\Controllers\PrivacyController;
 use Modules\Members\Http\Controllers\ReferralController;
 use Modules\Members\Http\Controllers\TabController;
 use Modules\Members\Http\Controllers\WelcomeController;
@@ -40,6 +43,19 @@ Route::middleware('member-app')->group(function (): void {
         // Referrals (S3.19, MEM-07): 404 while referrals are off.
         Route::get('/app/me/invite', [ReferralController::class, 'invite'])->name('members.invite');
     });
+
+    // Privacy (S3.20, MEM-08): message choices, Your data and "Check it's you". Open to every signed-in person.
+    Route::get('/app/me/messages', [ConsentsController::class, 'show'])->name('members.consents');
+    Route::post('/app/me/messages', [ConsentsController::class, 'store'])->name('members.consents.store');
+    Route::get('/app/me/data', [PrivacyController::class, 'show'])->name('members.privacy');
+    Route::get('/app/me/data/who', [PrivacyController::class, 'who'])->name('members.privacy.who');
+    Route::post('/app/me/data/export', [PrivacyController::class, 'export'])->name('members.privacy.export');
+    Route::get('/app/me/data/exports/{dataRequest}', [PrivacyController::class, 'download'])->name('members.privacy.download');
+    Route::get('/app/me/data/correct', [PrivacyController::class, 'correct'])->name('members.privacy.correct');
+    Route::post('/app/me/data/correct', [PrivacyController::class, 'storeCorrection'])->name('members.privacy.correct.store');
+    Route::get('/app/me/confirm', [ConfirmController::class, 'show'])->name('members.confirm');
+    Route::post('/app/me/confirm/send', [ConfirmController::class, 'send'])->name('members.confirm.send');
+    Route::post('/app/me/confirm', [ConfirmController::class, 'check'])->name('members.confirm.check');
 
     // Joining (S3.01): find your union and branch (prototype "Find your union").
     Route::get('/app/join/union', [UnionController::class, 'show'])->name('members.join.union');

@@ -14,6 +14,7 @@ use Modules\Members\Listeners\ConfirmReferral;
 use Modules\Members\Listeners\EndFamilyAccess;
 use Modules\Members\Listeners\VoidReferrals;
 use Modules\Members\MembersServiceProvider;
+use Modules\Members\Panels\Admin\Resources\DataRequestResource;
 use Modules\Members\Panels\Union\Resources\ApprovalResource;
 use Modules\Members\Panels\Union\Resources\MemberListResource;
 use Modules\Members\Panels\Union\Resources\MemberResource;
@@ -29,7 +30,10 @@ return [
     'can_disable' => false,
     'providers' => [MembersServiceProvider::class],
     'routes' => ['web' => 'routes/web.php', 'union' => 'routes/union.php'],
-    'panels' => ['union' => [MemberResource::class, MemberListResource::class, ApprovalResource::class]],
+    'panels' => [
+        'admin' => [DataRequestResource::class],
+        'union' => [MemberResource::class, MemberListResource::class, ApprovalResource::class],
+    ],
     'widgets' => ['union' => [MembershipStats::class]],
     'settings' => Schema::class,
     'permissions' => [
@@ -49,7 +53,7 @@ return [
     'notifications' => [
         'members.union_suggested', 'members.list.processed', 'members.list.reupload_due',
         'members.verified', 'members.rejected', 'members.recheck_due', 'members.lapsed',
-        'members.family.invited', 'members.family.removed',
+        'members.family.invited', 'members.family.removed', 'members.data_export.ready', 'members.data_request.answered',
     ],
     // Family members (S3.18): claimed at sign-in, ended when the member stops being confirmed. Referrals (S3.19):
     // confirmed with the member, voided when the referrer lapses.
@@ -69,6 +73,8 @@ return [
         'members.welcome', 'members.home', 'members.deals', 'members.card', 'members.wallet', 'members.me',
         'members.join.union', 'members.join.prove', 'members.join.payslip', 'members.join.consent',
         'members.join.pending', 'members.join.rejected', 'members.join.done', 'members.contact', 'members.family', 'members.invite',
+        'members.me.messages', 'members.privacy', 'members.privacy.who', 'members.privacy.correct', 'members.confirm',
+        'members.admin.data_requests',
         'members.union.members', 'members.union.lists', 'members.union.lists.upload', 'members.union.lists.map',
         'members.union.lists.report', 'members.union.approvals', 'members.union.approvals.review',
     ],

@@ -45,8 +45,11 @@ final class MeMenu
         $devices = Device::query()->where('user_id', $user->id)->whereNull('signed_out_at')->count();
 
         $settings = [
+            // Privacy (S3.20): message choices first, Your data after security.
+            new MenuRow('messages', 'bell', (string) __('members.me.messages'), (string) __('members.me.messages_meta'), route('members.consents')),
             new MenuRow('security', 'lock', (string) __('identity.devices.title'),
                 trans_choice('identity.devices.count', $devices, ['count' => $devices]), route('identity.security')),
+            new MenuRow('data', 'eye', (string) __('members.me.data'), (string) __('members.me.data_meta'), route('members.privacy')),
             new MenuRow('language', 'globe', (string) __('members.me.language'),
                 (string) __('core.locales.'.App::getLocale()), route('members.welcome')),
         ];

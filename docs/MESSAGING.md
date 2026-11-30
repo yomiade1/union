@@ -111,6 +111,8 @@ As built (M3 S3.16), membership re-checks: `members.recheck_due` (`Modules\Membe
 
 As built (M3 S3.18), family members: `members.family.invited` (`Modules\Members\Notifications\FamilyInvitedNotice`, text `members.sms.family_invited`) goes on demand to the number a member added (`Notification::route('sms', ...)`; the number is not stored, so the queued job is encrypted), naming the member by first name and the app's host with no path; `members.family.removed` (`FamilyRemovedNotice`, text `members.sms.family_removed`, `database` and `SmsChannel`) goes to the family user when the member removes them (not when the member lapses or is rejected, or when they join on their own). Both queued on `messages`.
 
+As built (M3 S3.20), data requests: `members.data_export.ready` (`Modules\Members\Notifications\DataExportReady`, text `members.sms.export_ready` with the days the file is kept) when a "Download my data" file is built, and `members.data_request.answered` (`DataRequestAnswered`, text `members.sms.request_answered`) when staff complete or refuse a correction request. Both are account messages on `database` and `SmsChannel`, queued on `messages`, with no link (THREAT-MODEL T17), holding the request id only. Message choices from Me (`/app/me/messages`) record consents with source `settings`; M8's preferences replace that page.
+
 ## 7. Preferences and consent
 
 - Preferences screen: categories × channels, with clear wording (ui-copy.md `messaging.prefs.*`). Non-optional categories are shown as "always on" with a reason.

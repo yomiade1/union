@@ -35,6 +35,10 @@ interface MembersAuditAction extends AuditAction
 
     public const string DATA_REQUEST_REFUSED = 'members.data_request.refused';
 
+    public const string DATA_REQUEST_STARTED = 'members.data_request.started';
+
+    public const string DATA_REQUEST_DOWNLOADED = 'members.data_request.downloaded';
+
     public const string ACCOUNT_DELETION_REQUESTED = 'members.account.deletion_requested';
 
     public const string ACCOUNT_ANONYMISED = 'members.account.anonymised';

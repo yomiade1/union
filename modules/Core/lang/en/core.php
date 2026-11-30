@@ -417,6 +417,7 @@ return [
                 'members_payslips' => 'Payslip photos',
                 'members_card' => 'Member card',
                 'members_referrals' => 'Referrals',
+                'members_privacy' => 'Privacy and data requests',
                 'brand' => 'Brand',
                 'theme' => 'Theme',
                 'identity_security' => 'Sign-in and security',
