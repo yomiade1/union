@@ -115,10 +115,12 @@ As built (M3 S3.20), data requests: `members.data_export.ready` (`Modules\Member
 
 As built (M3 S3.21), inactive accounts: `members.inactive_warning` (`Modules\Members\Notifications\InactiveAccountWarning`, text `members.sms.inactive_warning`), an account message with no link and no data. `WarnAndRemoveInactiveAccounts` writes the `database` row at once (it is the record that the person was warned) and sends the text through `SendSms` on `messages`.
 
+As built (M3, all Members types in the manifest): `members.union_suggested` (mail and database to staff who review union applications: the union name and state only), `members.list.processed` and `members.list.reupload_due` (mail and database to the union's list managers: list ulid and counts, no cell values), `members.verified` and `members.rejected` (`MemberVerifiedNotice`, `MemberRejectedNotice`: account texts on `database` and `SmsChannel`, queued on `messages`; the rejection text says to open the app and never carries the reason or a note), plus the re-check, family, data request and inactive-account types above. Every queued member notification carries only ids; texts start with `brand.name` read at send time (checked with a brand rename in the M3 smoke).
+
 ## 7. Preferences and consent
 
 - Preferences screen: categories × channels, with clear wording (ui-copy.md `messaging.prefs.*`). Non-optional categories are shown as "always on" with a reason.
-- Marketing categories (`deals`, `union_news`, `programmes`) need consent, recorded in `consents` with the wording version. Asked once during joining, in plain words, not pre-ticked.
+- Marketing categories (`deals`, `union_news`, `programmes`) need consent, recorded in `consents` with the wording version. Asked once during joining, in plain words, not pre-ticked. As built (M3 S3.09, S3.10, S3.20): `consents` is append-only (trigger); `RecordConsent` writes a row only when the choice changes, with the wording hash (`ConsentWording::version`), the source (joining, settings, payslip) and the address; "Choose what we send you" at joining has nothing ticked, and Me → Choose what we send you changes it at any time. The payslip consent is recorded the same way. The M8 preferences screen reads these rows.
 - Every marketing email has one-click unsubscribe (`List-Unsubscribe` and `List-Unsubscribe-Post` headers) and a footer link to preferences. SMS marketing includes "Reply STOP to stop" where the provider supports it.
 - Unsubscribes, bounces and complaints go to `suppressions` and are honoured across all broadcasts.
 
