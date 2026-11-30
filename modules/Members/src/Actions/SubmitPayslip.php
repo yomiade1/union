@@ -44,6 +44,7 @@ final readonly class SubmitPayslip
         private SubmitStaffNumber $staffNumber,
         private StorePrivateFile $files,
         private RecordConsent $consent,
+        private RemoveFamilyMember $family,
     ) {}
 
     /**
@@ -99,6 +100,8 @@ final readonly class SubmitPayslip
                 $member->save();
 
                 $user->forceFill(['name' => mb_substr(trim($firstName.' '.$surname), 0, SubmitStaffNumber::NAME_MAX)])->save();
+                // A family member who proves their own membership stops being one (S3.18).
+                $this->family->joined($user);
 
                 MemberVerification::withdrawOpenFor($member->id);
 

@@ -109,6 +109,8 @@ Launch types (examples): `identity.code`, `identity.new_device`, `members.verifi
 
 As built (M3 S3.16), membership re-checks: `members.recheck_due` (`Modules\Members\Notifications\RecheckDueNotice`, text `members.sms.recheck_due`) when a re-check opens a review for the union, and `members.lapsed` (`MemberLapsedNotice`, text `members.sms.lapsed`) when the grace days pass and the card stops. Both are account messages on `database` and `SmsChannel`, queued on `messages`, with no link (THREAT-MODEL T17), holding the member id only. A re-check that still matches the list sends nothing.
 
+As built (M3 S3.18), family members: `members.family.invited` (`Modules\Members\Notifications\FamilyInvitedNotice`, text `members.sms.family_invited`) goes on demand to the number a member added (`Notification::route('sms', ...)`; the number is not stored, so the queued job is encrypted), naming the member by first name and the app's host with no path; `members.family.removed` (`FamilyRemovedNotice`, text `members.sms.family_removed`, `database` and `SmsChannel`) goes to the family user when the member removes them (not when the member lapses or is rejected, or when they join on their own). Both queued on `messages`.
+
 ## 7. Preferences and consent
 
 - Preferences screen: categories × channels, with clear wording (ui-copy.md `messaging.prefs.*`). Non-optional categories are shown as "always on" with a reason.

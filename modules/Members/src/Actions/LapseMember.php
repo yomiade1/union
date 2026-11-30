@@ -14,6 +14,7 @@ use Modules\Members\Enums\MemberStatus;
 use Modules\Members\Enums\RejectReason;
 use Modules\Members\Enums\VerificationMethod;
 use Modules\Members\Enums\VerificationResult;
+use Modules\Members\Events\MemberLapsed;
 use Modules\Members\Models\Member;
 use Modules\Members\Models\MemberVerification;
 use Modules\Members\Notifications\MemberLapsedNotice;
@@ -24,6 +25,7 @@ use Modules\Orgs\Scopes\OrgScope;
  * time (MEM-04, S3.16), as 'system': member lapsed, the re-check rejected with
  * RejectReason::RecheckExpired, audited, then a text after commit. Member and
  * card numbers stay as issued; the person can prove membership again.
+ * MemberLapsed after commit ends their family members' access (S3.18).
  */
 final readonly class LapseMember
 {
@@ -53,6 +55,7 @@ final readonly class LapseMember
             $memberId = $member->id;
             $organisationId = $member->organisation_id;
             DB::afterCommit(function () use ($memberId, $organisationId): void {
+                MemberLapsed::dispatch($memberId);
                 ApproveMember::forgetCounts($organisationId);
                 Member::query()->withoutGlobalScope(OrgScope::class)->with('user')->find($memberId)?->user?->notify(new MemberLapsedNotice($memberId));
             });

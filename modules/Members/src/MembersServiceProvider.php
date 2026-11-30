@@ -12,8 +12,10 @@ use Modules\Members\Http\Middleware\EnsureJoined;
 use Modules\Members\Http\Middleware\EnsureVerified;
 use Modules\Members\Matching\DatabaseMatchSource;
 use Modules\Members\Matching\MatchSource;
+use Modules\Members\Models\Dependant;
 use Modules\Members\Models\Member;
 use Modules\Members\Models\MemberList;
+use Modules\Members\Policies\DependantPolicy;
 use Modules\Members\Policies\MemberListPolicy;
 use Modules\Members\Policies\MemberPolicy;
 use Modules\Members\Savings\NoSavingsYet;
@@ -37,6 +39,7 @@ final class MembersServiceProvider extends ServiceProvider
     {
         Gate::policy(Member::class, MemberPolicy::class);
         Gate::policy(MemberList::class, MemberListPolicy::class);
+        Gate::policy(Dependant::class, DependantPolicy::class);
 
         // Appended per member route, never to the member-app group (docs/ARCHITECTURE.md §2).
         $router = $this->app->make(Router::class);

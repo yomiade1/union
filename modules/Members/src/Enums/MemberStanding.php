@@ -6,7 +6,8 @@ namespace Modules\Members\Enums;
 
 /**
  * What a person may do in the member app, read only through
- * Modules\Members\Support\MemberAccess::standing(). `Family` arrives with S3.18.
+ * Modules\Members\Support\MemberAccess::standing(). `Family` (S3.18): a person a
+ * confirmed member added, with no record of their own (or a rejected one).
  */
 enum MemberStanding: string
 {

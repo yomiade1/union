@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
+use Illuminate\Auth\Events\Login;
+use Modules\Members\Events\MemberLapsed;
 use Modules\Members\Events\MemberRejected;
 use Modules\Members\Events\MemberVerified;
 use Modules\Members\Jobs\LapseOverdueRechecks;
 use Modules\Members\Jobs\RecheckDueMembers;
 use Modules\Members\Jobs\RemindListReupload;
+use Modules\Members\Listeners\ClaimFamilyInviteOnSignIn;
+use Modules\Members\Listeners\EndFamilyAccess;
 use Modules\Members\MembersServiceProvider;
 use Modules\Members\Panels\Union\Resources\ApprovalResource;
 use Modules\Members\Panels\Union\Resources\MemberListResource;
@@ -43,11 +47,14 @@ return [
     'notifications' => [
         'members.union_suggested', 'members.list.processed', 'members.list.reupload_due',
         'members.verified', 'members.rejected', 'members.recheck_due', 'members.lapsed',
+        'members.family.invited', 'members.family.removed',
     ],
-    // Listeners come with referrals (S3.19).
+    // Family members (S3.18): claimed at sign-in, ended when the member stops being confirmed. Referrals add theirs in S3.19.
     'events' => [
+        Login::class => [ClaimFamilyInviteOnSignIn::class],
         MemberVerified::class => [],
-        MemberRejected::class => [],
+        MemberRejected::class => [EndFamilyAccess::class],
+        MemberLapsed::class => [EndFamilyAccess::class],
     ],
     'schedule' => [
         ['job' => RemindListReupload::class, 'cron' => '40 7 * * *', 'timezone' => 'Africa/Lagos'],
@@ -58,7 +65,7 @@ return [
     'help_keys' => [
         'members.welcome', 'members.home', 'members.deals', 'members.card', 'members.wallet', 'members.me',
         'members.join.union', 'members.join.prove', 'members.join.payslip', 'members.join.consent',
-        'members.join.pending', 'members.join.rejected', 'members.join.done', 'members.contact',
+        'members.join.pending', 'members.join.rejected', 'members.join.done', 'members.contact', 'members.family',
         'members.union.members', 'members.union.lists', 'members.union.lists.upload', 'members.union.lists.map',
         'members.union.lists.report', 'members.union.approvals', 'members.union.approvals.review',
     ],

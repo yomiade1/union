@@ -367,6 +367,34 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.family.title` | Family members |
 | `members.family.body` | Add up to :max people. They can use deals and buy at member prices. They cannot see your wallet or history. |
 | `members.family.add` | Add a family member |
+| `members.family.meta` | :count of :max added (Me row) |
+| `members.family.off` | Your union has not turned on family members. |
+| `members.family.list` | People you added |
+| `members.family.row_meta` | :relation · :status |
+| `members.family.status.invited`, `.active` | Invited · Not signed in yet; Can use deals |
+| `members.family.relations.spouse`, `.child`, `.parent`, `.other` | Husband or wife, Child, Parent, Other family |
+| `members.family.remove`, `.remove_named` | Remove; Remove :name |
+| `members.family.remove_title`, `.remove_body`, `.keep` | Remove :name?; They can no longer use member deals. You can add them again later.; Keep |
+| `members.family.removed` | :name can no longer use member deals. (toast) |
+| `members.family.what` | What family members can and cannot do (`can_title` "They can", `cannot_title` "They cannot") |
+| `members.family.can.deals`, `.prices` | Use deals at shops; Buy airtime, data and bills at member prices |
+| `members.family.cannot.card`, `.wallet`, `.messages` | See your member card; See your wallet or history; See your messages or settings |
+| `members.family.add_title` | Add someone |
+| `members.family.name`, `.phone`, `.phone_hint`, `.relation` | Their name; Their phone number; Like 0803 412 7756; They are your |
+| `members.family.added` | We texted :name to say you added them. (toast) |
+| `members.family.limit` | You have added :max family members. Remove one to add someone else. (1: "family member") |
+| `members.family.trust` | We text them to say you added them. We never show them your details. |
+| `members.family.errors.name`, `.name_long`, `.relation` | Enter their name; Name must be 80 characters or fewer; Choose who they are to you |
+| `members.family.refused.family_off` | Your union has not turned on family members. |
+| `members.family.refused.limit_reached` | You have added as many family members as your union allows. Remove one to add someone else. |
+| `members.family.refused.own_phone` | You cannot add your own phone number. |
+| `members.family.refused.phone_is_member` | This number belongs to a member. They can use deals with their own card. |
+| `members.family.refused.phone_taken` | This number is already a family member of someone else. (never says whose) |
+| `members.card.family` | The member card belongs to :name, who added you. You can use deals with your own phone. (`family_anon` without a name; link `family_deals` "Look at deals") |
+| `members.status.badge.family` | Family member (Me badge) |
+| `members.sms.family_invited` | :brand: :name added you as a family member. Sign in at :host with this number to use member deals. |
+| `members.sms.family_removed` | :brand: :name removed you as a family member. You can no longer use member deals here. |
+| `members.settings.members_family_max` | Family members a member may add (0 turns family members off) |
 | `members.invite.title` | You both get :amount |
 | `members.install.title` | Add :brand to your home screen |
 | `members.install.body` | It opens faster, and your member card works without data. |

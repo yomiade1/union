@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use Modules\Members\Http\Controllers\CardController;
 use Modules\Members\Http\Controllers\ContactController;
+use Modules\Members\Http\Controllers\FamilyController;
 use Modules\Members\Http\Controllers\Join\ConsentController;
 use Modules\Members\Http\Controllers\Join\ProveController;
 use Modules\Members\Http\Controllers\Join\ResultController;
@@ -25,6 +26,13 @@ Route::middleware('member-app')->group(function (): void {
     Route::get('/app/card/offline', [CardController::class, 'offline'])->name('members.card.offline');
     Route::get('/app/wallet', [TabController::class, 'wallet'])->name('members.wallet');
     Route::get('/app/me', [TabController::class, 'me'])->name('members.me');
+
+    // Family members (S3.18, MEM-05): confirmed members only; a family member gets 403.
+    Route::middleware('member.verified')->group(function (): void {
+        Route::get('/app/me/family', [FamilyController::class, 'index'])->name('members.family');
+        Route::post('/app/me/family', [FamilyController::class, 'store'])->name('members.family.store');
+        Route::post('/app/me/family/{dependant}/remove', [FamilyController::class, 'remove'])->name('members.family.remove');
+    });
 
     // Joining (S3.01): find your union and branch (prototype "Find your union").
     Route::get('/app/join/union', [UnionController::class, 'show'])->name('members.join.union');

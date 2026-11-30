@@ -14,6 +14,7 @@ use Modules\Members\Enums\MemberStatus;
 use Modules\Members\Models\Member;
 use Modules\Members\Savings\SavingsMonth;
 use Modules\Members\Savings\SavingsSource;
+use Modules\Members\Support\FirstName;
 use Modules\Members\Support\MemberAccess;
 use Modules\Members\Support\MeMenu;
 
@@ -31,7 +32,7 @@ final class TabController
         $summary = $savings->summary($user);
 
         return view('members::tabs.home', [
-            'first' => self::firstName($user),
+            'first' => FirstName::of($user),
             'place' => self::place($member, $user),
             'standing' => $standing,
             'rechecking' => $standing === MemberStanding::Verified && $member instanceof Member && CardController::rechecking($member),
@@ -71,16 +72,6 @@ final class TabController
     }
 
     /**
-     * The first word of the person's name, or null when they gave none.
-     */
-    public static function firstName(User $user): ?string
-    {
-        $name = self::filled($user->name);
-
-        return $name === null ? null : (preg_split('/\s+/u', $name, 2) ?: [$name])[0];
-    }
-
-    /**
      * @return array{text: string, variant: string}|null
      */
     private static function badge(MemberStanding $standing, ?Member $member): ?array
@@ -90,6 +81,7 @@ final class TabController
             MemberStanding::Pending => 'pending',
             MemberStanding::Rejected => 'rejected',
             MemberStanding::Lapsed => 'lapsed',
+            MemberStanding::Family => 'family',
             default => null,
         };
         if ($key === null) {
@@ -98,7 +90,7 @@ final class TabController
 
         $variant = match ($key) {
             'verified', 'retired' => 'success',
-            'pending' => 'info',
+            'pending', 'family' => 'info',
             default => 'warning',
         };
 

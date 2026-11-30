@@ -10,7 +10,11 @@
 @section('content')
     <h1 class="sr" tabindex="-1">{{ __('members.me.title') }}</h1>
     <div class="row">
-        <x-ui.avatar :name="$name ?? ''" class="avatar-lg" />
+        @if ($name !== null)
+            <x-ui.avatar :name="$name" class="avatar-lg" />
+        @else
+            <x-ui.tile icon="user" size="lg" />
+        @endif
         <div class="grow stack s-xs">
             <h2 class="h2">{{ $name ?? __('members.me.account') }}</h2>
             @if ($place !== null)

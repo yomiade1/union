@@ -7,7 +7,9 @@ namespace Modules\Members\Support;
 use Illuminate\Support\Facades\App;
 use Modules\Identity\Models\Device;
 use Modules\Identity\Models\User;
+use Modules\Members\Actions\AddFamilyMember;
 use Modules\Members\Enums\MemberStanding;
+use Modules\Members\Models\Dependant;
 
 /**
  * The rows of the Me screen (prototype meBody), in the prototype's order. Each
@@ -25,6 +27,13 @@ final class MeMenu
         $member = MemberAccess::member($user);
         if (MemberAccess::standing($user) === MemberStanding::Verified && $member !== null) {
             $account[] = new MenuRow('card', 'idcard', (string) __('members.me.card'), $member->member_no, route('members.card'));
+            // Family members (S3.18): only while the union allows them.
+            $max = AddFamilyMember::max($member);
+            if ($max > 0) {
+                $count = Dependant::query()->where('member_id', $member->id)->live()->count();
+                $account[] = new MenuRow('family', 'users', (string) __('members.family.title'),
+                    (string) __('members.family.meta', ['count' => $count, 'max' => $max]), route('members.family'));
+            }
         }
 
         $devices = Device::query()->where('user_id', $user->id)->whereNull('signed_out_at')->count();

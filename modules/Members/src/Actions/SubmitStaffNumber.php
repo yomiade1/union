@@ -50,6 +50,7 @@ final readonly class SubmitStaffNumber
         private MemberMatcher $matcher,
         private ApproveMember $approve,
         private RejectMember $reject,
+        private RemoveFamilyMember $family,
     ) {}
 
     /**
@@ -89,6 +90,8 @@ final readonly class SubmitStaffNumber
             ])->save();
 
             $user->forceFill(['name' => mb_substr(trim($firstName.' '.$surname), 0, self::NAME_MAX)])->save();
+            // A family member who proves their own membership stops being one (S3.18).
+            $this->family->joined($user);
 
             MemberVerification::withdrawOpenFor($member->id);
 

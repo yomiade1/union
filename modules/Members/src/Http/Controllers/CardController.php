@@ -16,6 +16,7 @@ use Modules\Members\Enums\VerificationResult;
 use Modules\Members\Models\Member;
 use Modules\Members\Models\MemberVerification;
 use Modules\Members\Support\CardQr;
+use Modules\Members\Support\FirstName;
 use Modules\Members\Support\MemberAccess;
 use Modules\Orgs\Scopes\OrgScope;
 
@@ -37,6 +38,18 @@ final class CardController
 
         if ($standing === MemberStanding::Verified && $member instanceof Member) {
             return view('members::card.show', [...self::card($member, $user), 'empty' => null, 'rechecking' => self::rechecking($member)]);
+        }
+
+        if ($standing === MemberStanding::Family) {
+            // A family member never sees the member's card (S3.18, ADR-035): only the member's first name.
+            $by = MemberAccess::familyOf($user)?->user;
+            $first = $by === null ? null : FirstName::of($by);
+
+            return view('members::card.show', ['card' => null, 'qr' => null, 'rechecking' => false, 'empty' => [
+                'text' => $first === null ? (string) __('members.card.family_anon') : (string) __('members.card.family', ['name' => $first]),
+                'link' => (string) __('members.card.family_deals'),
+                'href' => route('members.deals'),
+            ]]);
         }
 
         return view('members::card.show', ['card' => null, 'qr' => null, 'empty' => self::empty($standing), 'rechecking' => false]);
