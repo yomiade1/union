@@ -285,4 +285,5 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `members.privacy.request_days` | 30 (1–30) days to answer a data request: its due date (S3.20; replaces `privacy.data_request_days`, since a key starts with its module key) | platform |
 | `members.privacy.export_keep_days` | 7 (1–30) days a "Download my data" file can be downloaded before `PurgeExpiredMedia` removes it (S3.20) | platform |
 | `members.reauth_minutes` | 10 (1–60) minutes a text-message code check ("Check it's you") lasts before downloading data or sending a data request (S3.20) | platform |
-| `privacy.inactive_delete_months` | 24 | platform |
+| `members.privacy.inactive_warn_months` | 23 (6–119) months unused before a member account is warned by text (S3.21) | platform |
+| `members.privacy.inactive_delete_months` | 24 (12–120) months unused before a warned member account is anonymised; must be more than the warning months, checked on save (S3.21; replaces `privacy.inactive_delete_months`) | platform |

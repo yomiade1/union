@@ -9,6 +9,7 @@ use App\Support\Settings\SettingsSchema;
 use App\Support\Settings\SettingType;
 use Modules\Members\Enums\MatchOutcome;
 use Modules\Members\Matching\MatchRules;
+use Modules\Members\Settings\Rules\MonthsOrder;
 
 /**
  * Members settings (M3). Union-level values are set at the platform or by a union
@@ -89,6 +90,11 @@ final class Schema implements SettingsSchema
                 ->rules(['min:1', 'max:30']),
             self::make('members.reauth_minutes', 'members.privacy')->type(SettingType::Integer)->default(10)
                 ->rules(['min:1', 'max:60']),
+            // Inactive accounts (S3.21): warned by text, then removed (anonymised) when still unused; removal must come after the warning.
+            self::make(MonthsOrder::WARN, 'members.privacy')->type(SettingType::Integer)->default(23)
+                ->rules(['min:6', 'max:119', new MonthsOrder(MonthsOrder::DELETE, false)]),
+            self::make(MonthsOrder::DELETE, 'members.privacy')->type(SettingType::Integer)->default(24)
+                ->rules(['min:12', 'max:120', new MonthsOrder(MonthsOrder::WARN, true)]),
             // Days the phone may show the saved member card without data (S3.14, S3.15).
             self::make('members.card.offline_days', 'members.card')->type(SettingType::Integer)->default(30)
                 ->rules(['min:1', 'max:365']),

@@ -113,6 +113,8 @@ As built (M3 S3.18), family members: `members.family.invited` (`Modules\Members\
 
 As built (M3 S3.20), data requests: `members.data_export.ready` (`Modules\Members\Notifications\DataExportReady`, text `members.sms.export_ready` with the days the file is kept) when a "Download my data" file is built, and `members.data_request.answered` (`DataRequestAnswered`, text `members.sms.request_answered`) when staff complete or refuse a correction request. Both are account messages on `database` and `SmsChannel`, queued on `messages`, with no link (THREAT-MODEL T17), holding the request id only. Message choices from Me (`/app/me/messages`) record consents with source `settings`; M8's preferences replace that page.
 
+As built (M3 S3.21), inactive accounts: `members.inactive_warning` (`Modules\Members\Notifications\InactiveAccountWarning`, text `members.sms.inactive_warning`), an account message with no link and no data. `WarnAndRemoveInactiveAccounts` writes the `database` row at once (it is the record that the person was warned) and sends the text through `SendSms` on `messages`.
+
 ## 7. Preferences and consent
 
 - Preferences screen: categories × channels, with clear wording (ui-copy.md `messaging.prefs.*`). Non-optional categories are shown as "always on" with a reason.

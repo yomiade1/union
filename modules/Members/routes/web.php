@@ -53,6 +53,9 @@ Route::middleware('member-app')->group(function (): void {
     Route::get('/app/me/data/exports/{dataRequest}', [PrivacyController::class, 'download'])->name('members.privacy.download');
     Route::get('/app/me/data/correct', [PrivacyController::class, 'correct'])->name('members.privacy.correct');
     Route::post('/app/me/data/correct', [PrivacyController::class, 'storeCorrection'])->name('members.privacy.correct.store');
+    // Delete my account (S3.21): a fresh code check first; the page is the no-JavaScript form of the sheet on Your data.
+    Route::get('/app/me/data/delete', [PrivacyController::class, 'delete'])->name('members.privacy.delete');
+    Route::post('/app/me/data/delete', [PrivacyController::class, 'destroy'])->middleware('offline.clear')->name('members.privacy.delete.store');
     Route::get('/app/me/confirm', [ConfirmController::class, 'show'])->name('members.confirm');
     Route::post('/app/me/confirm/send', [ConfirmController::class, 'send'])->name('members.confirm.send');
     Route::post('/app/me/confirm', [ConfirmController::class, 'check'])->name('members.confirm.check');

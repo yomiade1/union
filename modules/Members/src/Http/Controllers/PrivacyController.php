@@ -13,6 +13,7 @@ use Modules\Core\Media\Media;
 use Modules\Core\Media\PrivateFileResponse;
 use Modules\Identity\Models\User;
 use Modules\Members\Actions\BuildDataExport;
+use Modules\Members\Actions\DeleteMemberAccount;
 use Modules\Members\Actions\RequestCorrection;
 use Modules\Members\Actions\RequestDataExport;
 use Modules\Members\Audit\MembersAuditAction;
@@ -20,13 +21,15 @@ use Modules\Members\Data\CardView;
 use Modules\Members\Enums\DataRequestType;
 use Modules\Members\Exceptions\DataRequestRefused;
 use Modules\Members\Models\DataRequest;
+use Modules\Members\Models\Dependant;
+use Modules\Members\Support\MemberAccess;
 use Modules\Members\Support\MemberReauth;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * "Your data" (S3.20, prototype SCREENS.privacy, MEM-08): download my data,
- * who can see my data, ask for a correction. Downloading, asking for the file
- * and asking for a correction need a fresh code check (MemberReauth). Open to
+ * who can see my data, ask for a correction, and (S3.21) delete my account. Downloading, asking for the file
+ * asking for a correction and deleting need a fresh code check (MemberReauth). Open to
  * every signed-in person, whatever their standing: these are their rights.
  */
 final class PrivacyController
@@ -36,6 +39,8 @@ final class PrivacyController
     public const string WHO_HELP_KEY = 'members.privacy.who';
 
     public const string CORRECT_HELP_KEY = 'members.privacy.correct';
+
+    public const string DELETE_HELP_KEY = 'members.privacy.delete';
 
     public const string DOWNLOAD_NAME = 'my-data.json';
 
@@ -50,6 +55,7 @@ final class PrivacyController
         $ready = $latest?->readyFile();
 
         return view('members::me.privacy', [
+            'hasFamily' => self::hasFamily($user),
             'ready' => $ready instanceof Media ? $latest : null,
             'readyUntil' => $ready?->expires_at === null ? null : CardView::date($ready->expires_at),
             'making' => $latest !== null && $latest->status->isOpen(),
@@ -132,6 +138,38 @@ final class PrivacyController
 
         return redirect()->route('members.privacy')
             ->with('toast', __('members.privacy.correct_sent', ['days' => RequestDataExport::requestDays()]));
+    }
+
+    /** "Delete your account?" without JavaScript (S3.21); the sheet on Your data posts to the same route. */
+    public function delete(Request $request): View|RedirectResponse
+    {
+        $user = self::user($request);
+        if (($confirm = MemberReauth::require($request, '/app/me/data/delete')) !== null) {
+            return $confirm;
+        }
+
+        return view('members::me.delete', ['hasFamily' => self::hasFamily($user)]);
+    }
+
+    public function destroy(Request $request, DeleteMemberAccount $delete): RedirectResponse
+    {
+        $user = self::user($request);
+        if (($confirm = MemberReauth::require($request, '/app/me/data/delete')) !== null) {
+            return $confirm;
+        }
+
+        $delete->handle($user, $request);
+
+        // Prototype: the toast, then Welcome (which also clears the saved card, ADR-034).
+        return redirect()->to('/welcome')->with('toast', __('members.delete.done'));
+    }
+
+    /** The member has family members who would lose member deals. */
+    private static function hasFamily(User $user): bool
+    {
+        $member = MemberAccess::member($user);
+
+        return $member !== null && Dependant::query()->where('member_id', $member->id)->live()->exists();
     }
 
     private static function user(Request $request): User

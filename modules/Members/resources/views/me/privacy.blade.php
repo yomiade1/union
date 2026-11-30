@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-{{-- Prototype "Your data" (SCREENS.privacy), S3.20. Download is a form post; the file is linked here once it is ready. --}}
+{{-- Prototype "Your data" (SCREENS.privacy), S3.20. Download is a form post; the file is linked here once it is ready. S3.21: the delete sheet (SHEETS.delete). --}}
 @section('title', __('members.privacy.title'))
 @section('help', \Modules\Members\Http\Controllers\PrivacyController::HELP_KEY)
 
@@ -53,7 +53,21 @@
     <div class="card stack s-sm">
         <h2 class="h3">{{ __('members.privacy.delete_title') }}</h2>
         <p class="muted">{{ __('members.privacy.delete_body') }}</p>
-        <x-ui.button variant="outline" :href="url('/app/me/data/delete')">{{ __('members.privacy.delete') }}</x-ui.button>
+        {{-- With JavaScript the sheet asks first; without it the link opens the same question as a page. --}}
+        <x-ui.button variant="outline" :href="route('members.privacy.delete')" data-sheet-open="delete">{{ __('members.privacy.delete') }}</x-ui.button>
     </div>
+    <x-ui.sheet id="delete" :title="__('members.delete.title')">
+        <form method="post" action="{{ route('members.privacy.delete.store') }}" class="stack">
+            @csrf
+            <p>{{ __('members.delete.body') }}</p>
+            @if ($hasFamily)
+                <p>{{ __('members.delete.family') }}</p>
+            @endif
+            <div class="stack s-sm">
+                <x-ui.button type="submit" variant="danger">{{ __('members.delete.confirm') }}</x-ui.button>
+                <x-ui.button variant="outline" x-on:click="close">{{ __('members.delete.keep') }}</x-ui.button>
+            </div>
+        </form>
+    </x-ui.sheet>
     <p class="small muted">{{ __('members.privacy.questions') }} <a class="link" href="{{ route('members.contact') }}">{{ __('members.privacy.contact') }}</a>.</p>
 @endsection

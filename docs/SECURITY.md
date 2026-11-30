@@ -112,8 +112,8 @@ The platform is a data controller under the **Nigeria Data Protection Act 2023 (
 | Help requests | 3 years after solved |
 | Raw analytics events | 13 months; roll-ups have no personal data |
 | Audit logs | 6 years |
-| Inactive member accounts | Warned at 23 months of inactivity, deleted or anonymised at 24 months |
-| Deleted accounts | Personal fields anonymised within 30 days; money records kept with a pseudonymous ID |
+| Inactive member accounts | Warned at 23 months of inactivity, deleted or anonymised at 24 months. As built (S3.21): `WarnAndRemoveInactiveAccounts` (daily 04:40 Lagos) reads `members.privacy.inactive_warn_months` (23) and `members.privacy.inactive_delete_months` (24); unused since = `last_seen_at` (every sign-in) or `created_at`; the text goes once per unused spell, and an account is removed only when warned at least 30 days before. Member accounts only; staff, union and partner users are never touched. Removal is the same as a deletion (below), audited as `system` |
+| Deleted accounts | Personal fields anonymised within 30 days; money records kept with a pseudonymous ID. As built (S3.21): "Delete my account" needs a fresh code check; the account stops at once (status `deleted`, every device signed out, this browser signed out, an open proof withdrawn, family access ended, joined referrals voided) and a `delete` data request is recorded. `AnonymiseDeletedAccounts` (daily 04:10 Lagos) runs `AnonymiseAccount` for every received request: what it clears is listed in DATA-MODEL (Anonymisation). The user row, member ID and card number stay as pseudonymous references. Audit rows are never changed: they never hold names, phone numbers or staff numbers (only ids, reasons and the request's address and browser), so they stay for their 6 years pointing at the anonymised user id, and `audit:verify` still passes |
 | Backups | 30 days rolling (deletions take effect in backups when they expire) |
 
 A daily job enforces retention and logs what it removed (counts only).

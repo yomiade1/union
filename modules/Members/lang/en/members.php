@@ -62,6 +62,12 @@ return [
         'members_privacy_request_days' => 'Days to answer a data request',
         'members_privacy_export_keep_days' => 'Days a data file can be downloaded',
         'members_reauth_minutes' => 'Minutes a code check lasts before downloads and data requests',
+        'members_privacy_inactive_warn_months' => 'Months unused before we warn a member that their account will be deleted',
+        'members_privacy_inactive_delete_months' => 'Months unused before we delete a member\'s account (after the warning)',
+        'errors' => [
+            'delete_after_warn' => 'Use more months than before the warning (:months).',
+            'warn_before_delete' => 'Use fewer months than before the account is deleted (:months).',
+        ],
     ],
 
     'verify' => [
@@ -132,6 +138,7 @@ return [
         'family_removed' => ':brand: :name removed you as a family member. You can no longer use member deals here.',
         'export_ready' => ':brand: your data file is ready. In the app go to Me, then Your data. It is there for :days days.',
         'request_answered' => ':brand: we\'ve answered your data request. Open the app: Me, then Your data.',
+        'inactive_warning' => ':brand: you have not used your account for a long time. Sign in within 30 days or we will delete it.',
     ],
 
     'lists' => [
@@ -651,6 +658,15 @@ return [
                 'requests' => 'We answer data requests within :days days',
             ],
         ],
+    ],
+
+    'delete' => [
+        'title' => 'Delete your account?',
+        'body' => 'You will lose your member card, saved deals and wallet balance. This cannot be undone.',
+        'family' => 'Your family members will no longer be able to use member deals.',
+        'confirm' => 'Delete account',
+        'keep' => 'Keep account',
+        'done' => 'Your account will be deleted within 30 days.',
     ],
 
     'data_requests' => [

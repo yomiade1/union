@@ -396,6 +396,12 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.sms.family_removed` | :brand: :name removed you as a family member. You can no longer use member deals here. |
 | `members.settings.members_family_max` | Family members a member may add (0 turns family members off) |
 | `members.invite.title` | You both get :amount |
+| `members.delete.title` | Delete your account? (sheet on Your data and the page without JavaScript) |
+| `members.delete.body` | You will lose your member card, saved deals and wallet balance. This cannot be undone. |
+| `members.delete.family` | Your family members will no longer be able to use member deals. (only when the member has family members) |
+| `members.delete.confirm`, `.keep` | Delete account (danger); Keep account (outline) |
+| `members.delete.done` | Your account will be deleted within 30 days. (toast on Welcome) |
+| `members.sms.inactive_warning` | :brand: you have not used your account for a long time. Sign in within 30 days or we will delete it. |
 | `members.install.title` | Add :brand to your home screen |
 | `members.install.body` | It opens faster, and your member card works without data. |
 
