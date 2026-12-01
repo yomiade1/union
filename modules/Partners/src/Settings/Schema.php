@@ -50,6 +50,9 @@ final class Schema implements SettingsSchema
                 ->rules(['min:1', 'max:10']),
             self::make('partners.documents.replaced_keep_days', 'partners.documents')->type(SettingType::Integer)->default(90)
                 ->rules(['min:7', 'max:365']),
+            // Days before a document's expiry date when its owners are reminded (S4.13).
+            self::make('partners.documents.remind_days', 'partners.documents')->type(SettingType::List)->integerItems()
+                ->default([30, 14, 3])->itemRules(['min:1', 'max:120'])->rules(['max:5']),
             // Every partner portal user sets up an authenticator app before using the portal (S4.04, ADR-038).
             self::make('partners.portal.mfa_required', 'partners.portal')->type(SettingType::Boolean)->default(true),
         ];

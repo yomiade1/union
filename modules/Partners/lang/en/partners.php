@@ -8,6 +8,7 @@ return [
     ],
     'nav' => [
         'partners' => 'Partners',
+        'business' => 'Business',
     ],
     'permissions' => [
         'partners_view' => 'see partners',
@@ -35,6 +36,7 @@ return [
         'partners_requirements_grace_days' => 'Days a live partner has to meet a new requirement',
         'partners_documents_max_mb' => 'Largest document a partner can upload, in MB (1 to 10)',
         'partners_documents_replaced_keep_days' => 'Days we keep a document after the partner replaces it',
+        'partners_documents_remind_days' => 'Days before a document expires when we remind the partner (1 to 120, up to 5)',
         'partners_review_sla_days' => 'Working days we promise for a review (Monday to Friday; public holidays are not skipped yet)',
     ],
     'apply' => [
@@ -308,6 +310,12 @@ return [
         'empty' => 'No one has asked to join your team.',
     ],
     'mail' => [
+        'document' => [
+            'expiring' => 'Action needed: your :document expires on :date',
+            'expired' => 'Action needed: your :document has expired',
+            'line' => 'Upload a new one in the partner portal so your deals keep running.',
+            'action' => 'Open the partner portal',
+        ],
         'requirement_added' => [
             'subject' => 'Something new is needed for :partner',
             'intro' => 'To keep :partner live, we now need:',
@@ -356,6 +364,7 @@ return [
         'needed' => 'Needed to go live',
         'optional' => 'Optional',
         'due' => 'Needed by :date',
+        'expired_on' => 'Expired on :date',
         'by_staff' => 'Our team filled this in. Check it is right.',
         'done' => '(done)',
         'to_do' => '(to do)',
@@ -444,6 +453,17 @@ return [
             'expires_far' => 'Enter an expiry date within 10 years.',
             'file' => 'Choose a file to upload.',
         ],
+        'title' => 'Documents',
+        'empty' => 'You have not uploaded any documents yet.',
+        'expired_note' => 'This document expired on :date. Upload a new one.',
+        'column_task' => 'Document',
+        'column_status' => 'Status',
+        'column_uploaded' => 'Uploaded on',
+        'column_expires' => 'Expires on',
+        'column_expiry' => 'Expiry',
+        'expires_in' => '{0} Expires today|{1} Expires in :days day|[2,*] Expires in :days days',
+        'expired' => 'Expired',
+        'upload_new' => 'Upload a new one',
     ],
     'errors' => [
         'other_account_type' => 'This email is already used by another kind of account.',

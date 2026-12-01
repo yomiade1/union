@@ -24,6 +24,9 @@ final class SettingDefinition
     /** @var list<mixed> */
     public private(set) array $itemRules = [];
 
+    /** A list of whole numbers instead of strings (validated as integers, saved as integers). */
+    public private(set) bool $integerItems = false;
+
     /** @var list<string> */
     public private(set) array $options = [];
 
@@ -88,6 +91,16 @@ final class SettingDefinition
     public function itemRules(array $rules): self
     {
         $this->itemRules = $rules;
+
+        return $this;
+    }
+
+    /**
+     * Makes a list setting hold whole numbers: each item is validated as an integer instead of a string.
+     */
+    public function integerItems(bool $integerItems = true): self
+    {
+        $this->integerItems = $integerItems;
 
         return $this;
     }
@@ -218,7 +231,7 @@ final class SettingDefinition
         };
 
         $value = [$presence, ...$this->type->baseRules(), ...$this->rules];
-        $items = [...$this->type->itemRules(), ...$this->itemRules];
+        $items = [...($this->integerItems ? ['integer'] : $this->type->itemRules()), ...$this->itemRules];
 
         if ($this->options !== []) {
             if ($this->type === SettingType::MultiSelect) {

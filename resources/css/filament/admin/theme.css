@@ -201,6 +201,8 @@
 .fi-partner-checklist .pc-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .fi-partner-checklist .fi-btn { min-height: 2.75rem; }
 .fi-partner-checklist .fi-input-wrp input.fi-input, .fi-partner-checklist select.fi-select-input { min-height: 2.75rem; }
+/* Row actions on the partner Documents page (S4.13): 44 px targets. */
+.fi-partner-documents .fi-ta-actions .fi-link { min-height: 2.75rem; }
 .fi-partner-checklist .pc-button-off { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .5rem 1rem; border-radius: .5rem; border: 1px solid var(--gray-300); background: var(--gray-100); color: var(--gray-600); font-weight: 600; cursor: not-allowed; }
 .dark .fi-partner-checklist .pc-button-off { border-color: var(--gray-600); background: var(--gray-800); color: var(--gray-300); }
 .fi-partner-checklist :focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }

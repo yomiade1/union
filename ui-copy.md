@@ -543,6 +543,10 @@ The rest of the form labels, hints and errors, and the review screen copy, are i
 | `partners.task.errors.*` | Enter the legal name, from 2 to 200 characters · Enter the name members see, from 2 to 150 characters · Enter a web address that starts with https:// · Enter their full name, from 2 to 150 characters · Choose their role from the list · Enter an answer of up to :max characters · Choose an answer from the list |
 | `partners.documents.*` | Choose a file · :types, up to :mb MB. (for example "PDF, JPG or PNG, up to 10 MB.") · Expiry date ("The date printed on the document.") · Upload · Upload a new file · On file · Uploaded :date · Expires :date · Download · Document uploaded. We'll check it when we review your application. |
 | `partners.documents.errors.*` | This file type cannot be used. Upload a :types. · The file is too large. Upload a file under :mb MB. · The photo is too small to read. Take it closer. · We could not read this file. Try another one. · Enter an expiry date after today. · Enter an expiry date within 10 years. · Choose a file to upload. |
+| `partners.documents.*` (S4.13) | Documents · You have not uploaded any documents yet. · This document expired on :date. Upload a new one. · Document · Status · Uploaded on · Expires on · Expiry · Expires today / Expires in :days day / Expires in :days days · Expired · Upload a new one |
+| `partners.checklist.expired_on` | Expired on :date |
+| `partners.nav.business` | Business |
+| `partners.mail.document.*` | Action needed: your :document expires on :date · Action needed: your :document has expired · Upload a new one in the partner portal so your deals keep running. · Open the partner portal |
 | `partners.checklist.title` | Get ready to go live |
 | `partners.checklist.progress` | :done of :total done |
 | `partners.checklist.save_note` | Your progress is saved. You can come back at any time. |

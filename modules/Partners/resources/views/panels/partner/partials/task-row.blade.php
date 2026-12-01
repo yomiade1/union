@@ -23,6 +23,9 @@
                     {{ trans_choice('partners.checklist.about', $task->minutes, ['minutes' => $task->minutes]) }}
                 </span>
                 <x-filament::badge :color="$task->blocking ? 'warning' : 'gray'">{{ $task->blocking ? __('partners.checklist.needed') : __('partners.checklist.optional') }}</x-filament::badge>
+                @if ($task->expiredOn() !== null)
+                    <x-filament::badge color="danger">{{ __('partners.checklist.expired_on', ['date' => $task->expiredOn()->format('j M Y')]) }}</x-filament::badge>
+                @endif
                 @if ($task->dueAt !== null)
                     <x-filament::badge color="info">{{ __('partners.checklist.due', ['date' => $task->dueAt->setTimezone($lagos)->format('j M Y')]) }}</x-filament::badge>
                 @endif

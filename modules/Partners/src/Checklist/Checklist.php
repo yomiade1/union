@@ -61,6 +61,7 @@ final readonly class Checklist
                 url: $handlers->for($requirement->type)?->url($partner, $requirement),
                 byStaff: $row->getAttribute('completed_by_type') === UserType::Staff->value,
                 earlyReviewAt: $row->early_review_at,
+                expiresAt: $row->expires_at,
             );
         }
 
