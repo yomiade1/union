@@ -7,6 +7,7 @@ namespace Modules\Partners;
 use ArrayObject;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Modules\Identity\Support\PanelTenants;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerBrand;
 use Modules\Partners\Models\PartnerLocation;
@@ -15,6 +16,7 @@ use Modules\Partners\Policies\PartnerLocationPolicy;
 use Modules\Partners\Policies\PartnerPolicy;
 use Modules\Partners\Support\PartnerAccess;
 use Modules\Partners\Support\PartnerContext;
+use Modules\Partners\Support\PartnerTenantDirectory;
 
 /**
  * Bindings for the Partners module. Routes, views, translations, listeners
@@ -36,5 +38,8 @@ final class PartnersServiceProvider extends ServiceProvider
         Gate::policy(Partner::class, PartnerPolicy::class);
         Gate::policy(PartnerBrand::class, PartnerBrandPolicy::class);
         Gate::policy(PartnerLocation::class, PartnerLocationPolicy::class);
+
+        // The partner portal's tenants (ADR-038): Identity asks through PanelTenants.
+        PanelTenants::register('partner', new PartnerTenantDirectory);
     }
 }

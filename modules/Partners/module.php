@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Partners\Panels\Partner\Pages\Home;
 use Modules\Partners\PartnersServiceProvider;
 use Modules\Partners\Settings\Schema;
 
@@ -21,7 +22,10 @@ return [
     // Partners hold offers, checks and agreements that later modules build on.
     'can_disable' => false,
     'providers' => [PartnersServiceProvider::class],
-    'routes' => ['web' => 'routes/web.php'],
+    'routes' => ['web' => 'routes/web.php', 'partner' => 'routes/partner.php'],
+    'panels' => [
+        'partner' => [Home::class],
+    ],
     'settings' => Schema::class,
     // Partner types and categories (PARTNERS §4, ADR-037): added by terms:sync, edited by owners in M10.
     'terms' => [
@@ -55,5 +59,5 @@ return [
         'partners.bank.manage',
         'partners.team.manage',
     ],
-    'help_keys' => [],
+    'help_keys' => ['partners.portal.home'],
 ];

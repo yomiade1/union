@@ -158,8 +158,18 @@ it('accepts a union route file', function () {
 });
 
 it('fails on an unknown route group', function () {
-    expect(fn () => (new ManifestValidator)->validate(blogManifest(['routes' => ['partner' => 'routes/web.php']]), blogPath()))
-        ->toThrow(InvalidManifest::class, 'unknown route group [partner]');
+    // S4.04 made `partner` a route group; `cashier` is not one.
+    expect(fn () => (new ManifestValidator)->validate(blogManifest(['routes' => ['cashier' => 'routes/web.php']]), blogPath()))
+        ->toThrow(InvalidManifest::class, 'unknown route group [cashier]');
+});
+
+it('accepts a partner route file', function () {
+    $manifest = (new ManifestValidator)->validate(
+        ['name' => 'Till', 'label' => 'till.module.label', 'version' => '1.0.0', 'routes' => ['partner' => 'routes/partner.php']],
+        base_path('tests/Fixtures/modules/partner-routes/Till'),
+    );
+
+    expect($manifest->routes)->toBe(['partner' => 'routes/partner.php']);
 });
 
 it('accepts terms', function () {

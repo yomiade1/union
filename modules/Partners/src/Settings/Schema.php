@@ -6,6 +6,7 @@ namespace Modules\Partners\Settings;
 
 use App\Support\Settings\SettingDefinition;
 use App\Support\Settings\SettingsSchema;
+use App\Support\Settings\SettingType;
 
 /**
  * Partners settings (CONFIGURATION §14). Platform scope only: partners are not
@@ -21,6 +22,17 @@ final class Schema implements SettingsSchema
      */
     public static function definitions(): array
     {
-        return [];
+        return [
+            // Every partner portal user sets up an authenticator app before using the portal (S4.04, ADR-038).
+            self::make('partners.portal.mfa_required', 'partners.portal')->type(SettingType::Boolean)->default(true),
+        ];
+    }
+
+    private static function make(string $key, string $group): SettingDefinition
+    {
+        return SettingDefinition::make($key)
+            ->group($group)
+            ->label('partners.settings.'.str_replace('.', '_', $key))
+            ->permission('partners.settings.manage');
     }
 }

@@ -31,8 +31,12 @@ final class InvitationController
 
         $accept->handle($user, $request->string('password')->toString(), $request->string('password_confirmation')->toString());
 
-        // Staff sign in to the admin panel, union admins to the union portal.
-        $panel = Filament::getPanel($user->type === UserType::Union ? 'union' : 'admin');
+        // Staff sign in to the admin panel, union admins to the union portal, partner people to the partner portal.
+        $panel = Filament::getPanel(match ($user->type) {
+            UserType::Union => 'union',
+            UserType::Partner => 'partner',
+            default => 'admin',
+        });
 
         return redirect()->to($panel?->getLoginUrl() ?? '/admin/login')->with('status', __('identity.invitation.accepted'));
     }

@@ -33,6 +33,8 @@ final class Schema implements SettingsSchema
             self::core('core.hosts.admin', 'core.system')->rules(['max:253'])->permission('core.system.manage'),
             // Null: the union portal is served on the same host, at /union.
             self::core('core.hosts.union', 'core.system')->rules(['max:253'])->permission('core.system.manage'),
+            // Null: the partner portal is served on the same host, at /partner (S4.04).
+            self::core('core.hosts.partner', 'core.system')->rules(['max:253'])->permission('core.system.manage'),
             self::core('core.announcement.enabled', 'core.announcement')->type(SettingType::Boolean)->default(false)->public(),
             self::core('core.announcement.text', 'core.announcement')->type(SettingType::Text)->rules(['max:200'])->public(),
             self::core('core.announcement.level', 'core.announcement')->type(SettingType::Select)

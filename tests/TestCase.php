@@ -301,6 +301,20 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
+     * Signs in as a partner account holding $role at $partner (partnerUser()), and
+     * makes the partner panel current with $partner as the tenant (S4.04).
+     */
+    protected function asPartnerUser(Partner $partner, string $role = PartnerRoles::OWNER): User
+    {
+        $user = $this->partnerUser($partner, $role);
+        $this->actingAs($user);
+        Filament::setCurrentPanel(Filament::getPanel('partner'));
+        Filament::setTenant($partner);
+
+        return $user;
+    }
+
+    /**
      * An active organisation tree, made through CreateOrganisation: federation → union → council → branch,
      * plus a sibling union with its own branch. All in Lagos (LA).
      *

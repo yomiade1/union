@@ -26,6 +26,16 @@ return [
         'bank_manage' => 'change the bank account',
         'team_manage' => 'add and remove team members',
     ],
+    'settings' => [
+        'partners_portal_mfa_required' => 'Partner portal users must set up an authenticator app',
+    ],
+    'portal' => [
+        'tenant_label' => 'Business',
+    ],
+    'home' => [
+        'title' => 'Home',
+        'empty' => 'Your setup checklist will show here.',
+    ],
     'errors' => [
         'other_account_type' => 'This email is already used by another kind of account.',
     ],

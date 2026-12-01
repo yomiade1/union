@@ -57,6 +57,16 @@
     color: var(--app-on-panel);
 }
 
+/* Tenant menu on the rail (union and partner portals): Filament's grey-on-white text is unreadable here. */
+.fi-sidebar .fi-tenant-menu-trigger-tenant-name {
+    color: var(--app-on-panel);
+}
+
+.fi-sidebar .fi-tenant-menu-trigger-current-tenant-label,
+.fi-sidebar .fi-tenant-menu-trigger > .fi-icon {
+    color: var(--app-on-panel-2);
+}
+
 .fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover {
     background: rgb(255 255 255 / .08);
 }

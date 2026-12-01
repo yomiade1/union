@@ -22,6 +22,7 @@ use Modules\Identity\Models\User;
 use Modules\Identity\Policies\DevicePolicy;
 use Modules\Identity\Policies\RolePolicy;
 use Modules\Identity\Policies\UserPolicy;
+use Modules\Identity\Support\PanelTenants;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -37,6 +38,9 @@ final class IdentityServiceProvider extends ServiceProvider
     {
         // M8 binds the real WhatsApp sender.
         $this->app->bind(WhatsAppCodeSender::class, UnavailableWhatsAppCodeSender::class);
+
+        // Tenant directories of panels other than the union portal (ADR-038).
+        $this->app->singleton(PanelTenants::class);
     }
 
     public function boot(): void

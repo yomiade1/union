@@ -498,6 +498,9 @@ The rest of the form labels, hints and errors, and the review screen copy, are i
 | `partners.terms.partner_type.*` | Local business, Chain, National brand, Online only, Regulated business, Group buy supplier |
 | `partners.terms.partner_category.*` | Pharmacy, Groceries and food, Restaurants, Transport, Phone and data, Health insurance (HMO), Insurance, Schools and education, Clothing, Electronics, Banking, Lending, Betting, Alcohol, Other |
 | `partners.errors.other_account_type` | This email is already used by another kind of account. |
+| `partners.home.title` | Home |
+| `partners.home.empty` | Your setup checklist will show here. |
+| `partners.portal.tenant_label` | Business |
 | `partners.permissions.*` | see partners, add and change partners, review partner applications, change partner requirements, waive a partner requirement, see partner identity checks, write partner agreements, change partner settings, use the partner portal, change the business details, add and change brands, add and change locations, sign the partner agreement, change the bank account, add and remove team members |
 | `partners.apply.title` | Offer deals to union members |
 | `partners.apply.body` | Reach verified workers near your business. It's free to apply and takes about 10 minutes. |

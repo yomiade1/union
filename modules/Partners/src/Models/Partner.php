@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Partners\Models;
 
 use Carbon\CarbonImmutable;
+use Filament\Models\Contracts\HasCurrentTenantLabel;
+use Filament\Models\Contracts\HasName;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -72,7 +74,7 @@ use Modules\Partners\Enums\PartnerTier;
  * @property-read PartnerBrand|null $primaryBrand
  */
 #[UseFactory(PartnerFactory::class)]
-final class Partner extends Model
+final class Partner extends Model implements HasCurrentTenantLabel, HasName
 {
     use BelongsToPartner;
 
@@ -173,6 +175,19 @@ final class Partner extends Model
     public function isEditable(): bool
     {
         return in_array($this->status, [PartnerStatus::Draft, PartnerStatus::ChangesRequested], true);
+    }
+
+    /**
+     * The name in the partner portal's tenant menu.
+     */
+    public function getFilamentName(): string
+    {
+        return $this->trading_name;
+    }
+
+    public function getCurrentTenantLabel(): string
+    {
+        return __('partners.portal.tenant_label');
     }
 
     public function isLive(): bool
