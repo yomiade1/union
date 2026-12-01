@@ -169,3 +169,38 @@
 .tp-save { background: var(--color-accent-soft); color: var(--color-ink); padding: .0625rem .3em; border-radius: .25rem; font-weight: 700; }
 .tp-wrap { display: grid; gap: 1rem; align-content: start; }
 .tp-ratios { display: grid; gap: .25rem; font-size: .875rem; }
+
+/*
+ * Partner setup checklist and task pages (S4.11): the prototype's task rows
+ * (done dot, title, why, time and badges, action) and progress card, scoped to
+ * the partner portal pages that use them. Text sizes are in rem, so the rows
+ * reflow at 200% text.
+ */
+.fi-partner-checklist .pc-lead { margin-bottom: 1.5rem; font-size: 1.0625rem; color: var(--gray-700); }
+.dark .fi-partner-checklist .pc-lead { color: var(--gray-200); }
+.fi-partner-checklist .pc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+@media (min-width: 64rem) {
+    .fi-partner-checklist .pc-grid { grid-template-columns: minmax(0, 1fr) 20rem; }
+}
+.fi-partner-checklist .pc-progress { height: .625rem; border-radius: 999px; background: var(--gray-200); overflow: hidden; border: 1px solid var(--gray-400); }
+.dark .fi-partner-checklist .pc-progress { background: var(--gray-800); border-color: var(--gray-600); }
+.fi-partner-checklist .pc-progress > span { display: block; height: 100%; background: var(--success-600); }
+.fi-partner-checklist .pc-list { border: 1px solid var(--gray-200); border-radius: .75rem; background: #FFFFFF; }
+.dark .fi-partner-checklist .pc-list { border-color: var(--gray-700); background: var(--gray-900); }
+.fi-partner-checklist .task { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-start; padding: 1rem; }
+.fi-partner-checklist .task + .task { border-top: 1px solid var(--gray-200); }
+.dark .fi-partner-checklist .task + .task { border-top-color: var(--gray-700); }
+.fi-partner-checklist .task > .grow { flex: 1 1 min(100%, 14rem); min-width: 0; overflow-wrap: anywhere; }
+.fi-partner-checklist .dotm { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 2px solid var(--gray-500); flex: none; color: #FFFFFF; }
+.fi-partner-checklist .task.is-done .dotm { background: var(--success-600); border-color: var(--success-600); }
+.fi-partner-checklist .pc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.fi-partner-checklist .pc-link { color: var(--primary-700); font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
+.dark .fi-partner-checklist .pc-link { color: var(--primary-300); }
+.fi-partner-checklist .pc-action { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .25rem; }
+/* 44 px targets (DESIGN.md §9) for the links, buttons and inputs on these pages. */
+.fi-partner-checklist .pc-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.fi-partner-checklist .fi-btn { min-height: 2.75rem; }
+.fi-partner-checklist .fi-input-wrp input.fi-input, .fi-partner-checklist select.fi-select-input { min-height: 2.75rem; }
+.fi-partner-checklist .pc-button-off { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .5rem 1rem; border-radius: .5rem; border: 1px solid var(--gray-300); background: var(--gray-100); color: var(--gray-600); font-weight: 600; cursor: not-allowed; }
+.dark .fi-partner-checklist .pc-button-off { border-color: var(--gray-600); background: var(--gray-800); color: var(--gray-300); }
+.fi-partner-checklist :focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }

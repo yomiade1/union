@@ -28,7 +28,7 @@ final class BladeCopyScanner
         'tabindex', 'value', 'min', 'max', 'step', 'pattern', 'form', 'autofocus', 'required', 'disabled', 'readonly',
         'checked', 'selected', 'multiple', 'hidden', 'open', 'inert', 'aria-controls', 'aria-describedby',
         'aria-labelledby', 'aria-current', 'aria-expanded', 'aria-invalid', 'aria-live', 'aria-modal', 'aria-busy',
-        'aria-pressed', 'aria-selected', 'aria-haspopup', 'aria-atomic', 'aria-orientation', 'aria-checked',
+        'aria-pressed', 'aria-disabled', 'aria-selected', 'aria-haspopup', 'aria-atomic', 'aria-orientation', 'aria-checked',
         'spellcheck', 'translate', 'draggable', 'colspan', 'rowspan', 'scope', 'headers', 'datetime', 'cols', 'rows',
         'maxlength', 'minlength', 'accept', 'capture', 'list', 'start', 'reversed', 'download', 'referrerpolicy',
         'sandbox', 'allow', 'popover', 'popovertarget', 'popovertargetaction', 'enterkeyhint', 'gradientunits',

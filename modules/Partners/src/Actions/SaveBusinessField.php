@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Partners\Actions;
+
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\ConnectionInterface;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
+use LogicException;
+use Modules\Core\Audit\Audit;
+use Modules\Identity\Models\User;
+use Modules\Partners\Audit\PartnersAuditAction;
+use Modules\Partners\Enums\PartnerField;
+use Modules\Partners\Models\Partner;
+use Modules\Partners\Support\PartnerAccess;
+
+/**
+ * Saves one business field from a field task (S4.11, PTR-01): someone holding
+ * partners.business.manage, while the partner is editable. An empty value
+ * clears the field (the trading name cannot be cleared). Audits the field name,
+ * never the value, then refreshes the partner's field tasks. The CAC number and
+ * tax number are saved by their own check tasks (S4.16), not here.
+ */
+final readonly class SaveBusinessField
+{
+    public const string PERMISSION = 'partners.business.manage';
+
+    /** Values of partners.owner_role (a check constraint holds the same list). */
+    public const array OWNER_ROLES = ['owner', 'director', 'partner', 'manager'];
+
+    public function __construct(
+        private ConnectionInterface $db,
+        private Audit $audit,
+        private RefreshFieldRequirements $refresh,
+    ) {}
+
+    /**
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function handle(User $actor, Partner $partner, PartnerField $field, ?string $value): void
+    {
+        if (! PartnerAccess::allows($actor, self::PERMISSION, $partner)) {
+            throw new AuthorizationException(__('core.errors.not_allowed'));
+        }
+        if (! $partner->isEditable()) {
+            throw new LogicException('The partner cannot change its details now.');
+        }
+        if (! self::editable($field)) {
+            throw new InvalidArgumentException("The field [{$field->value}] is saved by its own task.");
+        }
+
+        $value = self::clean($value);
+        $validator = Validator::make([$field->value => $value], [$field->value => self::rules($field)]);
+        if ($validator->fails()) {
+            throw ValidationException::withMessages([$field->value => __('partners.task.errors.'.$field->value)]);
+        }
+
+        $this->db->transaction(function () use ($actor, $partner, $field, $value): void {
+            if ($partner->getAttribute($field->value) !== $value) {
+                $partner->forceFill([$field->value => $value])->save();
+                $this->audit->by($actor)->record(PartnersAuditAction::PARTNER_UPDATED, $partner, after: [
+                    'fields' => [$field->value],
+                ], meta: [
+                    'partner' => $partner->ulid,
+                ]);
+            }
+
+            $this->refresh->handle($partner, $actor);
+        });
+    }
+
+    /**
+     * Whether a field task may change this field (the CAC and tax numbers have their own tasks).
+     */
+    public static function editable(PartnerField $field): bool
+    {
+        return ! in_array($field, [PartnerField::CacNo, PartnerField::Tin], true);
+    }
+
+    /**
+     * The value trimmed, with an empty string as null.
+     */
+    public static function clean(?string $value): ?string
+    {
+        $value = $value === null ? null : trim($value);
+
+        return $value === '' ? null : $value;
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    public static function rules(PartnerField $field): array
+    {
+        return match ($field) {
+            PartnerField::LegalName => ['nullable', 'string', 'min:2', 'max:200'],
+            PartnerField::TradingName => ['required', 'string', 'min:2', 'max:150'],
+            PartnerField::Website => ['nullable', 'string', 'max:255', 'url:https'],
+            PartnerField::OwnerName => ['nullable', 'string', 'min:2', 'max:150'],
+            PartnerField::OwnerRole => ['nullable', Rule::in(self::OWNER_ROLES)],
+            PartnerField::CacNo, PartnerField::Tin => ['prohibited'],
+        };
+    }
+}

@@ -535,6 +535,12 @@ The rest of the form labels, hints and errors, and the review screen copy, are i
 | `partners.review.*` | Finish this task first: :tasks. / Finish these :count tasks first: :tasks. · Your application has already been sent. You can change it again if we ask for changes. · Send this task first, then ask for an early review. · Thanks. We'll review your application within :days working days. |
 | `partners.mail.requirement_added.*` | Something new is needed for :partner · To keep :partner live, we now need: · Please add it in the partner portal by :date. |
 | `partners.mail.submitted.subject` | :partner: application sent for review |
+| `partners.checklist.*` | Setup progress · About :minutes minutes left · About :minutes minutes · Needed to go live · Optional · Needed by :date · Our team filled this in. Check it is right. · (done) / (to do) · Start · Change · Not available yet · Send for review · :count tasks are still needed: :tasks. · Every needed task is done. Send your application when you are ready. · You can send once every needed task is done. We review within :days working days. · Ask the owner of this account to send it for review. · Need a hand? · Talk to the partner team. · Email :email · Application sent for review |
+| `partners.review.due` | We'll review this by :date. |
+| `partners.task.*` | Back to your checklist · Saved · :field saved · Save · Your application has been sent, so you cannot change this now. · Change on the CAC task · Change on the tax number task · Not added yet · Your answer · Up to :max characters. :count used. · Yes · No · Choose one · Read: :title · (opens in a new tab) · I have read this |
+| `partners.task.fields.*` | Legal name · Business name members see · Website (optional) · Full name of the owner or director · Their role · CAC number · Tax number (TIN) |
+| `partners.task.roles.*` | Owner · Director · Partner · Manager |
+| `partners.task.errors.*` | Enter the legal name, from 2 to 200 characters · Enter the name members see, from 2 to 150 characters · Enter a web address that starts with https:// · Enter their full name, from 2 to 150 characters · Choose their role from the list · Enter an answer of up to :max characters · Choose an answer from the list |
 | `partners.checklist.title` | Get ready to go live |
 | `partners.checklist.progress` | :done of :total done |
 | `partners.checklist.save_note` | Your progress is saved. You can come back at any time. |
