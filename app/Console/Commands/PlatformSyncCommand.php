@@ -16,10 +16,10 @@ final class PlatformSyncCommand extends Command
 {
     protected $signature = 'platform:sync';
 
-    protected $description = 'Sync modules, help keys, settings and permissions from the module manifests';
+    protected $description = 'Sync modules, help keys, settings, permissions and taxonomy terms from the module manifests';
 
     /** Commands that later slices add; each runs only once it exists. */
-    private const array FOLLOW_UP = ['settings:sync', 'permissions:sync'];
+    private const array FOLLOW_UP = ['settings:sync', 'permissions:sync', 'terms:sync'];
 
     public function handle(ModuleRegistry $registry): int
     {

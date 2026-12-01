@@ -8,9 +8,9 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m4 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), all merged.
-State: M3 done and merged 2026-12-01 (hosted CI green on all five jobs at 269ddfd). M4 plan approved by the owner
-  2026-12-01: docs/milestones/M4-partners-onboarding.md, with ADR-037 to ADR-043 accepted in DECISIONS.md.
-  Next: S4.01. No M4 code yet; the gate was not re-run for this docs-only commit (last green: 1450 tests at 10a3ff3).
+State: clean, gate green (1473 tests). M4 in progress: S4.01 done. Next: S4.02.
+  M3 merged 2026-12-01 (hosted CI green at 269ddfd). M4 plan approved 2026-12-01 (ADR-037 to ADR-043 accepted).
+  a732f9a fixed a month-end date bug in WarnAndRemoveInactiveAccounts (InactiveAccountsTest failed on the 1st of a month).
   Tags: none pushed (m1, m2, m3 not tagged); the owner asked to leave tagging for now.
   Open questions: Q15, Q16, Q17 (M2), and from the M3 close review Q18 (family refusal reveals that a number belongs to a member;
   tries now limited by members.family_adds_per_day) and Q19 (address and browser stay in a deleted person's audit rows).
@@ -18,6 +18,12 @@ State: M3 done and merged 2026-12-01 (hosted CI green on all five jobs at 269ddf
   Local `app` database: untouched by the close (the smoke ran on app_smoke, now dropped), so the walk accounts below are still there.
   Member pages are sent Cache-Control no-store (alias member.no_store, first in member-app and on /app/unlock): keep it on any new
   member route group.
+M4 notes (as built):
+  S4.01: Core terms table (Modules\Core\Taxonomy\Term, Terms scoped per request: options($taxonomy) slug => label, by sort then
+    label ignoring case; find/findOrFail). Manifest key `terms` (taxonomy => [{slug, name, sort?, icon?}]); ModuleLoader refuses a
+    slug declared by two manifests. terms:sync (last step of platform:sync) only adds. Partners module (can_disable false, requires
+    Core, Identity, Messaging; empty Schema, PartnersAuditAction, permissions and help keys). composer.json autoload now maps
+    Modules\Core\Database\Factories and Modules\Partners\Database\Factories. Local app DB: 21 terms synced.
 M4 notes (plan):
   Must-have S4.01–S4.16, S4.18, S4.19, S4.22–S4.25; can-follow S4.17 (bank account), S4.20 and S4.21 (readers to Core,
     bulk location import). The partner portal shell moved up to S4.04 (apply lands people in it).
@@ -619,7 +625,7 @@ Plan: [M4-partners-onboarding.md](M4-partners-onboarding.md) (written and approv
 
 | Slice | Status | Date | Ran in | Commit | Tests | Notes |
 |---|---|---|---|---|---|---|
-| S4.01 Partners module, taxonomy terms (partner types and categories) | todo | | | | | |
+| S4.01 Partners module, taxonomy terms (partner types and categories) | done | 2026-12-01 | cloud | this commit | 1473 | As planned, with these details. Base was red at the session start (InactiveAccountsTest on the 1st of a month: `subMonths` overflow) and was fixed first in `a732f9a` (`fix: restore green build`, `subMonthsNoOverflow`). `module:make Partners` added only the module folder and its PSR-4 line; this slice also maps `Modules\Core\Database\Factories` and `Modules\Partners\Database\Factories` in composer.json. The cross-manifest duplicate check lives in `ModuleLoader::discover()` (fixture `tests/Fixtures/modules/terms-duplicate`); the validator refuses a slug twice in one manifest, unknown fields, a non-integer sort and a non-list. `SyncTerms` always resolves English as well as `core.locales`. `Terms` is a scoped binding (so `once()` holds per request). Other-locale lang files stay empty placeholders like every other module. Tests: SyncTermsTest 5, TermsTest 6, ManifestValidatorTest +9 cases, PartnersModuleTest 3. Verify: `migrate` created `terms`; `platform:sync` "Terms synced (21 added)." then "(0 added)."; `--filter='SyncTerms\|TermsTest\|ManifestValidator\|PartnersModule'` 46 passed; gate green (1473). Docs: DATA-MODEL (`terms`), CONFIGURATION §8, ARCHITECTURE §3 (`terms`), AGENTS.md §5 (`terms:sync`), ui-copy §9. |
 | S4.02 Partner, brand and location tables, partner scope | todo | | | | | |
 | S4.03 Partner users, partner roles, `PartnerAccess` and policies | todo | | | | | |
 | S4.04 Partner portal panel shell (Filament `partner` panel) | todo | | | | | |

@@ -494,6 +494,9 @@ The rest of the form labels, hints and errors, and the review screen copy, are i
 ### Partners (`partners.*`)
 | Key | English |
 |---|---|
+| `partners.module.label` | Partners |
+| `partners.terms.partner_type.*` | Local business, Chain, National brand, Online only, Regulated business, Group buy supplier |
+| `partners.terms.partner_category.*` | Pharmacy, Groceries and food, Restaurants, Transport, Phone and data, Health insurance (HMO), Insurance, Schools and education, Clothing, Electronics, Banking, Lending, Betting, Alcohol, Other |
 | `partners.apply.title` | Offer deals to union members |
 | `partners.apply.body` | Reach verified workers near your business. It's free to apply and takes about 10 minutes. |
 | `partners.checklist.title` | Get ready to go live |

@@ -168,6 +168,7 @@ Automation rules (helpdesk and partner onboarding) use a simple format: trigger,
 - Visibility: who can see and edit (role based). Optional: show on member card, show to partner, required at onboarding.
 - Stored in `meta` jsonb. Filterable in admin tables and segments.
 - Taxonomies: offer categories, partner types, tags, programme types. Names per locale, icons from the sprite, sort order, nesting.
+- As built (M4 S4.01): until the taxonomy editor arrives (CFG-09, M10), terms are the defaults that module manifests declare (`terms`), added to the `terms` table by `terms:sync` (part of `platform:sync`). The sync only adds missing terms, so names an owner changes later are kept. Partners declares `partner_type` (6 terms) and `partner_category` (15 terms).
 
 ## 9. Roles and permissions
 

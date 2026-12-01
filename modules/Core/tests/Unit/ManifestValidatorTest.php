@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Support\Modules\InvalidManifest;
 use App\Support\Modules\ManifestValidator;
+use App\Support\Modules\ModuleLoader;
 use App\Support\Modules\ModuleManifest;
 use Modules\Core\CoreServiceProvider;
 use Tests\Fixtures\Settings\DemoSchema;
@@ -147,4 +148,37 @@ it('accepts a union route file', function () {
 it('fails on an unknown route group', function () {
     expect(fn () => (new ManifestValidator)->validate(blogManifest(['routes' => ['partner' => 'routes/web.php']]), blogPath()))
         ->toThrow(InvalidManifest::class, 'unknown route group [partner]');
+});
+
+it('accepts terms', function () {
+    $manifest = (new ManifestValidator)->validate(blogManifest(['terms' => [
+        'post_kind' => [
+            ['slug' => 'news', 'name' => 'blog.terms.post_kind.news', 'sort' => 5, 'icon' => 'book'],
+            ['slug' => 'how_to', 'name' => 'blog.terms.post_kind.how_to'],
+        ],
+    ]]), blogPath());
+
+    expect($manifest->terms)->toBe(['post_kind' => [
+        ['slug' => 'news', 'name' => 'blog.terms.post_kind.news', 'sort' => 5, 'icon' => 'book'],
+        ['slug' => 'how_to', 'name' => 'blog.terms.post_kind.how_to', 'sort' => null, 'icon' => null],
+    ]])->and(ModuleManifest::fromArray($manifest->toArray())->terms)->toBe($manifest->terms);
+});
+
+it('fails on badly formed terms', function (array $terms) {
+    expect(fn () => (new ManifestValidator)->validate(blogManifest(['terms' => $terms]), blogPath()))
+        ->toThrow(InvalidManifest::class, 'terms');
+})->with([
+    'bad slug' => [['post_kind' => [['slug' => 'How-To', 'name' => 'blog.x']]]],
+    'bad taxonomy name' => [['Post Kind' => [['slug' => 'news', 'name' => 'blog.x']]]],
+    'slug declared twice' => [['post_kind' => [['slug' => 'news', 'name' => 'blog.x'], ['slug' => 'news', 'name' => 'blog.y']]]],
+    'no name' => [['post_kind' => [['slug' => 'news']]]],
+    'unknown field' => [['post_kind' => [['slug' => 'news', 'name' => 'blog.x', 'colour' => 'red']]]],
+    'sort not a number' => [['post_kind' => [['slug' => 'news', 'name' => 'blog.x', 'sort' => 'first']]]],
+    'not a list' => [['post_kind' => ['news' => ['slug' => 'news', 'name' => 'blog.x']]]],
+]);
+
+it('fails when two modules declare the same term', function () {
+    $loader = new ModuleLoader(base_path('tests/Fixtures/modules/terms-duplicate'));
+
+    expect(fn () => $loader->discover())->toThrow(InvalidManifest::class, 'terms');
 });

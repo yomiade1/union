@@ -7,6 +7,7 @@ namespace Modules\Core;
 use App\Console\Commands\AuditVerifyCommand;
 use App\Console\Commands\LangMissingCommand;
 use App\Console\Commands\SettingsSyncCommand;
+use App\Console\Commands\TermsSyncCommand;
 use App\Support\Modules\ModuleRegistry;
 use App\Support\Settings\SettingsRegistry;
 use App\Support\Settings\SettingsRepository;
@@ -18,6 +19,7 @@ use Modules\Core\Flags\FeatureFlags;
 use Modules\Core\Http\Middleware\ClearOfflineData;
 use Modules\Core\Install\InstallState;
 use Modules\Core\Install\InstallWizard;
+use Modules\Core\Taxonomy\Terms;
 
 /**
  * Bindings for the Core module. Routes, views, translations, listeners and
@@ -40,6 +42,8 @@ final class CoreServiceProvider extends ServiceProvider
 
         $this->app->singleton(FeatureFlags::class);
         $this->app->singleton(InstallState::class, fn (): InstallState => InstallState::fromSettings());
+        // One per request or job, so each taxonomy is read once (S4.01).
+        $this->app->scoped(Terms::class);
     }
 
     public function boot(Router $router): void
@@ -48,7 +52,7 @@ final class CoreServiceProvider extends ServiceProvider
         Livewire::component('core.install-wizard', InstallWizard::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([AuditVerifyCommand::class, SettingsSyncCommand::class, LangMissingCommand::class]);
+            $this->commands([AuditVerifyCommand::class, SettingsSyncCommand::class, LangMissingCommand::class, TermsSyncCommand::class]);
         }
     }
 }

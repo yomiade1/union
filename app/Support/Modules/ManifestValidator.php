@@ -15,7 +15,7 @@ final class ManifestValidator
     private const array KEYS = [
         'name', 'label', 'version', 'requires', 'can_disable', 'providers', 'routes', 'panels',
         'settings', 'permissions', 'org_permissions', 'nav', 'notifications', 'events', 'schedule', 'help_keys',
-        'blocks', 'widgets', 'webhook_events', 'custom_field_entities',
+        'blocks', 'widgets', 'webhook_events', 'custom_field_entities', 'terms',
     ];
 
     /** web and api load in ModulesServiceProvider; union loads inside the union panel's tenant group (UnionPanelProvider). */
@@ -30,6 +30,12 @@ final class ManifestValidator
     private const string PERMISSION = '/^[a-z]+\.[a-z_]+\.[a-z_]+$/';
 
     private const string HELP_KEY = '/^[a-z]+(\.[a-z_]+)+$/';
+
+    private const string TAXONOMY = '/^[a-z_]+$/';
+
+    private const string TERM_SLUG = '/^[a-z0-9_]+$/';
+
+    private const array TERM_FIELDS = ['slug', 'name', 'sort', 'icon'];
 
     /**
      * @param  array<mixed>  $raw
@@ -146,7 +152,63 @@ final class ManifestValidator
             widgets: $this->listMap($raw, 'widgets', $path),
             webhookEvents: $this->stringList($raw, 'webhook_events', $path),
             customFieldEntities: $this->stringList($raw, 'custom_field_entities', $path),
+            terms: $this->terms($raw, $path),
         );
+    }
+
+    /**
+     * Default taxonomy terms (S4.01): taxonomy name => list of {slug, name (lang key), sort?, icon?}.
+     * A slug appears once per taxonomy; ModuleLoader checks the same across manifests.
+     *
+     * @param  array<mixed>  $raw
+     * @return array<string, list<array{slug: string, name: string, sort: int|null, icon: string|null}>>
+     */
+    private function terms(array $raw, string $path): array
+    {
+        $value = $raw['terms'] ?? [];
+        if (! is_array($value)) {
+            throw InvalidManifest::badKey($path, 'terms', 'must be a map of taxonomy names to lists');
+        }
+
+        $terms = [];
+        foreach ($value as $taxonomy => $items) {
+            if (! is_string($taxonomy) || preg_match(self::TAXONOMY, $taxonomy) !== 1) {
+                throw InvalidManifest::badKey($path, 'terms', '['.$taxonomy.'] is not a taxonomy name (a-z and _)');
+            }
+            if (! is_array($items) || ! array_is_list($items)) {
+                throw InvalidManifest::badKey($path, 'terms', "[{$taxonomy}] must be a list");
+            }
+            $terms[$taxonomy] = [];
+            $seen = [];
+            foreach ($items as $item) {
+                if (! is_array($item) || array_diff(array_keys($item), self::TERM_FIELDS) !== []) {
+                    throw InvalidManifest::badKey($path, 'terms', 'each term has only '.implode(', ', self::TERM_FIELDS));
+                }
+                $slug = $item['slug'] ?? null;
+                $name = $item['name'] ?? null;
+                $sort = $item['sort'] ?? null;
+                $icon = $item['icon'] ?? null;
+                if (! is_string($slug) || preg_match(self::TERM_SLUG, $slug) !== 1) {
+                    throw InvalidManifest::badKey($path, 'terms', "each term in [{$taxonomy}] needs a slug of a-z, 0-9 and _");
+                }
+                if (! is_string($name) || $name === '') {
+                    throw InvalidManifest::badKey($path, 'terms', "term [{$taxonomy}.{$slug}] needs a [name] lang key");
+                }
+                if ($sort !== null && ! is_int($sort)) {
+                    throw InvalidManifest::badKey($path, 'terms', "term [{$taxonomy}.{$slug}] has a [sort] that is not a whole number");
+                }
+                if ($icon !== null && (! is_string($icon) || $icon === '')) {
+                    throw InvalidManifest::badKey($path, 'terms', "term [{$taxonomy}.{$slug}] has an [icon] that is not a name");
+                }
+                if (array_key_exists($slug, $seen)) {
+                    throw InvalidManifest::badKey($path, 'terms', "term [{$taxonomy}.{$slug}] is declared twice");
+                }
+                $seen[$slug] = true;
+                $terms[$taxonomy][] = ['slug' => $slug, 'name' => $name, 'sort' => $sort, 'icon' => $icon];
+            }
+        }
+
+        return $terms;
     }
 
     /**

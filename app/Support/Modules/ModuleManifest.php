@@ -10,6 +10,7 @@ namespace App\Support\Modules;
  *
  * @phpstan-type NavItem array{panel: string, group: string, label: string, icon: string, permission: string}
  * @phpstan-type ScheduleItem array{job: string|null, command: string|null, cron: string, timezone: string|null, queues: list<string>}
+ * @phpstan-type TermItem array{slug: string, name: string, sort: int|null, icon: string|null}
  * @phpstan-type ManifestArray array{
  *     name: string,
  *     label: string,
@@ -32,6 +33,7 @@ namespace App\Support\Modules;
  *     widgets: array<string, list<string>>,
  *     webhook_events: list<string>,
  *     custom_field_entities: list<string>,
+ *     terms?: array<string, list<TermItem>>,
  * }
  */
 final readonly class ModuleManifest
@@ -52,6 +54,7 @@ final readonly class ModuleManifest
      * @param  array<string, list<string>>  $widgets
      * @param  list<string>  $webhookEvents
      * @param  list<string>  $customFieldEntities
+     * @param  array<string, list<TermItem>>  $terms  taxonomy => default terms that terms:sync adds (S4.01)
      */
     public function __construct(
         public string $name,
@@ -75,6 +78,7 @@ final readonly class ModuleManifest
         public array $widgets = [],
         public array $webhookEvents = [],
         public array $customFieldEntities = [],
+        public array $terms = [],
     ) {}
 
     /**
@@ -120,6 +124,7 @@ final readonly class ModuleManifest
             'widgets' => $this->widgets,
             'webhook_events' => $this->webhookEvents,
             'custom_field_entities' => $this->customFieldEntities,
+            'terms' => $this->terms,
         ];
     }
 
@@ -150,6 +155,7 @@ final readonly class ModuleManifest
             widgets: $data['widgets'],
             webhookEvents: $data['webhook_events'],
             customFieldEntities: $data['custom_field_entities'],
+            terms: $data['terms'] ?? [],
         );
     }
 }

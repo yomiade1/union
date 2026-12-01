@@ -85,12 +85,15 @@ return [
     'widgets' => ['admin' => [...], 'union' => [...]],             // dashboard widgets
     'webhook_events' => ['groupbuy.closed', 'groupbuy.pickup.completed'],
     'custom_field_entities' => ['groupbuy_campaign'],
+    'terms' => ['groupbuy_kind' => [['slug' => 'food', 'name' => 'groupbuys.terms.groupbuy_kind.food', 'sort' => 10]]],
 ];
 ```
 
 The admin panel (`app/Providers/Filament/AdminPanelProvider.php`) registers exactly the classes in the enabled modules' `panels.admin` and `widgets.admin` lists. Each page or resource sets its own navigation group, label, sort and access check (its permission), and a `HELP_KEY` constant that the panel renders as a `data-help` marker. Settings pages are generated: one per module with settings (`admin/settings/{module}`), plus Brand.
 
 Route groups (as built, M3 S3.03): `web` and `api` files are loaded by `ModulesServiceProvider` (the `web` and `api` middleware groups). A `union` file is loaded by the union panel (`UnionPanelProvider`, through `SharedPanelSetup::moduleRoutes('union')`) inside Filament's authenticated tenant group, so its routes get the panel middleware (session, CSRF, security headers, `SetLocale`, `throttle:web`), `Authenticate`, the tenant middleware (`ApplyTenantOrgContext`, `EnsureUnionAgreementAccepted`), the name prefix `filament.union.` and the URL prefix `/union/{tenant}` (organisation ulid; another union's ulid is 404). Use it for plain controller routes such as native multipart uploads (ADR-033). Each file is wrapped in `EnsureModuleEnabled` for its module.
+
+Default taxonomy terms (as built, M4 S4.01): `terms` maps a taxonomy name (`a-z` and `_`) to a list of `{slug, name, sort?, icon?}`, where `slug` is `a-z`, `0-9` and `_`, and `name` is a lang key. A slug may appear once per taxonomy across all manifests (`ModuleLoader` refuses a second one). `terms:sync` (run by `platform:sync`) adds each missing term to the Core `terms` table with its name resolved in every configured locale and `sort` as declared (else its position × 10); it never changes or deletes a stored term. Read them with `Modules\Core\Taxonomy\Terms::options($taxonomy)`.
 
 Disabling a module (Admin → Modules) hides its routes, nav, blocks, widgets and settings, and stops its scheduled jobs. Data is kept. Module routes also carry the `EnsureModuleEnabled` middleware, so a module disabled while routes are cached answers 404 at once; run `php artisan optimize` again after enabling a module on a server with cached routes. Manifests are cached in `bootstrap/cache/modules.php` by `modules:cache` (part of `php artisan optimize`).
 

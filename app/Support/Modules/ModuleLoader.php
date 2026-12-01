@@ -47,6 +47,8 @@ final readonly class ModuleLoader
     public function discover(): array
     {
         $manifests = [];
+        /** @var array<string, string> $terms "taxonomy.slug" => module path that declared it */
+        $terms = [];
 
         foreach (glob($this->basePath().'/*/module.php') ?: [] as $file) {
             $path = dirname($file);
@@ -60,6 +62,16 @@ final readonly class ModuleLoader
                 throw InvalidManifest::duplicate($path, $manifest->name);
             }
             $manifests[$manifest->name] = $manifest;
+
+            foreach ($manifest->terms as $taxonomy => $items) {
+                foreach ($items as $item) {
+                    $id = $taxonomy.'.'.$item['slug'];
+                    if (array_key_exists($id, $terms)) {
+                        throw InvalidManifest::badKey($path, 'terms', "term [{$id}] is already declared in [{$terms[$id]}/module.php]");
+                    }
+                    $terms[$id] = $path;
+                }
+            }
         }
 
         ksort($manifests);

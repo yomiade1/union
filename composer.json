@@ -31,6 +31,7 @@
             "App\\": "app/",
             "Modules\\": "modules/",
             "Modules\\Core\\": "modules/Core/src/",
+            "Modules\\Core\\Database\\Factories\\": "modules/Core/database/factories/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
             "Modules\\Identity\\": "modules/Identity/src/",
@@ -39,7 +40,9 @@
             "Modules\\Orgs\\Database\\Factories\\": "modules/Orgs/database/factories/",
             "Modules\\Orgs\\Database\\Seeders\\": "modules/Orgs/database/seeders/",
             "Modules\\Members\\": "modules/Members/src/",
-            "Modules\\Members\\Database\\Factories\\": "modules/Members/database/factories/"
+            "Modules\\Members\\Database\\Factories\\": "modules/Members/database/factories/",
+            "Modules\\Partners\\": "modules/Partners/src/",
+            "Modules\\Partners\\Database\\Factories\\": "modules/Partners/database/factories/"
         },
         "files": [
             "app/helpers.php"
