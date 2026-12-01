@@ -8,9 +8,19 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m5 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), M4 63acb25 (#6), all merged.
-State: clean, gate green (2144 tests). M4 done and merged 2026-12-01 (hosted CI green on all five jobs at 2562c21; the first run
-  failed only on a fake test password, ignored in .gitleaksignore). Next: the M5 plan (docs/milestones/README.md outline, status
-  proposed until the owner approves). Open: Q15–Q20; the Dojah tax-number lookup is unverified (driver stays fake until confirmed).
+State: clean, gate green (2144 tests; the M5 plan commit is docs only, so the gate was not run for it). M4 done and merged
+  2026-12-01 (hosted CI green on all five jobs at 2562c21).
+Next: the owner approves the M5 plan (docs/milestones/M5-partners-offers.md, status proposed; ADR-044 to ADR-049 proposed; the
+  plan's "Choices the owner must approve" lists 14 choices with recommendations), then S5.01. Do not write M5 code before then.
+  Open: Q15–Q20; the Dojah tax-number lookup is unverified (driver stays fake until confirmed).
+M5 notes (plan): must-have S5.01–S5.06, S5.08, S5.10–S5.23, S5.25–S5.27, S5.31; can-follow S5.07 (changes after going live),
+  S5.09 (phone-code sign-in for cashier roles), S5.24 (featured slots), S5.28 (referral deals), S5.29 (deal images), S5.30
+  (launch kit PDFs). New module Offers fills contracts in Members (DealsSurface) and Partners (PartnerDeals); Partners, Members
+  and Orgs must use nothing from Offers. Slices to check carefully: S5.12 changes the setup of earlier tests that send a partner
+  for review (first_deal task; setup only, listed in the commit body); S5.15 adds a generated column to the M3 members table and
+  the code engine (freeze time with atWindowStart); S5.16 needs the camera permission only on the cashier routes; existing
+  installs run `php artisan db:seed --class=RolesSeeder` once for the new role grants. Audit keys must avoid the masked substrings,
+  now also rating (use stars), targeting (use audience), rotating, counting, reporting, scanning, shopping, codes.
   S4.25 close: fresh clone of the branch at `377b620` green (2144 tests), audits clean; smoke on app_smoke4 (Redis 6 and 7)
     passed every acceptance row; sweep 200 page loads clean. Four fixes in the close, each its own commit:
   f79b395: the fresh clone failed in setup-env (no .env when composer install ran package:discover, so the app
@@ -1047,7 +1057,45 @@ Security and privacy review (step 5): the pre-close review's findings and fixes 
 
 Not run: Docker mode, the production image build, and any local (Windows) session. Hosted CI runs on the pull request.
 
-## M5 to M10
+## M5 Partners II and offers — status: proposed
+
+Plan: [M5-partners-offers.md](M5-partners-offers.md) (written 2026-12-01, waiting for the owner's approval; ADR-044 to ADR-049 proposed). The plan commit is docs only: the gate was not run for it (last green run 2144 tests, M4 close).
+
+| Slice | Status | Date | Ran in | Commit | Tests | Notes |
+|---|---|---|---|---|---|---|
+| S5.01 Review rounds and review checklists: data and engine | todo | | | | | |
+| S5.02 Review checklist items in the requirements builder (admin) | todo | | | | | |
+| S5.03 Review queue: assignment, SLA timers, reminders | todo | | | | | |
+| S5.04 Reviewer workspace: one screen, checklist, task decisions | todo | | | | | |
+| S5.05 Decisions I: approve (two-person), reject with re-apply wait, going live | todo | | | | | |
+| S5.06 Decisions II: request changes on fields and tasks, send again | todo | | | | | |
+| S5.07 Changes after going live: change rules and change requests (can-follow) | todo | | | | | |
+| S5.08 Team: invitations, roles, staff per location | todo | | | | | |
+| S5.09 Phone-code sign-in for cashier roles (can-follow) | todo | | | | | |
+| S5.10 Offers module, offer tables, offer categories, permissions, surface contracts | todo | | | | | |
+| S5.11 Offer rules: limits, schedule, eligibility, guardrails, cost estimator | todo | | | | | |
+| S5.12 Offer builder in the partner portal and the "Your first deal" task | todo | | | | | |
+| S5.13 Deal components and the live preview | todo | | | | | |
+| S5.14 Offer review, scheduling, going live with the partner, versions | todo | | | | | |
+| S5.15 Rotating codes engine: secrets, windows, claims, redemptions, replay and rate limits | todo | | | | | |
+| S5.16 Cashier "Check a code" screen with location picker and camera scan | todo | | | | | |
+| S5.17 Redemptions in the partner portal: list, export, reverse | todo | | | | | |
+| S5.18 Union offer rules: "Deals for my members" | todo | | | | | |
+| S5.19 Member deals list: categories, search, near me | todo | | | | | |
+| S5.20 Deal details and the code sheet (in-store) | todo | | | | | |
+| S5.21 Saved deals, codes ready on the Card tab (offline too), new-deal alerts | todo | | | | | |
+| S5.22 Online deals: code pools and tracked links | todo | | | | | |
+| S5.23 Changes to live deals: better now, worse after notice | todo | | | | | |
+| S5.24 Featured slots on Home and Deals (can-follow) | todo | | | | | |
+| S5.25 Telling us about a deal that was not honoured | todo | | | | | |
+| S5.26 Reviews of shops after a redemption | todo | | | | | |
+| S5.27 Union services: deals for unions and enquiries | todo | | | | | |
+| S5.28 Referral deals with consent (can-follow) | todo | | | | | |
+| S5.29 Deal images (can-follow) | todo | | | | | |
+| S5.30 Go-live launch kit PDFs (can-follow) | todo | | | | | |
+| S5.31 Milestone close | todo | | | | | |
+
+## M6 to M10
 
 Not planned yet. Each gets its table here when its plan is written.
 
