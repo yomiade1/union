@@ -300,3 +300,36 @@ it('filters by state and searches by name without putting the term in the URL', 
     $property = new ReflectionProperty(ListLocations::class, 'tableSearch');
     expect($property->getAttributes(Livewire\Attributes\Url::class))->toBe([]);
 });
+
+it('lets staff with partners.partners.manage change locations of an assisted draft only', function (array $attributes, string $status) {
+    $staff = $this->staff(['partners.partners.view', 'partners.partners.manage']);
+    $assisted = locationsPartner();
+    $assisted->forceFill(['assisted' => true])->save();
+
+    $location = app(SaveLocation::class)->handle($staff, $assisted, null, shopData());
+    app(Modules\Partners\Actions\AddHolidayHours::class)->handle($staff, $location, now('Africa/Lagos')->addWeek()->toDateString(), true, null, null);
+    app(CloseLocation::class)->handle($staff, $location);
+    expect($location->refresh()->status)->toBe(LocationStatus::Closed);
+
+    $other = locationsPartner($status);
+    $other->forceFill($attributes)->save();
+    $theirs = PartnerLocation::factory()->for($other)->create();
+
+    expect(fn () => app(SaveLocation::class)->handle($staff, $other, null, shopData()))->toThrow(Illuminate\Auth\Access\AuthorizationException::class)
+        ->and(fn () => app(SaveLocation::class)->handle($staff, $other, $theirs, shopData()))->toThrow(Illuminate\Auth\Access\AuthorizationException::class)
+        ->and(fn () => app(CloseLocation::class)->handle($staff, $theirs))->toThrow(Illuminate\Auth\Access\AuthorizationException::class)
+        ->and(fn () => app(Modules\Partners\Actions\AddHolidayHours::class)->handle($staff, $theirs, now('Africa/Lagos')->addWeek()->toDateString(), true, null, null))
+        ->toThrow(Illuminate\Auth\Access\AuthorizationException::class);
+})->with([
+    'self-applied draft' => [['assisted' => false], 'draft'],
+    'assisted, sent for review' => [['assisted' => true], 'submitted'],
+    'assisted, live' => [['assisted' => true], 'live'],
+]);
+
+it('still refuses staff without partners.partners.manage on an assisted draft', function () {
+    $staff = $this->staff(['partners.partners.view']);
+    $partner = locationsPartner();
+    $partner->forceFill(['assisted' => true])->save();
+
+    expect(fn () => app(SaveLocation::class)->handle($staff, $partner, null, shopData()))->toThrow(Illuminate\Auth\Access\AuthorizationException::class);
+});

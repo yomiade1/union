@@ -23,13 +23,13 @@ use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerBrand;
 use Modules\Partners\Models\PartnerLocation;
 use Modules\Partners\Policies\PartnerLocationPolicy;
-use Modules\Partners\Policies\PartnerPolicy;
 use Modules\Partners\Scopes\PartnerScope;
+use Modules\Partners\Support\PartnerAccess;
 
 /**
  * Adds or changes one of a partner's locations (S4.19, PTR-04):
- * partners.locations.manage at the partner (or staff with
- * partners.partners.manage). Allowed while the partner is editable or live
+ * partners.locations.manage at the partner, or staff with
+ * partners.partners.manage on an assisted draft only (S4.24). Allowed while the partner is editable or live
  * (PARTNERS §11: hours and new locations are instant after going live). Name
  * 2 to 150 characters, address 5 to 300, a Nigerian state, LGA up to 80, an
  * optional Nigerian phone, both coordinates or neither inside Nigeria, a brand
@@ -117,7 +117,8 @@ final readonly class SaveLocation
      */
     public static function authorise(User $actor, Partner $partner): void
     {
-        if (! PartnerPolicy::changes($actor, PartnerLocationPolicy::MANAGE, $partner)) {
+        // Partner people with partners.locations.manage; staff only on an assisted draft (S4.24, PARTNERS §14).
+        if (! PartnerAccess::allows($actor, PartnerLocationPolicy::MANAGE, $partner) && ! SaveBusinessField::staffMay($actor, $partner)) {
             throw new AuthorizationException(__('core.errors.not_allowed'));
         }
         if (! $partner->isEditable() && ! $partner->isLive()) {
