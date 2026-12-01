@@ -25,4 +25,6 @@ interface IdentityAuditAction extends AuditAction
     public const string ROLE_CREATED = 'identity.role.created';
 
     public const string ROLE_UPDATED = 'identity.role.updated';
+
+    public const string EMAIL_CONFIRMED = 'identity.email.confirmed';
 }

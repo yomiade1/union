@@ -37,7 +37,17 @@ final class PartnerFactory extends Factory
             'contact_email' => $this->faker->unique()->safeEmail(),
             'contact_phone_e164' => $phone->e164(),
             'contact_phone_hash' => $phone->hash(),
+            // An established partner: the contact phone was confirmed at sign-up (S4.06).
+            'contact_phone_confirmed_at' => now(),
         ];
+    }
+
+    /**
+     * A partner whose contact phone is not confirmed yet, as straight after applying.
+     */
+    public function unconfirmed(): static
+    {
+        return $this->state(['contact_phone_confirmed_at' => null]);
     }
 
     /**

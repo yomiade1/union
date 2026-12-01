@@ -53,5 +53,5 @@ return [
         'partners.team.manage',
     ],
     'notifications' => ['partners.application.received'],
-    'help_keys' => ['partners.portal.home', 'partners.apply.form', 'partners.apply.not_eligible'],
+    'help_keys' => ['partners.portal.home', 'partners.apply.form', 'partners.apply.not_eligible', 'partners.apply.confirm'],
 ];

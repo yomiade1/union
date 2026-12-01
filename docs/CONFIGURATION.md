@@ -219,6 +219,7 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `identity.code.per_ip_range_per_day` | 100 (1–10000), per IPv4 /24 or IPv6 /48 | platform |
 | `identity.code.checks_per_ip_per_minute` | 10 (1–100) | platform |
 | `identity.code.allowed_regions` | `['NG']` (two-letter country codes) | platform |
+| `identity.email_code.daily_cap` | 10 (1–50) email confirmation codes one person may be sent in 24 hours (partner sign-up, S4.06) | platform |
 | `identity.code.whatsapp_enabled` | false (needs a WhatsApp sender, M8) | platform |
 | `identity.member.trusted_days` | 90 (1–365) days a code sign-in trusts the device | platform |
 | `identity.device.seen_every_minutes` | 5 (1–60) minutes between `devices.last_seen_at` updates | platform |

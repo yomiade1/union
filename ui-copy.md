@@ -509,6 +509,13 @@ The rest of the form labels, hints and errors, and the review screen copy, are i
 | `partners.apply.not_eligible_title` | We cannot list this kind of business |
 | `partners.apply.not_eligible_body` | We do not list :category businesses on :brand. This keeps members safe. If you think we got this wrong, contact us. |
 | `partners.apply.back` | Back to the form |
+| `partners.confirm.title` | Check your email and phone |
+| `partners.confirm.lead` | We do this once, so we know we can reach you. |
+| `partners.confirm.*` | Email, We sent a :length-digit code to :email., Check email code, Email confirmed, Phone, We sent a :length-digit code to :phone., Check phone code, Phone confirmed, :length-digit code, Send a new code, We sent a new code to your email., We sent a new code to your phone. |
+| `identity.email_code.subject` | Your :brand code |
+| `identity.email_code.line` | Your code is :value. It expires in :minutes minutes. We will never call to ask for this code. |
+| `identity.codes.failed.no_code_email`, `.wrong_email` | We do not have a code for this email. Send a new code. · That code is not right. Check the email and try again. |
+| `identity.codes.refused.daily_cap_email` | You've asked for a lot of codes today. Try again tomorrow, or contact us. |
 | `partners.mail.received.*` | New partner application: :name · :name (:type, :state) has applied to offer deals. |
 | `partners.checklist.title` | Get ready to go live |
 | `partners.checklist.progress` | :done of :total done |

@@ -17,4 +17,6 @@ interface PartnersAuditAction extends AuditAction
     public const string PARTNER_USER_ADDED = 'partners.partner_user.added';
 
     public const string PARTNER_APPLIED = 'partners.partner.applied';
+
+    public const string PARTNER_PHONE_CONFIRMED = 'partners.partner.phone_confirmed';
 }

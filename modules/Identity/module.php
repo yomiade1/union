@@ -30,7 +30,7 @@ return [
         'identity.roles.manage',
         'identity.sessions.manage',
     ],
-    'notifications' => ['identity.staff.invited', 'identity.signin.locked', 'identity.code', 'identity.new_device'],
+    'notifications' => ['identity.staff.invited', 'identity.signin.locked', 'identity.code', 'identity.new_device', 'identity.email_code'],
     'schedule' => [
         ['job' => PurgeSignInCodes::class, 'cron' => '15 * * * *'],
     ],

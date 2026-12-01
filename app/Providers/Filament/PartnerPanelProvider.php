@@ -10,6 +10,7 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Modules\Partners\Http\Middleware\ApplyTenantPartnerContext;
+use Modules\Partners\Http\Middleware\EnsurePartnerContactConfirmed;
 use Modules\Partners\Http\Middleware\RequirePartnerMfa;
 use Modules\Partners\Models\Partner;
 
@@ -24,7 +25,9 @@ use Modules\Partners\Models\Partner;
  * resources here set `$isScopedToTenant = false`. No database notifications,
  * registration or global search. Plain controller routes come from each
  * module's `routes.partner` file, loaded inside the authenticated tenant
- * group: names `filament.partner.*`, URLs `/partner/{tenant}/...`.
+ * group: names `filament.partner.*`, URLs `/partner/{tenant}/...`. Until a
+ * person's email (and, for those who manage it, the partner's contact phone)
+ * is confirmed, every tenant page sends them to partners.confirm (S4.06).
  */
 final class PartnerPanelProvider extends PanelProvider
 {
@@ -49,7 +52,7 @@ final class PartnerPanelProvider extends PanelProvider
             ->widgets($widgets)
             ->globalSearch(false)
             ->authMiddleware([Authenticate::class], isPersistent: true)
-            ->tenantMiddleware([ApplyTenantPartnerContext::class], isPersistent: true)
+            ->tenantMiddleware([ApplyTenantPartnerContext::class, EnsurePartnerContactConfirmed::class], isPersistent: true)
             ->authenticatedTenantRoutes(fn () => self::moduleRoutes('partner'));
 
         return $host === null ? $panel : $panel->domain($host);

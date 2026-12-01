@@ -73,6 +73,7 @@ return [
         'identity_code_checks_per_ip_per_minute' => 'Most code checks a minute from one internet address',
         'identity_code_allowed_regions' => 'Countries that can get codes',
         'identity_code_whatsapp_enabled' => 'Send codes by WhatsApp',
+        'identity_email_code_daily_cap' => 'Email codes one person can get in 24 hours',
         'identity_app_pin_enabled' => 'Let members turn on an app PIN',
         'identity_app_pin_max_attempts' => 'Wrong PINs before the app PIN is locked',
         'identity_app_pin_lock_minutes' => 'Minutes the app PIN stays locked',
@@ -119,6 +120,7 @@ return [
             'not_mobile' => 'Enter a mobile number. We cannot send a code to a landline.',
             'resend_too_soon' => '{1} Wait 1 second, then ask for a new code.|[2,*] Wait :count seconds, then ask for a new code.',
             'daily_cap_phone' => "You've asked for a lot of codes today. Try again tomorrow, or contact us.",
+            'daily_cap_email' => "You've asked for a lot of codes today. Try again tomorrow, or contact us.",
             'ip_limited' => "{1} You've tried too many times. Wait 1 minute, then try again.|[2,*] You've tried too many times. Wait :count minutes, then try again.",
             'range_limited' => "You've asked for a lot of codes today. Try again tomorrow, or contact us.",
             'sms_unavailable' => 'We cannot send codes right now. Try again in a few minutes. If it keeps happening, contact us.',
@@ -128,6 +130,8 @@ return [
             'no_code' => 'We do not have a code for this number. Send a new code.',
             'expired' => 'That code has expired. We can send you a new one.',
             'wrong' => 'That code is not right. Check the text message and try again.',
+            'no_code_email' => 'We do not have a code for this email. Send a new code.',
+            'wrong_email' => 'That code is not right. Check the email and try again.',
             'too_many_attempts' => "You've tried too many times. Send a new code.",
             'too_many_checks' => "{1} You've tried too many times. Wait 1 minute, then try again.|[2,*] You've tried too many times. Wait :count minutes, then try again.",
             'account_suspended' => 'Your account is paused. Contact us to find out why.',
@@ -202,6 +206,11 @@ return [
         'forgot' => 'Forgot your PIN? Sign in with a code',
         'empty' => 'Enter your app PIN',
         'wrong' => '{1} That PIN is not right. You have 1 try left.|[0,*] That PIN is not right. You have :count tries left.',
+    ],
+
+    'email_code' => [
+        'subject' => 'Your :brand code',
+        'line' => 'Your code is :value. It expires in :minutes minutes. We will never call to ask for this code.',
     ],
 
     'sms' => [

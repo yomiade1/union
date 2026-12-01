@@ -73,6 +73,22 @@ return [
             'password_known' => 'This password has appeared in a data leak. Choose a different one.',
         ],
     ],
+    'confirm' => [
+        'title' => 'Check your email and phone',
+        'lead' => 'We do this once, so we know we can reach you.',
+        'email_title' => 'Email',
+        'email_sent' => 'We sent a :length-digit code to :email.',
+        'email_button' => 'Check email code',
+        'email_done' => 'Email confirmed',
+        'phone_title' => 'Phone',
+        'phone_sent' => 'We sent a :length-digit code to :phone.',
+        'phone_button' => 'Check phone code',
+        'phone_done' => 'Phone confirmed',
+        'code_label' => ':length-digit code',
+        'resend' => 'Send a new code',
+        'sent_email' => 'We sent a new code to your email.',
+        'sent_phone' => 'We sent a new code to your phone.',
+    ],
     'mail' => [
         'received' => [
             'subject' => 'New partner application: :name',

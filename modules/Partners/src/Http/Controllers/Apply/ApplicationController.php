@@ -74,8 +74,7 @@ final class ApplicationController
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
-        // The confirm page arrives in S4.06.
-        return redirect('/partners/confirm');
+        return redirect()->route('partners.confirm');
     }
 
     public function notEligible(Terms $terms): View
