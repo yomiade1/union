@@ -55,14 +55,36 @@ final readonly class ResolvedRequirement
      */
     private function text(array $texts, string $part): string
     {
+        return self::textFor($this->key, $texts, $part);
+    }
+
+    /**
+     * A requirement's label or why (`$part`) from its stored texts: the current
+     * locale, then English, then the lang line partners.requirements.defaults.{key}.{part}
+     * (also used by the admin builder and its history).
+     *
+     * @param  array<array-key, mixed>  $texts
+     */
+    public static function textFor(string $key, array $texts, string $part): string
+    {
         foreach ([app()->getLocale(), 'en'] as $locale) {
-            if (isset($texts[$locale]) && trim($texts[$locale]) !== '') {
+            if (isset($texts[$locale]) && is_string($texts[$locale]) && trim($texts[$locale]) !== '') {
                 return $texts[$locale];
             }
         }
 
-        $line = "partners.requirements.defaults.{$this->key}.{$part}";
+        $line = self::defaultLine($key, $part);
 
-        return trans()->has($line) ? (string) __($line) : ($part === 'label' ? $this->key : '');
+        return $line ?? ($part === 'label' ? $key : '');
+    }
+
+    /**
+     * The built-in English line for a default requirement key, or null.
+     */
+    public static function defaultLine(string $key, string $part): ?string
+    {
+        $line = "partners.requirements.defaults.{$key}.{$part}";
+
+        return trans()->has($line) ? (string) __($line) : null;
     }
 }

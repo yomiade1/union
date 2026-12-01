@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Partners\Panels\Admin\Resources\RequirementSetResource;
 use Modules\Partners\Panels\Partner\Pages\Home;
 use Modules\Partners\Panels\Partner\Pages\TeamRequests;
 use Modules\Partners\PartnersServiceProvider;
@@ -18,6 +19,7 @@ return [
     'providers' => [PartnersServiceProvider::class],
     'routes' => ['web' => 'routes/web.php', 'partner' => 'routes/partner.php'],
     'panels' => [
+        'admin' => [RequirementSetResource::class],
         'partner' => [Home::class, TeamRequests::class],
     ],
     'settings' => Schema::class,
@@ -54,5 +56,6 @@ return [
         'partners.team.manage',
     ],
     'notifications' => ['partners.application.received', 'partners.access.requested', 'partners.access.declined', 'partners.user.invited'],
-    'help_keys' => ['partners.portal.home', 'partners.apply.form', 'partners.apply.not_eligible', 'partners.apply.confirm', 'partners.apply.duplicates', 'partners.portal.team_requests'],
+    'help_keys' => ['partners.portal.home', 'partners.apply.form', 'partners.apply.not_eligible', 'partners.apply.confirm', 'partners.apply.duplicates', 'partners.portal.team_requests',
+        'partners.admin.requirements', 'partners.admin.requirements.edit', 'partners.admin.requirements.history'],
 ];
