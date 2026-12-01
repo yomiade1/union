@@ -421,6 +421,7 @@ return [
                 'members_privacy' => 'Privacy and data requests',
                 'partners_apply' => 'Partner applications',
                 'partners_portal' => 'Partner portal',
+                'partners_requirements' => 'Partner requirements',
                 'brand' => 'Brand',
                 'theme' => 'Theme',
                 'identity_security' => 'Sign-in and security',

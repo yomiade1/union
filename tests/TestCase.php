@@ -45,6 +45,8 @@ use Modules\Partners\Database\Factories\PartnerFactory;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerBrand;
 use Modules\Partners\Models\PartnerUser;
+use Modules\Partners\Models\Requirement;
+use Modules\Partners\Models\RequirementSet;
 use Modules\Partners\Support\PartnerRoles;
 use Spatie\Permission\Models\Role;
 use Tests\Concerns\OrgScopeAssertions;
@@ -312,6 +314,28 @@ abstract class TestCase extends BaseTestCase
         Filament::setTenant($partner);
 
         return $user;
+    }
+
+    /**
+     * A requirement set made straight in the database (S4.08), with one requirement
+     * per entry of $requirements (Requirement attributes; a blocking text question
+     * in the business group unless they say otherwise; sort follows the list when
+     * not given). $appliesTo lists may be partial: missing lists are empty (any).
+     *
+     * @param  list<array<string, mixed>>  $requirements
+     * @param  array<string, list<string>>  $appliesTo
+     */
+    protected function requirementSet(array $requirements, array $appliesTo = [], int $priority = 100): RequirementSet
+    {
+        $set = RequirementSet::factory()->create([
+            'applies_to' => [...['types' => [], 'tiers' => [], 'categories' => [], 'states' => []], ...$appliesTo],
+            'priority' => $priority,
+        ]);
+        foreach ($requirements as $i => $attributes) {
+            Requirement::factory()->create(['requirement_set_id' => $set->id, 'sort' => $i, ...$attributes]);
+        }
+
+        return $set->refresh();
     }
 
     /**

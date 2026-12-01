@@ -37,6 +37,9 @@ final class Schema implements SettingsSchema
             // Days a request to join a partner's team waits for an owner before it expires (S4.07).
             self::make('partners.access_requests.expire_days', 'partners.apply')->type(SettingType::Integer)->default(14)
                 ->rules(['min:1', 'max:60']),
+            // Days a live partner has to meet a requirement added after it went live (S4.08, ADR-039).
+            self::make('partners.requirements.grace_days', 'partners.requirements')->type(SettingType::Integer)->default(30)
+                ->rules(['min:7', 'max:180']),
             // Every partner portal user sets up an authenticator app before using the portal (S4.04, ADR-038).
             self::make('partners.portal.mfa_required', 'partners.portal')->type(SettingType::Boolean)->default(true),
         ];

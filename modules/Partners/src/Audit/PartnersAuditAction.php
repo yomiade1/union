@@ -25,4 +25,10 @@ interface PartnersAuditAction extends AuditAction
     public const string ACCESS_REQUEST_APPROVED = 'partners.access_request.approved';
 
     public const string ACCESS_REQUEST_DECLINED = 'partners.access_request.declined';
+
+    public const string REQUIREMENT_SET_SAVED = 'partners.requirement_set.saved';
+
+    public const string REQUIREMENT_SAVED = 'partners.requirement.saved';
+
+    public const string REQUIREMENT_RETIRED = 'partners.requirement.retired';
 }
