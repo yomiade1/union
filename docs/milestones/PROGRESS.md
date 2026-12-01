@@ -9,6 +9,9 @@ Keep this current. It is the first thing the next session reads.
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m4 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), all merged.
 State: clean, gate green (2143 tests). M4 in progress: S4.01 to S4.24 done, pre-close fixes and the security review fixes done. Next: S4.25 (milestone close).
+  S4.25 in progress: the fresh clone failed in setup-env (no .env when composer install ran package:discover, so the app
+    booted as production and refused the empty APP_KEY; the M3 close had copied .env by hand first). setup-env now copies
+    .env before composer install and generates APP_KEY whenever it is empty.
   M3 merged 2026-12-01 (hosted CI green at 269ddfd). M4 plan approved 2026-12-01 (ADR-037 to ADR-043 accepted).
   a732f9a fixed a month-end date bug in WarnAndRemoveInactiveAccounts (InactiveAccountsTest failed on the 1st of a month).
   Tags: none pushed (m1, m2, m3 not tagged); the owner asked to leave tagging for now.

@@ -310,6 +310,12 @@ fi
 
 run() { bash scripts/run.sh "$@"; }
 
+# .env before composer install: package:discover boots the app, and with no
+# .env it boots as production and the production config check refuses it.
+if [ -f .env.example ] && [ ! -f .env ]; then
+  step ".env from .env.example"
+  cp .env.example .env
+fi
 if [ -f composer.json ] && [ ! -d vendor ]; then
   step "composer install"
   run composer install --no-interaction --no-progress || fail "composer install failed (check that Packagist can be reached)"
@@ -318,9 +324,9 @@ if [ -f package.json ] && [ ! -d node_modules ]; then
   step "npm ci"
   run npm ci --no-audit --no-fund || fail "npm ci failed (check that the npm registry can be reached)"
 fi
-if [ -f .env.example ] && [ ! -f .env ]; then
-  step ".env from .env.example"
-  cp .env.example .env
+# APP_KEY: generated once when .env has it empty; an existing value is never replaced.
+if [ -f .env ] && grep -qE '^APP_KEY=[[:space:]]*$' .env; then
+  step "APP_KEY in .env"
   run php artisan key:generate --ansi
 fi
 # HASH_KEY: generated once when .env has it empty; an existing value is never
