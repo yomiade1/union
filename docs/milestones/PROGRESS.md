@@ -7,10 +7,10 @@ Updated in the same commit as each slice. Status values: `todo`, `in_progress`, 
 Keep this current. It is the first thing the next session reads.
 
 ```
-Branch: y/gallant-einstein-f3ppcv (milestone/m4 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), all merged.
-State: clean, gate green (2144 tests). M4 done: S4.01 to S4.25 (close 2026-12-01), not merged yet. Next: the M4 pull request to
-  main (the orchestrator opens it) with the acceptance table, its hosted CI run (pending, record it under Hosted CI runs), merge
-  with a merge commit; then the M5 plan (docs/milestones/README.md outline, status proposed until the owner approves).
+Branch: y/gallant-einstein-f3ppcv (milestone/m5 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), M4 63acb25 (#6), all merged.
+State: clean, gate green (2144 tests). M4 done and merged 2026-12-01 (hosted CI green on all five jobs at 2562c21; the first run
+  failed only on a fake test password, ignored in .gitleaksignore). Next: the M5 plan (docs/milestones/README.md outline, status
+  proposed until the owner approves). Open: Q15–Q20; the Dojah tax-number lookup is unverified (driver stays fake until confirmed).
   S4.25 close: fresh clone of the branch at `377b620` green (2144 tests), audits clean; smoke on app_smoke4 (Redis 6 and 7)
     passed every acceptance row; sweep 200 page loads clean. Four fixes in the close, each its own commit:
   f79b395: the fresh clone failed in setup-env (no .env when composer install ran package:discover, so the app
@@ -990,7 +990,7 @@ Security and privacy review (S3.22): fixes `b41b40e` (family adds limited per da
 
 Not run: Docker mode, the production image build, and any local (Windows) session.
 
-## M4 Partners I: onboarding — status: done (close 2026-12-01; not merged: pull request and hosted CI pending)
+## M4 Partners I: onboarding — status: done (merged 2026-12-01 as 63acb25, pull request #6, hosted CI green)
 
 Plan: [M4-partners-onboarding.md](M4-partners-onboarding.md) (written and approved by the owner 2026-12-01; ADR-037 to ADR-043 accepted).
 
@@ -1055,6 +1055,7 @@ Not planned yet. Each gets its table here when its plan is written.
 
 | Date | Trigger | Result | Notes |
 |---|---|---|---|
+| 2026-12-01 | pull request #6 (M4), run 46647334909 at 2562c21 | green | All five jobs green: php (gate, composer audit), assets, secrets, terms, image (Alpine, under 300 MB, Trivy clean). Merged as 63acb25. |
 | 2026-12-01 | pull request #6 (M4), run 46647167949 at c03e6f4 | red (secrets) | terms and assets green. secrets: gitleaks flagged the fake applicant password in tests/Concerns/PartnerApplications.php (commit 38c253e, a test fixture, not a secret); added to .gitleaksignore (history is never rewritten). php and image: see the next run. |
 | 2026-11-30 | pull request #5 (M3), run at 269ddfd | green | All five jobs green first time: php (1450 tests, composer audit), assets, secrets, terms, image (Alpine with exif, under 300 MB, Trivy clean). |
 | 2026-11-29 | pull request #4 (M2), run at e2c61cb | red | First real hosted run. php: package:discover booted as production with no .env (fixed 16833f0). assets: Filament theme CSS needs vendor/ (fixed d99488c). secrets: gitleaks flagged a fake test API key (fixed d99488c, .gitleaksignore). terms: green. image: built, 685 MB against 300 MB (Debian base about 520 MB). |
