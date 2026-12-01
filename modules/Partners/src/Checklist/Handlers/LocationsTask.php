@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Partners\Checklist\Handlers;
 
+use Modules\Identity\Models\User;
 use Modules\Partners\Actions\SetRequirementStatus;
 use Modules\Partners\Checklist\TaskHandler;
 use Modules\Partners\Enums\LocationStatus;
@@ -43,9 +44,10 @@ final class LocationsTask implements TaskHandler
     }
 
     /**
-     * Refreshes every applying locations task of the partner.
+     * Refreshes every applying locations task of the partner. $by is the staff member who saved a location for a
+     * partner our team set up (S4.24), so a task it completes shows "Our team filled this in".
      */
-    public function refreshPartner(Partner $partner): void
+    public function refreshPartner(Partner $partner, ?User $by = null): void
     {
         if (! $partner->isEditable() && ! $partner->isLive()) {
             return;
@@ -62,7 +64,7 @@ final class LocationsTask implements TaskHandler
         foreach ($requirements as $requirement) {
             $row = $rows->get($requirement->key);
             if ($row instanceof PartnerRequirement) {
-                $this->apply($partner, $row, $requirement);
+                $this->apply($partner, $row, $requirement, $by);
             }
         }
     }
@@ -92,7 +94,7 @@ final class LocationsTask implements TaskHandler
         return true;
     }
 
-    private function apply(Partner $partner, PartnerRequirement $row, ResolvedRequirement $requirement): void
+    private function apply(Partner $partner, PartnerRequirement $row, ResolvedRequirement $requirement, ?User $by = null): void
     {
         if ($row->status === RequirementStatus::Waived) {
             return;
@@ -101,7 +103,7 @@ final class LocationsTask implements TaskHandler
         $min = is_numeric($requirement->rules['min'] ?? null) ? (int) $requirement->rules['min'] : 1;
         $status = self::meets($partner, $min) ? RequirementStatus::Passed : RequirementStatus::Missing;
         if ($row->status !== $status) {
-            app(SetRequirementStatus::class)->handle($row, $status);
+            app(SetRequirementStatus::class)->handle($row, $status, $by);
         }
     }
 }

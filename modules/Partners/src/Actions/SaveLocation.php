@@ -10,6 +10,7 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use Modules\Core\Audit\Audit;
+use Modules\Identity\Enums\UserType;
 use Modules\Identity\Models\User;
 use Modules\Orgs\Support\NigerianStates;
 use Modules\Partners\Audit\PartnersAuditAction;
@@ -105,7 +106,7 @@ final readonly class SaveLocation
             return $record;
         });
 
-        $this->task->refreshPartner($partner);
+        $this->task->refreshPartner($partner, $actor->type === UserType::Staff ? $actor : null);
 
         return $saved;
     }

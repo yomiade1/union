@@ -12,15 +12,20 @@ use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use LogicException;
 use Modules\Core\Audit\Audit;
+use Modules\Identity\Enums\UserType;
 use Modules\Identity\Models\User;
 use Modules\Partners\Audit\PartnersAuditAction;
 use Modules\Partners\Enums\PartnerField;
+use Modules\Partners\Enums\PartnerStatus;
 use Modules\Partners\Models\Partner;
+use Modules\Partners\Policies\PartnerPolicy;
 use Modules\Partners\Support\PartnerAccess;
 
 /**
  * Saves one business field from a field task (S4.11, PTR-01): someone holding
- * partners.business.manage, while the partner is editable. An empty value
+ * partners.business.manage, while the partner is editable; or platform staff
+ * with partners.partners.manage while a partner our team set up is still a
+ * draft (S4.24: the task then shows "Our team filled this in"). An empty value
  * clears the field (the trading name cannot be cleared). Audits the field name,
  * never the value, then refreshes the partner's field tasks. The CAC number and
  * tax number are saved by their own check tasks (S4.16), not here.
@@ -44,7 +49,7 @@ final readonly class SaveBusinessField
      */
     public function handle(User $actor, Partner $partner, PartnerField $field, ?string $value): void
     {
-        if (! PartnerAccess::allows($actor, self::PERMISSION, $partner)) {
+        if (! PartnerAccess::allows($actor, self::PERMISSION, $partner) && ! self::staffMay($actor, $partner)) {
             throw new AuthorizationException(__('core.errors.not_allowed'));
         }
         if (! $partner->isEditable()) {
@@ -72,6 +77,15 @@ final readonly class SaveBusinessField
 
             $this->refresh->handle($partner, $actor);
         });
+    }
+
+    /**
+     * Staff with partners.partners.manage, for an assisted partner still in draft (S4.24).
+     */
+    public static function staffMay(User $actor, Partner $partner): bool
+    {
+        return $actor->type === UserType::Staff && $partner->assisted && $partner->status === PartnerStatus::Draft
+            && $actor->can(PartnerPolicy::MANAGE);
     }
 
     /**

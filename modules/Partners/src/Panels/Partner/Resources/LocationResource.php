@@ -303,6 +303,16 @@ final class LocationResource extends Resource
      */
     public static function save(?PartnerLocation $location, array $data): PartnerLocation
     {
+        return self::saveFor(self::actor(), self::tenant(), $location, $data);
+    }
+
+    /**
+     * As save(), for any person and partner (staff setting up a partner, S4.24).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function saveFor(User $actor, Partner $partner, ?PartnerLocation $location, array $data): PartnerLocation
+    {
         $text = fn (string $key): ?string => is_scalar($data[$key] ?? null) ? (string) $data[$key] : null;
         $hours = [];
         $missing = [];
@@ -328,7 +338,7 @@ final class LocationResource extends Resource
         }
 
         try {
-            return app(SaveLocation::class)->handle(self::actor(), self::tenant(), $location, new LocationData(
+            return app(SaveLocation::class)->handle($actor, $partner, $location, new LocationData(
                 name: (string) $text('name'),
                 address: (string) $text('address'),
                 state: (string) $text('state'),

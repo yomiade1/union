@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use Illuminate\Auth\Events\Login;
 use Modules\Partners\Events\PartnerSubmitted;
 use Modules\Partners\Jobs\RemindExpiringDocuments;
 use Modules\Partners\Jobs\ResyncAgreementTasks;
+use Modules\Partners\Listeners\MarkPartnerHandedOver;
 use Modules\Partners\Panels\Admin\Resources\AgreementResource;
+use Modules\Partners\Panels\Admin\Resources\PartnerResource;
 use Modules\Partners\Panels\Admin\Resources\RequirementSetResource;
 use Modules\Partners\Panels\Partner\Pages\AgreementPage;
 use Modules\Partners\Panels\Partner\Pages\BankAccountPage;
@@ -29,7 +32,8 @@ return [
     'providers' => [PartnersServiceProvider::class],
     'routes' => ['web' => 'routes/web.php', 'partner' => 'routes/partner.php', 'admin' => 'routes/admin.php'],
     'panels' => [
-        'admin' => [RequirementSetResource::class, AgreementResource::class],
+        // PartnerResource last: its /partners/{record} route must not catch /partners/requirements and /partners/agreements.
+        'admin' => [RequirementSetResource::class, AgreementResource::class, PartnerResource::class],
         'partner' => [Home::class, Task::class, TeamRequests::class, Documents::class, BankAccountPage::class, BrandResource::class,
             LocationResource::class, AgreementPage::class],
     ],
@@ -73,7 +77,9 @@ return [
         // A new partner agreement version is coming (S4.22).
         'partners.agreement.updated',
         // The PDF copy of a signed partner agreement (S4.23).
-        'partners.agreement.signed'],
+        'partners.agreement.signed',
+        // Staff set up a partner and ask its owner to finish (S4.24).
+        'partners.invited_to_finish'],
     // Document expiry reminders and expiry (S4.13), before the working day starts in Lagos; agreement tasks (S4.23) just after midnight.
     'schedule' => [
         ['job' => RemindExpiringDocuments::class, 'cron' => '20 7 * * *', 'timezone' => 'Africa/Lagos'],
@@ -83,11 +89,14 @@ return [
     // A partner sent itself for review (S4.10); the review queue listens in M5.
     'events' => [
         PartnerSubmitted::class => [],
+        // The first sign-in of the owner of a partner our team set up hands it over (S4.24).
+        Login::class => [MarkPartnerHandedOver::class],
     ],
     'help_keys' => ['partners.portal.home', 'partners.apply.form', 'partners.apply.not_eligible', 'partners.apply.confirm', 'partners.apply.duplicates', 'partners.portal.team_requests',
         'partners.admin.requirements', 'partners.admin.requirements.edit', 'partners.admin.requirements.history',
         'partners.portal.checklist', 'partners.portal.task', 'partners.portal.documents', 'partners.portal.bank_account',
         'partners.portal.brands', 'partners.portal.brand_edit', 'partners.portal.locations', 'partners.portal.location_edit',
         'partners.portal.locations.import', 'partners.portal.locations.map', 'partners.portal.locations.preview',
-        'partners.admin.agreements', 'partners.admin.agreement_edit', 'partners.portal.agreement'],
+        'partners.admin.agreements', 'partners.admin.agreement_edit', 'partners.portal.agreement',
+        'partners.admin.partners', 'partners.admin.partner_view', 'partners.admin.partner_create'],
 ];

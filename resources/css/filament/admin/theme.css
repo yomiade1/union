@@ -237,3 +237,8 @@
 .fi-resource-partners-agreements .fi-breadcrumbs a, .fi-resource-partners-agreements .fi-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .fi-resource-partners-agreements button.fi-toggle { position: relative; }
 .fi-resource-partners-agreements button.fi-toggle::after { content: ''; position: absolute; inset: -0.625rem; }
+
+/* Admin → Partners → Partners (S4.24): 44 px targets, as in the partner panel (forms, filters, search, modals). */
+.fi-resource-partners .fi-btn { min-height: 2.75rem; }
+.fi-resource-partners .fi-input-wrp input.fi-input, .fi-resource-partners select.fi-select-input, .fi-resource-partners .fi-ta-search-field input { min-height: 2.75rem; }
+.fi-resource-partners .fi-breadcrumbs a, .fi-resource-partners .fi-link { display: inline-flex; align-items: center; min-height: 2.75rem; }

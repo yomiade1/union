@@ -13,4 +13,9 @@ enum CheckType: string
     case Tin = 'tin';
     case BankAccount = 'bank_account';
     case Nin = 'nin';
+
+    public function label(): string
+    {
+        return (string) __('partners.admin.requirements.checks.'.$this->value);
+    }
 }

@@ -10,11 +10,11 @@
         @if ($task->why !== '')
             <p class="text-sm text-gray-600 dark:text-gray-300">{{ $task->why }}</p>
         @endif
-        @if ($task->byStaff)
+        @if ($task->byStaff && $task->status !== \Modules\Partners\Enums\RequirementStatus::Waived)
             <p class="text-sm text-gray-700 dark:text-gray-200">{{ __('partners.checklist.by_staff') }}</p>
         @endif
         @if ($task->note !== null)
-            <p class="text-sm text-gray-700 dark:text-gray-200">{{ $task->note }}</p>
+            <p class="text-sm text-gray-700 dark:text-gray-200">{{ $task->status === \Modules\Partners\Enums\RequirementStatus::Waived ? __('partners.checklist.waived', ['note' => $task->note]) : $task->note }}</p>
         @endif
         @unless ($task->done)
             <p class="pc-meta mt-1 text-sm">

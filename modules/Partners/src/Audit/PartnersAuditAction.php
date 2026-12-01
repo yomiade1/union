@@ -81,4 +81,12 @@ interface PartnersAuditAction extends AuditAction
     public const string AGREEMENT_SIGNED = 'partners.agreement.signed';
 
     public const string AGREEMENT_DOWNLOADED = 'partners.agreement.downloaded';
+
+    public const string PARTNER_CREATED_ON_BEHALF = 'partners.partner.created_on_behalf';
+
+    public const string PARTNER_INVITED_TO_FINISH = 'partners.partner.invited_to_finish';
+
+    public const string PARTNER_HANDED_OVER = 'partners.partner.handed_over';
+
+    public const string REQUIREMENT_WAIVED = 'partners.requirement.waived';
 }

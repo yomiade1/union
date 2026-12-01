@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Partners\Support;
 
+use App\Support\Phone\PhoneNumber;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Partners\Data\ApplicationData;
@@ -40,18 +41,27 @@ final class DuplicateFinder
      */
     public function find(ApplicationData $data): Collection
     {
-        $phoneHash = $data->phone->hash();
-        $name = $data->businessName;
+        return $this->match($data->businessName, $data->state, $data->phone);
+    }
+
+    /**
+     * As find(), for a business name, state and contact phone (also used when staff set up a partner, S4.24).
+     *
+     * @return Collection<int, Partner>
+     */
+    public function match(string $name, string $state, PhoneNumber $phone): Collection
+    {
+        $phoneHash = $phone->hash();
         $threshold = ((int) setting('partners.duplicates.min_similarity')) / 100;
 
         $found = $this->open()
             ->select('partners.*')
             ->selectRaw('similarity(lower(trading_name), lower(?)) as '.self::SCORE, [$name])
             ->selectRaw('(contact_phone_hash = ?) as phone_match', [$phoneHash])
-            ->where(function (Builder $query) use ($phoneHash, $name, $threshold, $data): void {
+            ->where(function (Builder $query) use ($phoneHash, $name, $threshold, $state): void {
                 $query->where('contact_phone_hash', $phoneHash)
-                    ->orWhere(function (Builder $query) use ($name, $threshold, $data): void {
-                        $query->where('state', $data->state)
+                    ->orWhere(function (Builder $query) use ($name, $threshold, $state): void {
+                        $query->where('state', $state)
                             ->whereRaw('similarity(lower(trading_name), lower(?)) >= ?', [$name, $threshold]);
                     });
             })

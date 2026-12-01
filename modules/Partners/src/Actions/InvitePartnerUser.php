@@ -24,7 +24,8 @@ use Spatie\Permission\Models\Role;
  * a partner account with that email gets the role; a new email gets an invited
  * partner account and a signed link to set a password
  * (identity.invitation.valid_hours); an email of another kind of account is
- * refused. AddPartnerUser checks the actor's rights.
+ * refused. AddPartnerUser checks the actor's rights. With $notify false the
+ * caller sends its own email (Invite to finish, S4.24).
  */
 final readonly class InvitePartnerUser
 {
@@ -38,7 +39,7 @@ final readonly class InvitePartnerUser
      * @throws AuthorizationException
      * @throws ValidationException when the email belongs to another kind of account
      */
-    public function handle(User|string $actor, Partner $partner, string $name, string $email, Role $role): User
+    public function handle(User|string $actor, Partner $partner, string $name, string $email, Role $role, bool $notify = true): User
     {
         $email = mb_strtolower(trim($email));
         $existing = User::withTrashed()->where('email', $email)->first();
@@ -70,6 +71,10 @@ final readonly class InvitePartnerUser
 
             return $user;
         });
+
+        if (! $notify) {
+            return $user;
+        }
 
         $user->notify((new PartnerUserInvited(
             $partner->trading_name,

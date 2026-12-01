@@ -45,7 +45,7 @@ The platform holds personal data about workers, their unions and money. Treat ev
 |---|---|---|
 | Owner | Platform | Everything, including roles, integrations, system |
 | Admin | Platform | Everything except roles, integrations and system settings |
-| Partner manager | Platform | Partner applications, reviews, offers, health, partner messages. As seeded (M4 S4.03): admin access, `partners.partners.view`, `partners.partners.manage`, `partners.applications.review`, `partners.requirements.waive`, `partners.checks.view`. |
+| Partner manager | Platform | Partner applications, reviews, offers, health, partner messages. As seeded (M4 S4.03): admin access, `partners.partners.view`, `partners.partners.manage`, `partners.applications.review`, `partners.requirements.waive`, `partners.checks.view`. As built (M4 S4.24): with these a Partner manager sees every partner (Admin → Partners), sets one up on its behalf, fills in its details and locations while it is a draft our team set up, invites its owner to finish, waives waivable tasks with a note, downloads documents and signed agreement copies and sees check answers. They never sign a partner's agreement, upload its documents, run its CAC or tax checks or change its bank account. |
 | Support advisor | Platform | Help requests, member and partner lookup (masked), saved replies |
 | Support lead | Platform | Advisor plus queues, SLAs, automation, impersonation |
 | Content editor | Platform | Site, help centre, guides, templates, translations |
