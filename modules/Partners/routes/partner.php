@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Partners\Http\Controllers\Partner\BankAccountController;
 use Modules\Partners\Http\Controllers\Partner\DocumentController;
 
 /*
@@ -17,3 +18,12 @@ Route::post('/tasks/{key}/document', [DocumentController::class, 'store'])
 Route::get('/documents/{requirement}', [DocumentController::class, 'show'])
     ->middleware('signed')
     ->name('partners.documents.show');
+
+// The bank account (S4.17, ADR-043): saving needs the password again, so tries are limited per person.
+Route::post('/bank-account', [BankAccountController::class, 'store'])
+    ->middleware('throttle:bank-account')
+    ->name('partners.bank.store');
+
+Route::post('/bank-account/letter', [BankAccountController::class, 'letter'])
+    ->middleware('throttle:bank-account')
+    ->name('partners.bank.letter');

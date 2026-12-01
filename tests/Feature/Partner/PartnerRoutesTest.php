@@ -60,7 +60,7 @@ it('does not load partner route files on the main site', function () {
         ->and(collect(app('router')->getRoutes()->getRoutes())->contains(fn (RoutingRoute $route): bool => $route->uri() === 'fixture-till'))->toBeFalse();
 });
 
-it('holds only the partner document routes as module routes in the partner panel', function () {
+it('holds only the partner document and bank account routes as module routes in the partner panel', function () {
     $moduleRoutes = collect(app('router')->getRoutes()->getRoutes())
         ->filter(fn (RoutingRoute $route): bool => str_starts_with((string) $route->getName(), 'filament.partner.'))
         ->filter(fn (RoutingRoute $route): bool => collect($route->gatherMiddleware())->contains(fn ($m): bool => is_string($m) && str_starts_with($m, EnsureModuleEnabled::class)))
@@ -68,5 +68,6 @@ it('holds only the partner document routes as module routes in the partner panel
         ->values()
         ->all();
 
-    expect($moduleRoutes)->toEqualCanonicalizing(['filament.partner.partners.documents.store', 'filament.partner.partners.documents.show']);
+    expect($moduleRoutes)->toEqualCanonicalizing(['filament.partner.partners.documents.store', 'filament.partner.partners.documents.show',
+        'filament.partner.partners.bank.store', 'filament.partner.partners.bank.letter']);
 });

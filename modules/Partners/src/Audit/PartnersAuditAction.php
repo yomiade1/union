@@ -51,4 +51,8 @@ interface PartnersAuditAction extends AuditAction
     public const string CHECK_RUN = 'partners.check.run';
 
     public const string CAC_CONFIRMED = 'partners.cac.confirmed';
+
+    public const string BANK_ACCOUNT_SAVED = 'partners.bank_account.saved';
+
+    public const string BANK_LETTER_UPLOADED = 'partners.bank_account.letter_uploaded';
 }

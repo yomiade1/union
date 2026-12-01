@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Partners\Events\PartnerSubmitted;
 use Modules\Partners\Jobs\RemindExpiringDocuments;
 use Modules\Partners\Panels\Admin\Resources\RequirementSetResource;
+use Modules\Partners\Panels\Partner\Pages\BankAccountPage;
 use Modules\Partners\Panels\Partner\Pages\Documents;
 use Modules\Partners\Panels\Partner\Pages\Home;
 use Modules\Partners\Panels\Partner\Pages\Task;
@@ -24,7 +25,7 @@ return [
     'routes' => ['web' => 'routes/web.php', 'partner' => 'routes/partner.php', 'admin' => 'routes/admin.php'],
     'panels' => [
         'admin' => [RequirementSetResource::class],
-        'partner' => [Home::class, Task::class, TeamRequests::class, Documents::class],
+        'partner' => [Home::class, Task::class, TeamRequests::class, Documents::class, BankAccountPage::class],
     ],
     'settings' => Schema::class,
     // Partner types and categories (PARTNERS §4, ADR-037): added by terms:sync, edited by owners in M10.
@@ -60,7 +61,9 @@ return [
         'partners.team.manage',
     ],
     'notifications' => ['partners.application.received', 'partners.access.requested', 'partners.access.declined', 'partners.user.invited',
-        'partners.requirement.added', 'partners.application.submitted', 'partners.document.expiring', 'partners.document.expired'],
+        'partners.requirement.added', 'partners.application.submitted', 'partners.document.expiring', 'partners.document.expired',
+        // Category security (ADR-043, THREAT-MODEL T12): every change of a partner's bank account.
+        'partners.bank_account.changed'],
     // Document expiry reminders and expiry (S4.13), before the working day starts in Lagos.
     'schedule' => [
         ['job' => RemindExpiringDocuments::class, 'cron' => '20 7 * * *', 'timezone' => 'Africa/Lagos'],
@@ -71,5 +74,5 @@ return [
     ],
     'help_keys' => ['partners.portal.home', 'partners.apply.form', 'partners.apply.not_eligible', 'partners.apply.confirm', 'partners.apply.duplicates', 'partners.portal.team_requests',
         'partners.admin.requirements', 'partners.admin.requirements.edit', 'partners.admin.requirements.history',
-        'partners.portal.checklist', 'partners.portal.task', 'partners.portal.documents'],
+        'partners.portal.checklist', 'partners.portal.task', 'partners.portal.documents', 'partners.portal.bank_account'],
 ];

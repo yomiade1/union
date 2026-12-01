@@ -82,7 +82,7 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 | `change_requests` | subject_type, subject_id, fields jsonb (before/after), status, reviewer_id |
 | `partner_health_events` | partner_id, type, weight, reason, source_type, source_id, expires_at |
 | `appeals` | partner_id, subject_type, subject_id, message, status, decided_by |
-| `bank_accounts` | owner_type, owner_id, bank_code, account_no 🔒, account_no_last4, account_name, verified_at, provider_recipient_ref |
+| `bank_accounts` | As built (M4 S4.17, ADR-043): id, ulid unique, owner_type varchar(100), owner_id bigint (a partner now; morph, no foreign key), bank_code varchar(10) nullable (null when the bank was typed by hand because the check driver lists no banks), bank_name varchar(100), account_no 🔒 text (encrypted), account_no_hash char(64) (`Hasher` purpose `bank_account_no`), account_no_last4 char(4) (check: 4 digits), account_name varchar(150), name_score smallint (0–100, check), status text default pending (check: pending, verified, review, failed, replaced), verified_at timestamptz, check_id (partner_checks, null on delete), media_id (media, null on delete; the bank letter), provider_recipient_ref varchar(100) (M7), created_by_user_id (users, null on delete), timestamps. Partial unique (owner_type, owner_id) where status in (pending, verified, review): one current account per owner; indexes (owner_type, owner_id, id), (account_no_hash). Not scoped by `PartnerScope`: read through `Partner::bankAccount()` (current) or `BankAccount::latestFor($partner)` inside the tenant. Written only by `SaveBankAccount` and `UploadBankLetter`. |
 
 ## Offers
 

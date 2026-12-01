@@ -14,11 +14,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Modules\Core\Taxonomy\Term;
 use Modules\Partners\Concerns\BelongsToPartner;
 use Modules\Partners\Database\Factories\PartnerFactory;
+use Modules\Partners\Enums\BankAccountStatus;
 use Modules\Partners\Enums\CacType;
 use Modules\Partners\Enums\PartnerFlag;
 use Modules\Partners\Enums\PartnerStatus;
@@ -72,6 +74,7 @@ use Modules\Partners\Enums\PartnerTier;
  * @property-read Term|null $type
  * @property-read Term|null $category
  * @property-read PartnerBrand|null $primaryBrand
+ * @property-read BankAccount|null $bankAccount
  */
 #[UseFactory(PartnerFactory::class)]
 final class Partner extends Model implements HasCurrentTenantLabel, HasName
@@ -156,6 +159,16 @@ final class Partner extends Model implements HasCurrentTenantLabel, HasName
     public function locations(): HasMany
     {
         return $this->hasMany(PartnerLocation::class);
+    }
+
+    /**
+     * The current bank account (pending, verified or review), if any (S4.17, ADR-043).
+     *
+     * @return MorphOne<BankAccount, $this>
+     */
+    public function bankAccount(): MorphOne
+    {
+        return $this->morphOne(BankAccount::class, 'owner')->whereIn('status', BankAccountStatus::CURRENT);
     }
 
     public function hasFlag(PartnerFlag $flag): bool
