@@ -51,6 +51,7 @@ return [
         'partners_checks_dojah_secret_key' => 'Dojah secret key',
         'partners_brands_max' => 'Most brands one business can have (1 to 200)',
         'partners_brands_logo_max_mb' => 'Largest logo a partner can upload, in MB (1 to 10)',
+        'partners_brands_logo_cache_seconds' => 'Seconds browsers may keep the logo of a business that is not live yet (0 to 86,400)',
         'partners_locations_max' => 'Most open locations one business can have (1 to 100,000)',
         'partners_locations_import_max_rows' => 'Most rows in one location import file (100 to 20,000)',
         'partners_locations_import_max_mb' => 'Largest location import file, in MB (1 to 10)',

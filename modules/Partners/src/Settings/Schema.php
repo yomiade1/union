@@ -85,6 +85,10 @@ final class Schema implements SettingsSchema
                 ->rules(['min:1', 'max:200']),
             self::make('partners.brands.logo_max_mb', 'partners.portal')->type(SettingType::Integer)->default(2)
                 ->rules(['min:1', 'max:10']),
+            // How long browsers and proxies may keep a logo of a partner that is not live yet (M4 close review); a live
+            // partner's logo is kept a year (a new logo is a new address).
+            self::make('partners.brands.logo_cache_seconds', 'partners.portal')->type(SettingType::Integer)->default(3600)
+                ->rules(['min:0', 'max:86400']),
             // Locations (S4.19): the most open locations one partner may have.
             self::make('partners.locations.max', 'partners.locations')->type(SettingType::Integer)->default(5000)
                 ->rules(['min:1', 'max:100000']),

@@ -283,6 +283,7 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `partners.portal.mfa_required` | true: every partner portal user sets up an authenticator app before using the portal (read on each request) | platform |
 | `partners.brands.max` | 20 (1–200): the most brands one partner can have (S4.18) | platform |
 | `partners.brands.logo_max_mb` | 2 (1–10): the largest brand logo upload, in MB (S4.18) | platform |
+| `partners.brands.logo_cache_seconds` | 3600 (0–86400): how long browsers and proxies may keep a logo of a partner that is not live yet; a live partner's logo is cached a year as immutable (M4 close review) | platform |
 | `partners.locations.max` | 5000 (1–100000): the most open locations one partner can have; closed locations do not count (S4.19) | platform |
 | `partners.locations.import_max_rows` | 2000 (100–20000): the most rows (after the header) in one location import file (S4.21) | platform |
 | `partners.locations.import_max_mb` | 5 (1–10): the largest location import file, in MB; never more than PHP accepts (S4.21) | platform |

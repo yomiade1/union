@@ -48,6 +48,8 @@ it('stores two variants on the public disk and one row', function () {
 });
 
 it('serves a variant with a long cache, nosniff and no cookies', function () {
+    // Core's default; Partners shortens it for logos of partners that are not live (BrandLogoTest).
+    $this->app->instance(Modules\Core\Media\PublicImageCache::class, new Modules\Core\Media\PublicImageCache);
     $media = publicLogo();
 
     $response = $this->get('/m/'.$media->ulid.'/128');
@@ -92,4 +94,13 @@ it('crops the centre square and never scales up', function () {
     $square = app(ImageProcessor::class)->square($path, 256);
 
     expect([$square->width, $square->height])->toBe([150, 150]);
+});
+
+it('is 404 once the image has expired, even before the purge removes its files', function () {
+    $media = publicLogo();
+    $this->get('/m/'.$media->ulid.'/128')->assertOk();
+
+    $media->forceFill(['expires_at' => now()->subSecond()])->save();
+
+    $this->get('/m/'.$media->ulid.'/128')->assertNotFound();
 });

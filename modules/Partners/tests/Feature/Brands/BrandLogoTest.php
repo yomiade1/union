@@ -142,3 +142,21 @@ it('audits the logo change by ulids only', function () {
     $entry = AuditEntry::query()->where('action', 'partners.brand.logo_changed')->sole();
     expect($entry->meta)->toEqual(['partner' => $partner->ulid, 'brand' => $brand->ulid, 'media' => $media->ulid]);
 });
+
+it('caches a logo for a year only once the partner is live, and stops serving a replaced one', function () {
+    $partner = logoPartner();
+    $user = $this->partnerUser($partner);
+    $old = app(UploadBrandLogo::class)->handle($user, logoBrand($partner), UploadedFile::fake()->image('a.png', 400, 400));
+
+    $draft = $this->get('/m/'.$old->ulid.'/128')->assertOk();
+    expect($draft->headers->get('Cache-Control'))->toContain('max-age=3600')->not->toContain('immutable');
+
+    app(Modules\Core\Actions\UpdateSetting::class)->handle('system', 'partners.brands.logo_cache_seconds', 600);
+    expect($this->get('/m/'.$old->ulid.'/128')->headers->get('Cache-Control'))->toContain('max-age=600');
+
+    $new = app(UploadBrandLogo::class)->handle($user, logoBrand($partner)->refresh(), UploadedFile::fake()->image('b.png', 400, 400));
+    $this->get('/m/'.$old->ulid.'/128')->assertNotFound();
+
+    $partner->forceFill(['status' => 'live'])->save();
+    expect($this->get('/m/'.$new->ulid.'/128')->assertOk()->headers->get('Cache-Control'))->toContain('max-age=31536000')->toContain('immutable');
+});

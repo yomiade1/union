@@ -41,6 +41,7 @@ final class CoreServiceProvider extends ServiceProvider
         ));
 
         $this->app->singleton(FeatureFlags::class);
+        $this->app->singleton(Media\PublicImageCache::class);
         $this->app->singleton(InstallState::class, fn (): InstallState => InstallState::fromSettings());
         // One per request or job, so each taxonomy is read once (S4.01).
         $this->app->scoped(Terms::class);

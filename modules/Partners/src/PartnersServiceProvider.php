@@ -7,6 +7,9 @@ namespace Modules\Partners;
 use ArrayObject;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Modules\Core\Media\Media;
+use Modules\Core\Media\MediaPurpose;
+use Modules\Core\Media\PublicImageCache;
 use Modules\Identity\Support\PanelTenants;
 use Modules\Partners\Checklist\Handlers\AgreementTask;
 use Modules\Partners\Checklist\Handlers\BankAccountTask;
@@ -27,6 +30,7 @@ use Modules\Partners\Models\PartnerLocation;
 use Modules\Partners\Policies\PartnerBrandPolicy;
 use Modules\Partners\Policies\PartnerLocationPolicy;
 use Modules\Partners\Policies\PartnerPolicy;
+use Modules\Partners\Scopes\PartnerScope;
 use Modules\Partners\Support\PartnerAccess;
 use Modules\Partners\Support\PartnerContext;
 use Modules\Partners\Support\PartnerTenantDirectory;
@@ -60,6 +64,18 @@ final class PartnersServiceProvider extends ServiceProvider
 
         // The partner portal's tenants (ADR-038): Identity asks through PanelTenants.
         PanelTenants::register('partner', new PartnerTenantDirectory);
+
+        // Brand logos stay out of long-lived caches until the partner is live (M4 close review).
+        $this->app->make(PublicImageCache::class)->register(MediaPurpose::BRAND_LOGO, function (Media $media): ?string {
+            $brand = PartnerBrand::query()->withoutGlobalScope(PartnerScope::class)->where('logo_media_id', $media->id)->first(['partner_id']);
+            $partner = $brand === null ? null : PartnerPolicy::owner($brand->partner_id);
+            if ($partner !== null && $partner->isLive()) {
+                return null;
+            }
+            $seconds = setting('partners.brands.logo_cache_seconds');
+
+            return 'public, max-age='.(is_int($seconds) && $seconds >= 0 ? $seconds : 3600);
+        });
 
         // Checklist task pages (S4.11 onwards): every requirement type has one since S4.23.
         $handlers = $this->app->make(TaskHandlers::class);

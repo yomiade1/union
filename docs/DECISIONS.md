@@ -304,6 +304,7 @@ Findings of the read-only security review before S4.25, each fixed in its own co
 
 - Staff could change any partner's brands (`SaveBrand::authorise` and the logo, primary and delete paths) and discard any partner's location import with `partners.partners.manage`. Fixed: staff only on an assisted draft, as for locations (S4.24, PARTNERS §14).
 - Module routes of the three panels (partner bank form, uploads, document and agreement downloads, location imports; admin staff downloads; union list upload and payslips) did not carry the "authenticator required" middleware, which Filament adds to its own pages only. Fixed in `SharedPanelSetup::moduleRoutes()`; a test checks every signed-in panel route.
+- Public images were served after their row expired (a replaced logo stayed up until the purge) and every logo was cached for a year as immutable, even for a partner that is not live yet. Fixed: 404 after `expires_at`; logos of partners that are not live are cached for `partners.brands.logo_cache_seconds` (3600) only (ADR-041 public images).
 <!-- end M4 close review -->
 
 ---
