@@ -14,7 +14,8 @@ use Modules\Partners\Scopes\PartnerScope;
 
 /**
  * Finds partners an application may duplicate (S4.07, PARTNERS §5 Stage 1):
- * the same contact phone in any state, or a business name at least
+ * the same CONFIRMED contact phone in any state (M4 close review: an
+ * unconfirmed number proves nothing), or a business name at least
  * partners.duplicates.min_similarity (pg_trgm, in hundredths) like the
  * application's in the same state. Offboarded and deleted partners are left
  * out. Every value goes in as a binding. Partner scope is lifted: the point is
@@ -27,6 +28,9 @@ final class DuplicateFinder
 
     /** Attribute set on each result: the name similarity, 0 to 1. */
     public const string SCORE = 'duplicate_score';
+
+    /** Attribute: whether the name matched as well (false = phone only, shown without a name). */
+    public const string NAMED = 'duplicate_named';
 
     public const string PHONE = 'phone';
 
@@ -57,9 +61,10 @@ final class DuplicateFinder
         $found = $this->open()
             ->select('partners.*')
             ->selectRaw('similarity(lower(trading_name), lower(?)) as '.self::SCORE, [$name])
-            ->selectRaw('(contact_phone_hash = ?) as phone_match', [$phoneHash])
+            ->selectRaw('(contact_phone_hash = ? and contact_phone_confirmed_at is not null) as phone_match', [$phoneHash])
+            ->selectRaw('(state = ? and similarity(lower(trading_name), lower(?)) >= ?) as name_match', [$state, $name, $threshold])
             ->where(function (Builder $query) use ($phoneHash, $name, $threshold, $state): void {
-                $query->where('contact_phone_hash', $phoneHash)
+                $query->where(fn (Builder $query): Builder => $query->where('contact_phone_hash', $phoneHash)->whereNotNull('contact_phone_confirmed_at'))
                     ->orWhere(function (Builder $query) use ($name, $threshold, $state): void {
                         $query->where('state', $state)
                             ->whereRaw('similarity(lower(trading_name), lower(?)) >= ?', [$name, $threshold]);
@@ -74,7 +79,10 @@ final class DuplicateFinder
         return $found->each(function (Partner $partner): void {
             $partner->setAttribute(self::SIGNAL, (bool) $partner->getAttribute('phone_match') ? self::PHONE : self::NAME);
             $partner->setAttribute(self::SCORE, round((float) $partner->getAttribute(self::SCORE), 2));
+            // Whether the name matched too: a phone-only match is never shown by name (M4 close review).
+            $partner->setAttribute(self::NAMED, (bool) $partner->getAttribute('name_match'));
             $partner->offsetUnset('phone_match');
+            $partner->offsetUnset('name_match');
         });
     }
 
@@ -100,6 +108,7 @@ final class DuplicateFinder
             ->get()
             ->each(function (Partner $partner): void {
                 $partner->setAttribute(self::SIGNAL, self::NAME);
+                $partner->setAttribute(self::NAMED, true);
                 $partner->setAttribute(self::SCORE, round((float) $partner->getAttribute(self::SCORE), 2));
             });
     }

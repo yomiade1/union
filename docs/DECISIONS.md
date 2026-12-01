@@ -307,6 +307,7 @@ Findings of the read-only security review before S4.25, each fixed in its own co
 - Public images were served after their row expired (a replaced logo stayed up until the purge) and every logo was cached for a year as immutable, even for a partner that is not live yet. Fixed: 404 after `expires_at`; logos of partners that are not live are cached for `partners.brands.logo_cache_seconds` (3600) only (ADR-041 public images).
 - `partners.checks.dojah.base_url` let anyone who can edit settings send the Dojah secret key and the numbers being checked to any host. Fixed: `partners.checks.dojah.environment` (live or sandbox) mapped to Dojah's hosts in code, with a data migration. Termii's `messaging.sms.termii.base_url` has the same shape: Q20.
 - A partner could pass the apply form's duplicate and restricted-word checks with one name and then change its trading or legal name on the business details task. Fixed: `SaveBusinessField` re-runs both checks on a name change and sets the flags for the reviewer (never blocks).
+- The apply duplicate check named the business (and its state) behind any contact phone, confirmed or not, so a stranger could learn which business holds a number. Fixed: only confirmed contact phones match, and a match by phone alone is shown without a name or state ("This phone is already linked to a business on :brand. We'll ask its owner."); name and CAC matches are unchanged.
 <!-- end M4 close review -->
 
 ---

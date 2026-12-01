@@ -46,6 +46,7 @@ final readonly class ApplySession
                 'partner' => $partner->ulid,
                 'signal' => (string) $partner->getAttribute(DuplicateFinder::SIGNAL),
                 'score' => (float) $partner->getAttribute(DuplicateFinder::SCORE),
+                'named' => $partner->getAttribute(DuplicateFinder::NAMED) !== false,
             ])->values()->all(),
         ]);
     }
@@ -82,7 +83,7 @@ final readonly class ApplySession
     }
 
     /**
-     * @return list<array{partner: string, signal: string, score: float}>
+     * @return list<array{partner: string, signal: string, score: float, named: bool}>
      */
     public function matches(): array
     {
@@ -94,6 +95,7 @@ final readonly class ApplySession
                     'partner' => (string) ($match['partner'] ?? ''),
                     'signal' => (string) ($match['signal'] ?? ''),
                     'score' => (float) ($match['score'] ?? 0),
+                    'named' => ($match['named'] ?? false) === true || ($match['signal'] ?? '') === DuplicateFinder::NAME,
                 ];
             }
         }

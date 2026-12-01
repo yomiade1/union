@@ -521,6 +521,8 @@ The rest of the form labels, hints and errors, and the review screen copy, are i
 | `partners.duplicates.*` | We found a business that looks like yours. (several: We found businesses that look like yours.) · Join your team's account ("We'll ask the account owner to add you.") · This is a different business · Choose the business you work for |
 | `partners.duplicates.asked_title` | We've asked the account owner |
 | `partners.duplicates.asked_body` | We've asked the owner of :name to add you. We'll email you when they answer. |
+| `partners.duplicates.asked_body_unnamed` (M4 close review) | We've asked the owner of that business to add you. We'll email you when they answer. |
+| `partners.duplicates.phone_only` (M4 close review) | This phone is already linked to a business on :brand. We'll ask its owner. |
 | `partners.team_requests.*` | Team requests · Name, Email, Asked on, Status · Waiting, Expired · Add to team ("Add :name to your team", Role) · Decline ("Decline :name", "We'll email them to say you did not add them.", Note to them (optional)) · :name added. We emailed them how to sign in. · Request from :name declined · This request can no longer be answered. |
 | `partners.team_requests.empty` | No one has asked to join your team. |
 | `partners.mail.access_requested.*` | Someone asked to join :partner · :name (:email) asked to join your team at :partner. · See team requests |

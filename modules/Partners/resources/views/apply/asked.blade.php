@@ -7,6 +7,6 @@
 @section('content')
     <div class="stack s-sm">
         <h1 class="h1" tabindex="-1">{{ __('partners.duplicates.asked_title') }}</h1>
-        <p class="lead">{{ __('partners.duplicates.asked_body', ['name' => $name]) }}</p>
+        <p class="lead">{{ $name === null ? __('partners.duplicates.asked_body_unnamed') : __('partners.duplicates.asked_body', ['name' => $name]) }}</p>
     </div>
 @endsection

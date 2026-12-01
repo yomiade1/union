@@ -143,3 +143,21 @@ it('limits the posts with public-form', function () {
     $this->post('/partners/apply/different')->assertStatus(429);
     $this->post('/partners/apply/join', ['partner' => 'x'])->assertStatus(429);
 });
+
+it('names no business when only the phone matched, and still offers to join or carry on', function () {
+    $existing = $this->partner(['trading_name' => 'Ade Stores', 'state' => 'KN', 'contact_phone_e164' => '+2348034127756', 'contact_phone_hash' => PhoneNumber::parse('08034127756')->hash()]);
+    $this->post('/partners/apply', $this->partnerApplication())->assertRedirect('/partners/apply/check');
+
+    $this->get('/partners/apply/check')->assertOk()
+        ->assertSee('This phone is already linked to a business on '.brand('name').". We'll ask its owner.")
+        ->assertSee('value="'.$existing->ulid.'"', false)
+        ->assertSee("Join your team's account")
+        ->assertSee('This is a different business')
+        ->assertDontSee('Ade Stores')
+        ->assertDontSee('Kano');
+
+    $this->post('/partners/apply/join', ['partner' => $existing->ulid])->assertRedirect('/partners/apply/asked');
+    $this->get('/partners/apply/asked')->assertOk()
+        ->assertSee("We've asked the owner of that business to add you. We'll email you when they answer.")
+        ->assertDontSee('Ade Stores');
+});

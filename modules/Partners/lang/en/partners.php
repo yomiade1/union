@@ -130,6 +130,8 @@ return [
         'different' => 'This is a different business',
         'asked_title' => "We've asked the account owner",
         'asked_body' => "We've asked the owner of :name to add you. We'll email you when they answer.",
+        'asked_body_unnamed' => "We've asked the owner of that business to add you. We'll email you when they answer.",
+        'phone_only' => "This phone is already linked to a business on :brand. We'll ask its owner.",
         'errors' => [
             'partner' => 'Choose the business you work for',
         ],

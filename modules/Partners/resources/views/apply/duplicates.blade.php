@@ -1,6 +1,6 @@
 @extends('layouts.flow')
 
-{{-- The duplicate check (S4.07, PARTNERS §5 Stage 1). No prototype screen: built like "Find your union". Shows each partner's trading name and state only. Plain form posts: works without JavaScript. --}}
+{{-- The duplicate check (S4.07, PARTNERS §5 Stage 1). No prototype screen: built like "Find your union". Shows each partner's trading name and state only; a partner matched by phone alone has no name (M4 close review). Plain form posts: works without JavaScript. --}}
 @section('title', __('partners.duplicates.title', ['brand' => brand('name')]))
 @section('help', \Modules\Partners\Http\Controllers\Apply\DuplicateController::HELP_KEY)
 
@@ -22,7 +22,10 @@
                 <p class="err" id="partner-e"><x-ui.icon name="alert" size="sm" />{{ $partnerError }}</p>
             @endif
             @foreach ($partners as $partner)
-                <x-ui.option name="partner" :value="$partner->ulid" :title="$partner->trading_name" :meta="$states[$partner->ulid] ?? null"
+                @php $shown = $named[$partner->ulid] ?? false; @endphp
+                <x-ui.option name="partner" :value="$partner->ulid"
+                    :title="$shown ? $partner->trading_name : __('partners.duplicates.phone_only', ['brand' => brand('name')])"
+                    :meta="$shown ? ($states[$partner->ulid] ?? null) : null"
                     :id="$loop->first ? 'partner' : null" :checked="$partners->count() === 1">
                     <x-slot:lead><x-ui.tile icon="building" /></x-slot:lead>
                 </x-ui.option>

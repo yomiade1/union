@@ -22,7 +22,9 @@ use Modules\Partners\Support\DuplicateFinder;
 /**
  * The duplicate check (S4.07, PARTNERS §5 Stage 1). An application that looks
  * like an existing partner waits in ApplySession; the page offers those
- * partners by trading name and state only. "Join your team's account" asks
+ * partners by trading name and state only, and a partner matched by its
+ * confirmed contact phone alone without any name (M4 close review: the page
+ * must not tell a stranger which business holds a number). "Join your team's account" asks
  * the chosen partner's owners to add the person (no account is made, the
  * application is forgotten); "This is a different business" makes the partner
  * as S4.05, flagged for review.
@@ -31,7 +33,7 @@ final class DuplicateController
 {
     public const string HELP_KEY = 'partners.apply.duplicates';
 
-    /** Session key: the trading name shown on the asked page (flashed). */
+    /** Session key: the trading name shown on the asked page, or true for a phone-only match (flashed). */
     public const string ASKED = 'partners.apply_asked';
 
     public function show(ApplySession $session): View|RedirectResponse
@@ -42,8 +44,11 @@ final class DuplicateController
 
         $partners = $this->offered($session);
 
+        $named = $this->named($session);
+
         return view('partners::apply.duplicates', [
             'partners' => $partners,
+            'named' => $named,
             'states' => $partners->mapWithKeys(fn (Partner $partner): array => [$partner->ulid => NigerianStates::name($partner->state)])->all(),
         ]);
     }
@@ -66,9 +71,12 @@ final class DuplicateController
         }
 
         $requestAccess->handle($partner, $data->contactName, $data->email);
+        $named = $this->named($session);
         $session->forget();
 
-        return redirect()->route('partners.apply.asked')->with(self::ASKED, $partner->trading_name);
+        // A phone-only match is never named, here either.
+        return redirect()->route('partners.apply.asked')
+            ->with(self::ASKED, ($named[$partner->ulid] ?? false) ? $partner->trading_name : true);
     }
 
     public function different(Request $request, ApplySession $session, SubmitPartnerApplication $submit, FlagPartner $flag): RedirectResponse
@@ -101,11 +109,21 @@ final class DuplicateController
     public function asked(Request $request): View|RedirectResponse
     {
         $name = $request->session()->get(self::ASKED);
-        if (! is_string($name) || $name === '') {
+        if ($name !== true && (! is_string($name) || $name === '')) {
             return redirect()->route('partners.apply');
         }
 
-        return view('partners::apply.asked', ['name' => $name]);
+        return view('partners::apply.asked', ['name' => $name === true ? null : $name]);
+    }
+
+    /**
+     * Whether each offered partner may be shown by name (ulid => bool).
+     *
+     * @return array<string, bool>
+     */
+    private function named(ApplySession $session): array
+    {
+        return array_column($session->matches(), 'named', 'partner');
     }
 
     /**

@@ -109,3 +109,9 @@ it('finds partners with the same CAC number, except the one given', function () 
 
     expect(app(DuplicateFinder::class)->findByCac('RC1234567', $mine)->pluck('id')->all())->toBe([$other->id]);
 });
+
+it('matches a contact phone only once that partner has confirmed it', function () {
+    $this->partner(['trading_name' => 'Totally Different Stores', 'state' => 'KN', 'contact_phone_confirmed_at' => null, ...phoneOf('0803 412 7756')]);
+
+    expect(app(DuplicateFinder::class)->find(duplicateApplication()))->toHaveCount(0);
+});
