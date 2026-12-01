@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Modules\Core\Media\Media;
 use Modules\Partners\Concerns\BelongsToPartner;
 use Modules\Partners\Database\Factories\PartnerBrandFactory;
 
@@ -30,6 +31,7 @@ use Modules\Partners\Database\Factories\PartnerBrandFactory;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Partner|null $partner
+ * @property-read Media|null $logo
  */
 #[UseFactory(PartnerBrandFactory::class)]
 final class PartnerBrand extends Model
@@ -73,6 +75,16 @@ final class PartnerBrand extends Model
     public function partner(): BelongsTo
     {
         return $this->belongsTo(Partner::class);
+    }
+
+    /**
+     * The logo (S4.18): a public media row with 256 and 128 px variants.
+     *
+     * @return BelongsTo<Media, $this>
+     */
+    public function logo(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'logo_media_id');
     }
 
     /**

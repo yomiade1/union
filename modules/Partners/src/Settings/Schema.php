@@ -79,6 +79,11 @@ final class Schema implements SettingsSchema
                 ->rules(['min:1', 'max:36']),
             // Every partner portal user sets up an authenticator app before using the portal (S4.04, ADR-038).
             self::make('partners.portal.mfa_required', 'partners.portal')->type(SettingType::Boolean)->default(true),
+            // Brands (S4.18, PARTNERS §14 multi-brand): the most one partner may have, and the largest logo upload in MB.
+            self::make('partners.brands.max', 'partners.portal')->type(SettingType::Integer)->default(20)
+                ->rules(['min:1', 'max:200']),
+            self::make('partners.brands.logo_max_mb', 'partners.portal')->type(SettingType::Integer)->default(2)
+                ->rules(['min:1', 'max:10']),
         ];
     }
 

@@ -17,4 +17,7 @@ interface MediaPurpose
     public const string DATA_EXPORT = 'data_export';
 
     public const string PARTNER_DOCUMENT = 'partner_document';
+
+    /** Public: a partner brand's logo, 128 and 256 px WebP (S4.18, ADR-041). */
+    public const string BRAND_LOGO = 'brand_logo';
 }

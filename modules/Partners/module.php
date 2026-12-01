@@ -10,6 +10,7 @@ use Modules\Partners\Panels\Partner\Pages\Documents;
 use Modules\Partners\Panels\Partner\Pages\Home;
 use Modules\Partners\Panels\Partner\Pages\Task;
 use Modules\Partners\Panels\Partner\Pages\TeamRequests;
+use Modules\Partners\Panels\Partner\Resources\BrandResource;
 use Modules\Partners\PartnersServiceProvider;
 use Modules\Partners\Settings\Schema;
 use Modules\Partners\Support\PartnerTerms;
@@ -25,7 +26,7 @@ return [
     'routes' => ['web' => 'routes/web.php', 'partner' => 'routes/partner.php', 'admin' => 'routes/admin.php'],
     'panels' => [
         'admin' => [RequirementSetResource::class],
-        'partner' => [Home::class, Task::class, TeamRequests::class, Documents::class, BankAccountPage::class],
+        'partner' => [Home::class, Task::class, TeamRequests::class, Documents::class, BankAccountPage::class, BrandResource::class],
     ],
     'settings' => Schema::class,
     // Partner types and categories (PARTNERS §4, ADR-037): added by terms:sync, edited by owners in M10.
@@ -74,5 +75,6 @@ return [
     ],
     'help_keys' => ['partners.portal.home', 'partners.apply.form', 'partners.apply.not_eligible', 'partners.apply.confirm', 'partners.apply.duplicates', 'partners.portal.team_requests',
         'partners.admin.requirements', 'partners.admin.requirements.edit', 'partners.admin.requirements.history',
-        'partners.portal.checklist', 'partners.portal.task', 'partners.portal.documents', 'partners.portal.bank_account'],
+        'partners.portal.checklist', 'partners.portal.task', 'partners.portal.documents', 'partners.portal.bank_account',
+        'partners.portal.brands', 'partners.portal.brand_edit'],
 ];

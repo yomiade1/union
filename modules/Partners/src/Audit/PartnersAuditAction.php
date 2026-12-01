@@ -55,4 +55,12 @@ interface PartnersAuditAction extends AuditAction
     public const string BANK_ACCOUNT_SAVED = 'partners.bank_account.saved';
 
     public const string BANK_LETTER_UPLOADED = 'partners.bank_account.letter_uploaded';
+
+    public const string BRAND_SAVED = 'partners.brand.saved';
+
+    public const string BRAND_LOGO_CHANGED = 'partners.brand.logo_changed';
+
+    public const string BRAND_MADE_PRIMARY = 'partners.brand.made_primary';
+
+    public const string BRAND_DELETED = 'partners.brand.deleted';
 }

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Identity\Support\PanelTenants;
 use Modules\Partners\Checklist\Handlers\BankAccountTask;
+use Modules\Partners\Checklist\Handlers\BrandTask;
 use Modules\Partners\Checklist\Handlers\CheckTask;
 use Modules\Partners\Checklist\Handlers\DocumentTask;
 use Modules\Partners\Checklist\Handlers\FieldTask;
@@ -66,5 +67,6 @@ final class PartnersServiceProvider extends ServiceProvider
         $handlers->register(RequirementType::Document, new DocumentTask);
         $handlers->register(RequirementType::Check, new CheckTask);
         $handlers->register(RequirementType::BankAccount, new BankAccountTask);
+        $handlers->register(RequirementType::Brand, new BrandTask);
     }
 }

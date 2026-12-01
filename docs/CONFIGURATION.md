@@ -281,6 +281,8 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `partners.access_requests.expire_days` | 14 (1–60): days a request to join a partner's team waits for an owner before it expires | platform |
 | `partners.requirements.grace_days` | 30 (7–180): days a live partner has to meet a requirement added after it went live; the requirement does not block until then (ADR-039, used from S4.10) | platform |
 | `partners.portal.mfa_required` | true: every partner portal user sets up an authenticator app before using the portal (read on each request) | platform |
+| `partners.brands.max` | 20 (1–200): the most brands one partner can have (S4.18) | platform |
+| `partners.brands.logo_max_mb` | 2 (1–10): the largest brand logo upload, in MB (S4.18) | platform |
 | `programmes.payouts_enabled` | false | platform |
 | `partners.review_sla_days` | 2 (1–20): working days (Monday to Friday, Lagos) promised for a review; the due date is 17:00 on the last day. Replaces the planned `partners.review_sla_hours` (never built). Public holidays are not skipped until business hours arrive in M9 (S4.10) | platform |
 | `partners.documents.max_mb` | 10 (1–10): the largest partner document upload in MB; a requirement's own `max_mb` can only be lower. PHP accepts 12 MB (S4.12) | platform |

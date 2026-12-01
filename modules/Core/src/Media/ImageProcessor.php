@@ -25,6 +25,43 @@ final class ImageProcessor
      */
     public function process(string $path, int $maxEdge = 2000, int $minEdge = 300, int $maxPixels = 40_000_000, int $quality = 80): ProcessedImage
     {
+        $image = $this->scale($this->load($path, $minEdge, $maxPixels), $maxEdge);
+
+        return $this->encode($image, $quality);
+    }
+
+    /**
+     * A square WebP of $size px (S4.18, logos): the centre square of the photo, scaled to $size (never up).
+     *
+     * @throws UnreadableImage
+     */
+    public function square(string $path, int $size, int $minEdge = 128, int $maxPixels = 40_000_000, int $quality = 85): ProcessedImage
+    {
+        $image = $this->load($path, $minEdge, $maxPixels);
+        $width = imagesx($image);
+        $height = imagesy($image);
+        $edge = min($width, $height);
+        $target = max(1, min($size, $edge));
+
+        $square = imagecreatetruecolor($target, $target);
+        if (! $square instanceof GdImage) {
+            throw new UnreadableImage(UnreadableImage::UNREADABLE);
+        }
+        imagealphablending($square, false);
+        imagesavealpha($square, true);
+        imagefill($square, 0, 0, (int) imagecolorallocatealpha($square, 0, 0, 0, 127));
+        imagecopyresampled($square, $image, 0, 0, intdiv($width - $edge, 2), intdiv($height - $edge, 2), $target, $target, $edge, $edge);
+
+        return $this->encode($square, $quality);
+    }
+
+    /**
+     * Reads, checks and decodes the photo, applying a JPEG's orientation.
+     *
+     * @throws UnreadableImage
+     */
+    private function load(string $path, int $minEdge, int $maxPixels): GdImage
+    {
         if (! is_file($path)) {
             throw new UnreadableImage(UnreadableImage::UNREADABLE);
         }
@@ -58,8 +95,15 @@ final class ImageProcessor
         if (! imageistruecolor($image)) {
             imagepalettetotruecolor($image);
         }
-        $image = $this->scale($image, $maxEdge);
 
+        return $image;
+    }
+
+    /**
+     * @throws UnreadableImage
+     */
+    private function encode(GdImage $image, int $quality): ProcessedImage
+    {
         ob_start();
         $encoded = imagewebp($image, null, $quality);
         $bytes = (string) ob_get_clean();
