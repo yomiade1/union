@@ -72,7 +72,7 @@ Refunds above a limit (setting) and all payouts (partner, union revenue share, p
 | SSRF | Partner webhook URLs must be HTTPS, resolve to public IPs (private, loopback and link-local ranges blocked, checked again at send time), no redirects followed. |
 | Open redirects | Redirect targets checked against an allowlist of own hosts. |
 | Brute force and abuse | Rate limits per route group (sign-in, codes, checkout, code checks by cashiers, API), with lockouts and alerts. |
-| Enumeration | Same response for "phone not found" and "code sent". Rotating offer codes not guessable (TOTP from per member-offer secrets). |
+| Enumeration | Same response for "phone not found" and "code sent". The partner application answers an email that already has an account like a new one (same "Check your email and phone" page, nothing made, the address emailed instead; M4 close review), and the duplicate check never names a business matched by phone alone. Rotating offer codes not guessable (TOTP from per member-offer secrets). |
 | Fraud | Velocity limits on purchases, referrals (one reward per confirmed member, device and phone checks), redemptions (per member per day per offer). One review per redemption, moderated before it shows. Family member limits per member. Alerts for unusual patterns to the finance queue. |
 | Dependencies | `composer audit` and `npm audit` in CI, weekly dependency update PRs, lockfiles committed. |
 | Secrets | Only in Coolify environment variables. Integration credentials encrypted in the database with `APP_KEY`-derived keys. Key rotation documented (DEPLOYMENT.md §9). |

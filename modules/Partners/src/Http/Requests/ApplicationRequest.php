@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Partners\Http\Requests;
 
 use App\Support\Phone\Rules\PhoneNumberRule;
-use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -49,7 +48,7 @@ final class ApplicationRequest extends FormRequest
             'locations' => ['required', 'integer', 'min:1', 'max:'.self::LOCATIONS_MAX],
             'contact_name' => ['required', 'string', 'min:2', 'max:'.self::CONTACT_MAX],
             'phone' => ['required', 'string', new PhoneNumberRule],
-            'email' => ['required', 'string', 'email', 'max:'.self::EMAIL_MAX, $this->emailIsFree(...)],
+            'email' => ['required', 'string', 'email', 'max:'.self::EMAIL_MAX],
             'password' => ['required', 'string', Password::defaults()],
         ];
     }
@@ -92,19 +91,13 @@ final class ApplicationRequest extends FormRequest
     }
 
     /**
-     * @param  Closure(string): mixed  $fail
+     * The kind of account that already holds the email (closed accounts too), else null. Never a validation error:
+     * the controller answers a taken email like a new one (M4 close review, no account enumeration).
      */
-    private function emailIsFree(string $attribute, mixed $value, Closure $fail): void
+    public function emailHolder(): ?UserType
     {
-        $email = mb_strtolower(trim(is_string($value) ? $value : ''));
-        $type = User::withTrashed()->whereRaw('lower(email) = ?', [$email])->value('type');
+        $type = User::withTrashed()->whereRaw('lower(email) = ?', [$this->email()])->value('type');
 
-        if ($type === null) {
-            return;
-        }
-
-        $fail((string) __(($type === UserType::Partner || $type === UserType::Partner->value)
-            ? 'partners.apply.errors.email_taken'
-            : 'partners.errors.other_account_type'));
+        return $type instanceof UserType ? $type : (is_string($type) ? UserType::tryFrom($type) : null);
     }
 }

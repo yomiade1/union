@@ -86,18 +86,42 @@ it('needs a Nigerian mobile number', function (string $phone, string $message) {
     'nonsense' => ['12', 'Enter a phone number like 0803 412 7756'],
 ]);
 
-it('sends a partner who already has an account to sign in', function () {
-    User::factory()->create(['type' => UserType::Partner, 'email' => 'ngozi@greencross.example']);
+/**
+ * Applies and returns the page shown next (M4 close review: a taken email must look like a new one).
+ */
+function appliedPage(Tests\TestCase $test): string
+{
+    return (fn (): string => (string) $this->followingRedirects()->post('/partners/apply', $this->partnerApplication())
+        ->assertOk()->getContent())->call($test);
+}
 
-    $this->post('/partners/apply', $this->partnerApplication())
-        ->assertSessionHasErrors(['email' => 'You already have an account with this email. Sign in instead.']);
+it('answers a partner email that already has an account exactly like a new one, makes nothing and emails the owner', function () {
+    $existing = User::factory()->create(['type' => UserType::Partner, 'email' => 'ngozi@greencross.example']);
+    $this->fakeSms();
 
-    $this->followingRedirects()->from('/partners/apply')->post('/partners/apply', $this->partnerApplication())
-        ->assertSee('href="'.url('/partner/login').'"', false);
-    expect(Partner::query()->count())->toBe(0);
+    $html = appliedPage($this);
+
+    expect(Partner::query()->count())->toBe(0)
+        ->and(User::query()->count())->toBe(1)
+        ->and(auth()->check())->toBeFalse()
+        ->and($html)->toContain('Check your email and phone')
+        ->toContain('n****@greencross.example')
+        ->not->toContain('already')
+        ->not->toContain('Sign in instead');
+    $this->fakeSms()->assertSentTo('+2348034127756');
+    Notification::assertSentOnDemand(Modules\Partners\Notifications\PartnerApplyEmailInUse::class, function ($notice, array $channels, object $notifiable): bool {
+        $mail = $notice->toMail($notifiable);
+
+        return $notifiable->routes['mail'] === 'ngozi@greencross.example' && $notice->partnerAccount
+            && str_contains(implode(' ', $mail->introLines), 'already have a partner account') && $mail->actionUrl === url('/partner/login');
+    });
+    Notification::assertNotSentTo($existing, Modules\Identity\Notifications\EmailCodeNotice::class);
+
+    $this->post('/partners/confirm/email', ['code' => '123456'])->assertRedirect('/partners/confirm');
+    $this->get('/partners/confirm')->assertSee('That code is not right');
 });
 
-it('refuses an email another kind of account holds, closed accounts too', function (string $kind) {
+it('answers an email another kind of account holds like a new one, with a neutral email, closed accounts too', function (string $kind) {
     match ($kind) {
         'member' => User::factory()->member()->create(['email' => 'NGOZI@greencross.example']),
         'staff' => User::factory()->create(['type' => UserType::Staff, 'email' => 'ngozi@greencross.example']),
@@ -105,10 +129,25 @@ it('refuses an email another kind of account holds, closed accounts too', functi
         'closed staff' => User::factory()->create(['type' => UserType::Staff, 'email' => 'ngozi@greencross.example'])->delete(),
     };
 
-    $this->post('/partners/apply', $this->partnerApplication())
-        ->assertSessionHasErrors(['email' => 'This email is already used by another kind of account.']);
-    expect(Partner::query()->count())->toBe(0);
+    $html = appliedPage($this);
+
+    expect(Partner::query()->count())->toBe(0)
+        ->and($html)->toContain('Check your email and phone')->not->toContain('another kind of account');
+    Notification::assertSentOnDemand(Modules\Partners\Notifications\PartnerApplyEmailInUse::class,
+        fn ($notice, array $channels, object $notifiable): bool => ! $notice->partnerAccount
+            && str_contains(implode(' ', $notice->toMail($notifiable)->introLines), 'cannot be used to apply'));
 })->with(['member', 'staff', 'union', 'closed staff']);
+
+it('confirms the phone code on the stand-in page as for a real applicant, and never lets anyone in', function () {
+    User::factory()->create(['type' => UserType::Partner, 'email' => 'ngozi@greencross.example']);
+    appliedPage($this);
+    $sent = $this->fakeSms()->sent();
+    preg_match('/your code is (\d+)\./', end($sent)->text, $matches);
+
+    $this->post('/partners/confirm/phone', ['code' => $matches[1]])->assertRedirect('/partners/confirm');
+    $this->get('/partners/confirm')->assertOk()->assertSee('Phone confirmed');
+    expect(auth()->check())->toBeFalse();
+});
 
 it('stores nothing when the honeypot fails', function (array $overrides) {
     $this->post('/partners/apply', $this->partnerApplication($overrides))->assertRedirect('/partners/apply');

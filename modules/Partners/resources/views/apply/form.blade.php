@@ -49,9 +49,6 @@
         <x-ui.field id="email" :label="__('partners.apply.email')" :hint="__('partners.apply.email_hint')">
             <x-ui.input type="email" :value="old('email')" autocomplete="email" maxlength="254" required />
         </x-ui.field>
-        @if ($errors->first('email') === __('partners.apply.errors.email_taken'))
-            <p><a class="link" href="{{ $signInUrl }}">{{ __('partners.apply.signin_link') }}</a></p>
-        @endif
         <x-ui.field id="password" :label="__('partners.apply.password')" :hint="__('partners.apply.password_hint')">
             <x-ui.input type="password" autocomplete="new-password" required />
         </x-ui.field>

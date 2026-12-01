@@ -101,7 +101,6 @@ return [
             'contact_name_long' => 'Your name must be :max characters or fewer',
             'phone' => 'Enter a phone number like 0803 412 7756',
             'email' => 'Enter an email address like name@example.com',
-            'email_taken' => 'You already have an account with this email. Sign in instead.',
             'password' => 'Your password needs at least 10 characters',
             'password_mix' => 'Your password needs letters and numbers',
             'password_known' => 'This password has appeared in a data leak. Choose a different one.',
@@ -533,6 +532,13 @@ return [
         ],
     ],
     'mail' => [
+        'email_in_use' => [
+            'subject' => 'Someone used your email to apply as a partner on :brand',
+            'partner' => 'Someone used this email to apply as a partner on :brand. You already have a partner account with it, so we did not make another. Sign in to carry on.',
+            'other' => 'Someone used this email to apply as a partner on :brand. This email cannot be used to apply, so we did not make an account. To apply, use a different email.',
+            'sign_in' => 'Sign in',
+            'not_you' => 'If this was not you, you can ignore this email. Nothing has changed on your account.',
+        ],
         'invited_to_finish' => [
             'subject' => 'Finish setting up :business on :brand',
             'intro' => 'Our partner team has started your application. Check what we filled in, add the rest and sign the agreement yourself.',

@@ -14,17 +14,20 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\View\View;
 use Modules\Identity\Actions\CheckEmailCode;
+use Modules\Identity\Actions\CheckPhoneCode;
 use Modules\Identity\Actions\RequestSignInCode;
 use Modules\Identity\Actions\SendEmailCode;
 use Modules\Identity\Codes\CodeChannel;
 use Modules\Identity\Codes\CodeCheckFailed;
 use Modules\Identity\Codes\CodeFailure;
+use Modules\Identity\Codes\CodeRefusal;
 use Modules\Identity\Codes\CodeRequestRefused;
 use Modules\Identity\Enums\UserType;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\SignInMessages;
 use Modules\Partners\Actions\ConfirmContactPhone;
 use Modules\Partners\Models\Partner;
+use Modules\Partners\Support\ApplyStandIn;
 use Modules\Partners\Support\PartnerAccess;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -33,8 +36,10 @@ use Symfony\Component\HttpFoundation\Response;
  * email, and the contact phone of the partner it manages, each with a 6-digit
  * code. The first visit in a session sends whichever codes are missing, once
  * each. When both are confirmed the person goes to their partner's portal home.
- * Works without JavaScript. Guests go to the partner sign-in; other kinds of
- * account get 403.
+ * Works without JavaScript. Guests go to the partner sign-in, except after an
+ * application whose email already had an account (ApplyStandIn, M4 close
+ * review): they see the same page, the phone code works as usual and an email
+ * code is never right; nobody is signed in. Other kinds of account get 403.
  */
 final class ConfirmController implements HasMiddleware
 {
@@ -47,7 +52,7 @@ final class ConfirmController implements HasMiddleware
         return [new Middleware(static function (Request $request, Closure $next): Response {
             $user = $request->user();
             if (! $user instanceof User) {
-                return redirect()->guest(self::loginUrl());
+                return app(ApplyStandIn::class)->active() ? $next($request) : redirect()->guest(self::loginUrl());
             }
             abort_unless($user->type === UserType::Partner, 403);
 
@@ -55,8 +60,11 @@ final class ConfirmController implements HasMiddleware
         })];
     }
 
-    public function show(Request $request, SendEmailCode $sendEmail, RequestSignInCode $sendPhone): View|RedirectResponse
+    public function show(Request $request, SendEmailCode $sendEmail, RequestSignInCode $sendPhone, ApplyStandIn $standIn): View|RedirectResponse
     {
+        if ($request->user() === null) {
+            return $this->standInPage($request, $sendPhone, $standIn);
+        }
         $user = self::user($request);
         $partner = self::partnerToConfirm($user);
 
@@ -95,8 +103,15 @@ final class ConfirmController implements HasMiddleware
         ]);
     }
 
-    public function sendEmail(Request $request, SendEmailCode $sendEmail): RedirectResponse
+    public function sendEmail(Request $request, SendEmailCode $sendEmail, ApplyStandIn $standIn): RedirectResponse
     {
+        if ($request->user() === null) {
+            $wait = $standIn->emailWait(self::setting('identity.code_resend_seconds'));
+
+            return $wait > 0
+                ? redirect()->route('partners.confirm')->withErrors(['email_code' => SignInMessages::refusal(new CodeRequestRefused(CodeRefusal::ResendTooSoon, $wait))])
+                : redirect()->route('partners.confirm')->with('status', __('partners.confirm.sent_email'));
+        }
         $user = self::user($request);
         if ($user->email_verified_at !== null) {
             return redirect()->route('partners.confirm');
@@ -113,6 +128,10 @@ final class ConfirmController implements HasMiddleware
 
     public function checkEmail(Request $request, CheckEmailCode $check): RedirectResponse
     {
+        if ($request->user() === null) {
+            return redirect()->route('partners.confirm')->withErrors(['email_code' => (string) __(self::code($request) === ''
+                ? 'identity.codes.failed.no_code_email' : 'identity.codes.failed.wrong_email')]);
+        }
         $user = self::user($request);
         if ($user->email_verified_at === null) {
             try {
@@ -125,16 +144,20 @@ final class ConfirmController implements HasMiddleware
         return $this->next($user);
     }
 
-    public function sendPhone(Request $request, RequestSignInCode $sendPhone): RedirectResponse
+    public function sendPhone(Request $request, RequestSignInCode $sendPhone, ApplyStandIn $standIn): RedirectResponse
     {
-        $user = self::user($request);
-        $partner = self::partnerToConfirm($user);
-        if ($partner === null) {
+        if ($request->user() === null) {
+            $phone = $standIn->phoneConfirmed() ? null : $standIn->phone();
+        } else {
+            $partner = self::partnerToConfirm(self::user($request));
+            $phone = $partner === null ? null : PhoneNumber::fromE164($partner->contact_phone_e164);
+        }
+        if ($phone === null) {
             return redirect()->route('partners.confirm');
         }
 
         try {
-            $sendPhone->handle(PhoneNumber::fromE164($partner->contact_phone_e164), (string) $request->ip(), CodeChannel::Sms, app()->getLocale());
+            $sendPhone->handle($phone, (string) $request->ip(), CodeChannel::Sms, app()->getLocale());
         } catch (CodeRequestRefused $refused) {
             return redirect()->route('partners.confirm')->withErrors(['phone_code' => SignInMessages::refusal($refused)]);
         }
@@ -142,8 +165,21 @@ final class ConfirmController implements HasMiddleware
         return redirect()->route('partners.confirm')->with('status', __('partners.confirm.sent_phone'));
     }
 
-    public function checkPhone(Request $request, ConfirmContactPhone $confirm): RedirectResponse
+    public function checkPhone(Request $request, ConfirmContactPhone $confirm, CheckPhoneCode $checkPhone, ApplyStandIn $standIn): RedirectResponse
     {
+        if ($request->user() === null) {
+            $phone = $standIn->phone();
+            if ($phone !== null && ! $standIn->phoneConfirmed()) {
+                try {
+                    $checkPhone->handle($phone, self::code($request), (string) $request->ip());
+                    $standIn->confirmPhone();
+                } catch (CodeCheckFailed $failed) {
+                    return redirect()->route('partners.confirm')->withErrors(['phone_code' => SignInMessages::failure($failed)]);
+                }
+            }
+
+            return redirect()->route('partners.confirm');
+        }
         $user = self::user($request);
         $partner = self::partnerToConfirm($user);
         if ($partner !== null) {
@@ -155,6 +191,40 @@ final class ConfirmController implements HasMiddleware
         }
 
         return $this->next($user);
+    }
+
+    /**
+     * The page for an application whose email already had an account: the same as a new applicant's, nothing behind it.
+     */
+    private function standInPage(Request $request, RequestSignInCode $sendPhone, ApplyStandIn $standIn): View
+    {
+        $sendErrors = [];
+        $phone = $standIn->phone();
+        if ($phone !== null && ! $standIn->phoneConfirmed() && ! $request->session()->has(self::SENT.'phone')) {
+            $request->session()->put(self::SENT.'phone', true);
+            try {
+                $sendPhone->handle($phone, (string) $request->ip(), CodeChannel::Sms, app()->getLocale());
+            } catch (CodeRequestRefused $refused) {
+                $sendErrors['phone_code'] = SignInMessages::refusal($refused);
+            }
+        }
+
+        return view('partners::apply.confirm', [
+            'emailConfirmed' => false,
+            'maskedEmail' => $standIn->maskedEmail(),
+            'phonePartner' => $phone !== null ? true : null,
+            'phoneConfirmed' => $standIn->phoneConfirmed(),
+            'maskedPhone' => $phone?->masked(),
+            'sendErrors' => $sendErrors,
+            'length' => self::codeLength(),
+        ]);
+    }
+
+    private static function setting(string $key): int
+    {
+        $value = setting($key);
+
+        return is_int($value) ? $value : 0;
     }
 
     /** Back to the page while something is left, else the portal home. */

@@ -498,6 +498,7 @@ The rest of the form labels, hints and errors, and the review screen copy, are i
 | `partners.terms.partner_type.*` | Local business, Chain, National brand, Online only, Regulated business, Group buy supplier |
 | `partners.terms.partner_category.*` | Pharmacy, Groceries and food, Restaurants, Transport, Phone and data, Health insurance (HMO), Insurance, Schools and education, Clothing, Electronics, Banking, Lending, Betting, Alcohol, Other |
 | `partners.errors.other_account_type` | This email is already used by another kind of account. |
+| `partners.mail.email_in_use.*` (M4 close review: the apply form answers a taken email like a new one and emails the address instead) | Subject "Someone used your email to apply as a partner on :brand". Partner account: "Someone used this email to apply as a partner on :brand. You already have a partner account with it, so we did not make another. Sign in to carry on." [Sign in]. Other accounts: "… This email cannot be used to apply, so we did not make an account. To apply, use a different email." Both end "If this was not you, you can ignore this email. Nothing has changed on your account." |
 | `partners.home.title` | Home |
 | `partners.home.empty` | Your setup checklist will show here. |
 | `partners.portal.tenant_label` | Business |

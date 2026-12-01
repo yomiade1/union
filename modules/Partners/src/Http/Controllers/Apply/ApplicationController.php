@@ -11,14 +11,18 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\View\View;
 use Modules\Core\Taxonomy\Terms;
+use Modules\Identity\Enums\UserType;
 use Modules\Identity\Models\User;
 use Modules\Orgs\Support\NigerianStates;
 use Modules\Partners\Actions\SubmitPartnerApplication;
 use Modules\Partners\Data\ApplicationData;
 use Modules\Partners\Http\Requests\ApplicationRequest;
+use Modules\Partners\Notifications\PartnerApplyEmailInUse;
 use Modules\Partners\Support\ApplySession;
+use Modules\Partners\Support\ApplyStandIn;
 use Modules\Partners\Support\DuplicateFinder;
 use Modules\Partners\Support\RestrictedCategories;
 
@@ -48,7 +52,7 @@ final class ApplicationController
         ]);
     }
 
-    public function store(ApplicationRequest $request, Honeypot $honeypot, Terms $terms, SubmitPartnerApplication $submit, DuplicateFinder $finder, ApplySession $session): RedirectResponse
+    public function store(ApplicationRequest $request, Honeypot $honeypot, Terms $terms, SubmitPartnerApplication $submit, DuplicateFinder $finder, ApplySession $session, ApplyStandIn $standIn): RedirectResponse
     {
         $valid = $request->validated();
 
@@ -59,6 +63,18 @@ final class ApplicationController
         $category = (string) $valid['category'];
         if (RestrictedCategories::refuses($category)) {
             return redirect()->route('partners.apply.not_eligible', ['category' => $category]);
+        }
+
+        // An email that already has an account: make nothing, tell the address, and show the applicant the same page
+        // as a new one (M4 close review: the form must not say whose email it is).
+        $holder = $request->emailHolder();
+        if ($holder !== null) {
+            $phone = PhoneNumber::parse((string) $valid['phone']);
+            $session->forget();
+            $standIn->start($request->email(), $phone);
+            Notification::route('mail', $request->email())->notify(new PartnerApplyEmailInUse($holder === UserType::Partner));
+
+            return redirect()->route('partners.confirm');
         }
 
         $data = new ApplicationData(
@@ -95,6 +111,7 @@ final class ApplicationController
     {
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
+        $request->session()->forget(ApplyStandIn::KEY);
 
         return redirect()->route('partners.confirm');
     }
