@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Partners\Http\Controllers\Partner\AgreementController;
+use Modules\Partners\Http\Controllers\Partner\AgreementPdfController;
 use Modules\Partners\Http\Controllers\Partner\BankAccountController;
 use Modules\Partners\Http\Controllers\Partner\BrandLogoController;
 use Modules\Partners\Http\Controllers\Partner\DocumentController;
@@ -56,3 +58,13 @@ Route::post('/location-imports/{import}/discard', [LocationImportController::cla
 // The locations as a CSV attachment (S4.21).
 Route::get('/locations/export', LocationExportController::class)
     ->name('partners.locations.export');
+
+// Signing the partner agreement (S4.23): a plain form, so the address and browser come from the signing request.
+Route::post('/agreement/sign', [AgreementController::class, 'sign'])
+    ->middleware('throttle:web')
+    ->name('partners.agreements.sign');
+
+// The signed copy of the agreement (S4.23): signed URLs only, valid 5 minutes, always an attachment.
+Route::get('/agreement/copy/{acceptance}', [AgreementPdfController::class, 'show'])
+    ->middleware('signed')
+    ->name('partners.agreements.pdf');

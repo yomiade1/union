@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use Modules\Partners\Events\PartnerSubmitted;
 use Modules\Partners\Jobs\RemindExpiringDocuments;
+use Modules\Partners\Jobs\ResyncAgreementTasks;
 use Modules\Partners\Panels\Admin\Resources\AgreementResource;
 use Modules\Partners\Panels\Admin\Resources\RequirementSetResource;
+use Modules\Partners\Panels\Partner\Pages\AgreementPage;
 use Modules\Partners\Panels\Partner\Pages\BankAccountPage;
 use Modules\Partners\Panels\Partner\Pages\Documents;
 use Modules\Partners\Panels\Partner\Pages\Home;
@@ -29,7 +31,7 @@ return [
     'panels' => [
         'admin' => [RequirementSetResource::class, AgreementResource::class],
         'partner' => [Home::class, Task::class, TeamRequests::class, Documents::class, BankAccountPage::class, BrandResource::class,
-            LocationResource::class],
+            LocationResource::class, AgreementPage::class],
     ],
     'settings' => Schema::class,
     // Partner types and categories (PARTNERS §4, ADR-037): added by terms:sync, edited by owners in M10.
@@ -69,10 +71,14 @@ return [
         // Category security (ADR-043, THREAT-MODEL T12): every change of a partner's bank account.
         'partners.bank_account.changed',
         // A new partner agreement version is coming (S4.22).
-        'partners.agreement.updated'],
-    // Document expiry reminders and expiry (S4.13), before the working day starts in Lagos.
+        'partners.agreement.updated',
+        // The PDF copy of a signed partner agreement (S4.23).
+        'partners.agreement.signed'],
+    // Document expiry reminders and expiry (S4.13), before the working day starts in Lagos; agreement tasks (S4.23) just after midnight.
     'schedule' => [
         ['job' => RemindExpiringDocuments::class, 'cron' => '20 7 * * *', 'timezone' => 'Africa/Lagos'],
+        // Agreement tasks on the day a new version comes into force (S4.23).
+        ['job' => ResyncAgreementTasks::class, 'cron' => '20 0 * * *', 'timezone' => 'Africa/Lagos'],
     ],
     // A partner sent itself for review (S4.10); the review queue listens in M5.
     'events' => [
@@ -83,5 +89,5 @@ return [
         'partners.portal.checklist', 'partners.portal.task', 'partners.portal.documents', 'partners.portal.bank_account',
         'partners.portal.brands', 'partners.portal.brand_edit', 'partners.portal.locations', 'partners.portal.location_edit',
         'partners.portal.locations.import', 'partners.portal.locations.map', 'partners.portal.locations.preview',
-        'partners.admin.agreements', 'partners.admin.agreement_edit'],
+        'partners.admin.agreements', 'partners.admin.agreement_edit', 'partners.portal.agreement'],
 ];

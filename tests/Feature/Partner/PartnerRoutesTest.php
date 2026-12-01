@@ -60,7 +60,7 @@ it('does not load partner route files on the main site', function () {
         ->and(collect(app('router')->getRoutes()->getRoutes())->contains(fn (RoutingRoute $route): bool => $route->uri() === 'fixture-till'))->toBeFalse();
 });
 
-it('holds only the partner document, bank account, brand logo and location import and export routes as module routes in the partner panel', function () {
+it('holds only the partner document, bank account, brand logo, location import and export, and agreement routes as module routes in the partner panel', function () {
     $moduleRoutes = collect(app('router')->getRoutes()->getRoutes())
         ->filter(fn (RoutingRoute $route): bool => str_starts_with((string) $route->getName(), 'filament.partner.'))
         ->filter(fn (RoutingRoute $route): bool => collect($route->gatherMiddleware())->contains(fn ($m): bool => is_string($m) && str_starts_with($m, EnsureModuleEnabled::class)))
@@ -71,5 +71,6 @@ it('holds only the partner document, bank account, brand logo and location impor
     expect($moduleRoutes)->toEqualCanonicalizing(['filament.partner.partners.documents.store', 'filament.partner.partners.documents.show',
         'filament.partner.partners.bank.store', 'filament.partner.partners.bank.letter', 'filament.partner.partners.brands.logo',
         'filament.partner.partners.locations.import', 'filament.partner.partners.locations.import.map', 'filament.partner.partners.locations.import.save',
-        'filament.partner.partners.locations.import.discard', 'filament.partner.partners.locations.export']);
+        'filament.partner.partners.locations.import.discard', 'filament.partner.partners.locations.export',
+        'filament.partner.partners.agreements.sign', 'filament.partner.partners.agreements.pdf']);
 });

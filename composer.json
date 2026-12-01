@@ -6,9 +6,12 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "ext-dom": "*",
+        "ext-mbstring": "*",
         "ext-xmlreader": "*",
         "ext-zip": "*",
         "bacon/bacon-qr-code": "^3.1",
+        "dompdf/dompdf": "^3.1",
         "filament/filament": "^5.7.6",
         "laravel/framework": "^13.17",
         "laravel/horizon": "^5.52",

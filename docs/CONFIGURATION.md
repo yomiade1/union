@@ -81,7 +81,7 @@ How code uses it:
 | Message templates | `{{ brand.name }}`, `{{ brand.support_phone }}` and the other `brand.*` variables, available in every template |
 | Home screen app (PWA) | `/manifest.webmanifest` is a route that reads the brand and theme settings. Installed apps pick up a change the next time the phone checks the manifest. |
 | Emails and text messages | Sender name and the first word of each SMS come from `brand.name` at send time |
-| PDFs | Rendered at request time from brand settings. A PDF already made (a signed agreement, an issued invoice) keeps the name it was made with. |
+| PDFs | Rendered at request time from brand settings. A PDF already made (a signed agreement, an issued invoice) keeps the name it was made with. As built (M4 S4.23): the signed partner agreement copy is made once, right after signing, with `brand.name`, `brand.legal_name` and `brand.address` as they are then, and stored; it is never made again. |
 | Infrastructure | Database names, cache and cookie prefixes, queue names and image names are neutral (`app`). `APP_NAME` is a fallback that no person sees. |
 
 What a rename cannot do from inside the platform, and so the admin panel lists as a checklist when `brand.name` changes:

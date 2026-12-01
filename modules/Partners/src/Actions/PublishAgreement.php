@@ -14,6 +14,7 @@ use Modules\Identity\Models\User;
 use Modules\Partners\Agreements\Agreements;
 use Modules\Partners\Audit\PartnersAuditAction;
 use Modules\Partners\Jobs\NotifyAgreementUpdate;
+use Modules\Partners\Jobs\ResyncAgreementTasks;
 use Modules\Partners\Models\Agreement;
 
 /**
@@ -24,6 +25,8 @@ use Modules\Partners\Models\Agreement;
  * its owners are told after commit (NotifyAgreementUpdate); otherwise it may
  * start any time from now. A type with a published version needs an English
  * "what changed". Audit partners.agreement.published (agreement, version).
+ * After commit, ResyncAgreementTasks brings signers' agreement tasks up to
+ * date (the note asking for the new signature, S4.23).
  */
 final readonly class PublishAgreement
 {
@@ -69,6 +72,7 @@ final readonly class PublishAgreement
             ]);
 
             NotifyAgreementUpdate::dispatch($locked->id)->afterCommit();
+            ResyncAgreementTasks::dispatch($locked->type->value)->afterCommit();
 
             return $locked;
         });

@@ -23,4 +23,7 @@ interface MediaPurpose
 
     /** Private: a partner's location import file, kept 24 hours (S4.21). */
     public const string LOCATION_IMPORT = 'location_import';
+
+    /** Private: the PDF copy of a signed agreement (S4.23, ADR-042). Never expires and is never deleted. */
+    public const string AGREEMENT_COPY = 'agreement_copy';
 }
