@@ -61,7 +61,7 @@ final class WarnAndRemoveInactiveAccounts implements ShouldQueue
             ->selectSub($lastWarning, 'last_warned_at')
             ->where('type', UserType::Member)
             ->where('status', UserStatus::Active)
-            ->whereRaw('coalesce(last_seen_at, created_at) <= ?', [$now->subMonths($warnMonths)])
+            ->whereRaw('coalesce(last_seen_at, created_at) <= ?', [$now->subMonthsNoOverflow($warnMonths)])
             ->chunkById(self::CHUNK, function (Collection $users) use ($delete, $anonymise, $now, $deleteMonths, &$warned, &$removed): void {
                 foreach ($users as $user) {
                     /** @var User $user */
@@ -76,7 +76,7 @@ final class WarnAndRemoveInactiveAccounts implements ShouldQueue
                         continue;
                     }
 
-                    if ($since->lessThanOrEqualTo($now->subMonths($deleteMonths))
+                    if ($since->lessThanOrEqualTo($now->subMonthsNoOverflow($deleteMonths))
                         && $warning->lessThanOrEqualTo($now->subDays(self::WARNING_DAYS))) {
                         $delete->close($user, 'system', DeleteMemberAccount::REASON_INACTIVE);
                         $anonymise->handle($user);
