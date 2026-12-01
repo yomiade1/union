@@ -8,7 +8,7 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m4 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), all merged.
-State: clean, gate green (2120 tests). M4 in progress: S4.01 to S4.24 done, pre-close fixes in progress. Next: S4.25 (milestone close).
+State: clean, gate green (2120 tests). M4 in progress: S4.01 to S4.24 done, pre-close fixes done. Next: S4.25 (milestone close).
   M3 merged 2026-12-01 (hosted CI green at 269ddfd). M4 plan approved 2026-12-01 (ADR-037 to ADR-043 accepted).
   a732f9a fixed a month-end date bug in WarnAndRemoveInactiveAccounts (InactiveAccountsTest failed on the 1st of a month).
   Tags: none pushed (m1, m2, m3 not tagged); the owner asked to leave tagging for now.
@@ -318,6 +318,23 @@ M4 pre-close fixes (before S4.25):
     draft), as S4.24 and PARTNERS §14 say; PartnerPolicy::changes no longer lets any manage-holder change any partner's
     locations. SaveBrand::authorise still uses PartnerPolicy::changes (staff with partners.partners.manage on any partner):
     not narrowed here; flagged for the close review.
+  Targets: theme.css ends with one panel-wide 44 px block for every panel (admin, union, partner): side nav links and group
+    buttons, top bar brand link, icon buttons, user and tenant menu triggers, theme switcher, buttons, inputs, native selects,
+    table search, breadcrumbs, link actions (also 44 wide), table row links and sort buttons, pagination, tabs, dropdown items,
+    the focused skip link, checkbox-list and single-checkbox label rows, FilePond's Browse; toggles, filter-badge remove
+    buttons and table row/page checkboxes keep their drawn size with a 44 px ::after hit area (real clicks 12 px outside the
+    16 px table checkbox toggle it). The S4.18/S4.19 partner-panel, S4.13 documents, S4.11 checklist duplicates and the
+    S4.22/S4.24 .fi-resource-partners* rules are gone. Walk (scratchpad/walkpc/walk.cjs, local `app` DB; sweep, bola.walk211,
+    partner.walk): every sidebar page of the three panels plus partner view/create, organisation edit, role edit, location
+    edit/create, brand edit and a task page, at 1280 and 360, light and dark (180 views), plus the user menus, the
+    organisation Pause modal, the staff roles modal, the tenant menu and the holiday modal: every visible focusable element
+    (checkboxes by label or hit area) 44 px or more after the fix (before: 40 px nav links, 36 px icon buttons and inputs,
+    20 px sort buttons and links, 16 px table checkboxes); no CSP violations, console errors, 5xx or horizontal scroll; one h1
+    each; keyboard order skip link, brand, top bar, nav, content with visible rings. ThemeContrastTest passes.
+  First sign-in order (no change): the plan matches what is built. An applicant is sent from apply to /partners/confirm
+    (outside the panel, S4.06), then the panel asks for the authenticator app (S4.25 smoke order: confirm email and phone,
+    then set up the app). An assisted owner signs in at /partner/login, so the panel's MFA set-up comes first and the
+    tenant middleware then asks for the phone (S4.24: "signs in (MFA), confirms the phone").
 M4 notes (plan):
   Must-have S4.01–S4.16, S4.18, S4.19, S4.22–S4.25; can-follow S4.17 (bank account), S4.20 and S4.21 (readers to Core,
     bulk location import). The partner portal shell moved up to S4.04 (apply lands people in it).
