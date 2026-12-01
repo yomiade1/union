@@ -1055,7 +1055,7 @@ Not planned yet. Each gets its table here when its plan is written.
 
 | Date | Trigger | Result | Notes |
 |---|---|---|---|
-| 2026-12-01 | pull request (M4) | pending | Not run yet: the pull request from the M4 branch is opened after S4.25. |
+| 2026-12-01 | pull request #6 (M4), run 46647167949 at c03e6f4 | red (secrets) | terms and assets green. secrets: gitleaks flagged the fake applicant password in tests/Concerns/PartnerApplications.php (commit 38c253e, a test fixture, not a secret); added to .gitleaksignore (history is never rewritten). php and image: see the next run. |
 | 2026-11-30 | pull request #5 (M3), run at 269ddfd | green | All five jobs green first time: php (1450 tests, composer audit), assets, secrets, terms, image (Alpine with exif, under 300 MB, Trivy clean). |
 | 2026-11-29 | pull request #4 (M2), run at e2c61cb | red | First real hosted run. php: package:discover booted as production with no .env (fixed 16833f0). assets: Filament theme CSS needs vendor/ (fixed d99488c). secrets: gitleaks flagged a fake test API key (fixed d99488c, .gitleaksignore). terms: green. image: built, 685 MB against 300 MB (Debian base about 520 MB). |
 | 2026-11-29 | pull request #4 (M2), run at af3fb47 | red (image only) | php (gate, 834 tests, composer audit), assets, secrets, terms green. image still 685 MB; layer sizes recorded in ADR-029. |
