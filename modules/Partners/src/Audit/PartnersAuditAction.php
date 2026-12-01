@@ -31,4 +31,10 @@ interface PartnersAuditAction extends AuditAction
     public const string REQUIREMENT_SAVED = 'partners.requirement.saved';
 
     public const string REQUIREMENT_RETIRED = 'partners.requirement.retired';
+
+    public const string REQUIREMENT_STATUS_CHANGED = 'partners.requirement.status_changed';
+
+    public const string REQUIREMENT_EARLY_REVIEW = 'partners.requirement.early_review';
+
+    public const string PARTNER_SUBMITTED = 'partners.partner.submitted';
 }

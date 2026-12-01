@@ -40,6 +40,7 @@ final readonly class SubmitPartnerApplication
         private Audit $audit,
         private AddPartnerUser $addPartnerUser,
         private FlagPartner $flagPartner,
+        private SyncPartnerRequirements $syncRequirements,
     ) {}
 
     /**
@@ -84,6 +85,9 @@ final readonly class SubmitPartnerApplication
             ])->save();
 
             $this->addPartnerUser->handle(AddPartnerUser::SYSTEM, $partner, $user, PartnerRoles::find(PartnerRoles::OWNER));
+
+            // The setup checklist rows (S4.10).
+            $this->syncRequirements->handle($partner);
 
             if (RestrictedCategories::flagsName($data->businessName)) {
                 $this->flagPartner->handle($partner, PartnerFlag::RestrictedWords);

@@ -33,6 +33,7 @@ return [
         'partners_duplicates_min_similarity' => 'How close a business name must be to an existing partner to ask if it is the same business (30 to 95)',
         'partners_access_requests_expire_days' => 'Days a request to join a team waits for an answer',
         'partners_requirements_grace_days' => 'Days a live partner has to meet a new requirement',
+        'partners_review_sla_days' => 'Working days we promise for a review (Monday to Friday; public holidays are not skipped yet)',
     ],
     'apply' => [
         'title' => 'Offer deals to union members',
@@ -269,6 +270,20 @@ return [
             ],
         ],
     ],
+    'requirement_status' => [
+        'missing' => 'To do',
+        'submitted' => 'Sent',
+        'passed' => 'Done',
+        'failed' => 'Needs changes',
+        'expired' => 'Expired',
+        'waived' => 'Not needed',
+    ],
+    'review' => [
+        'blocking' => '{1} Finish this task first: :tasks.|[2,*] Finish these :count tasks first: :tasks.',
+        'not_editable' => 'Your application has already been sent. You can change it again if we ask for changes.',
+        'early_not_sent' => 'Send this task first, then ask for an early review.',
+        'submitted' => "{1} Thanks. We'll review your application within :days working day.|[2,*] Thanks. We'll review your application within :days working days.",
+    ],
     'team_requests' => [
         'title' => 'Team requests',
         'name' => 'Name',
@@ -290,6 +305,14 @@ return [
         'empty' => 'No one has asked to join your team.',
     ],
     'mail' => [
+        'requirement_added' => [
+            'subject' => 'Something new is needed for :partner',
+            'intro' => 'To keep :partner live, we now need:',
+            'due' => 'Please add it in the partner portal by :date.',
+        ],
+        'submitted' => [
+            'subject' => ':partner: application sent for review',
+        ],
         'access_requested' => [
             'subject' => 'Someone asked to join :partner',
             'intro' => ':name (:email) asked to join your team at :partner.',

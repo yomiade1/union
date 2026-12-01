@@ -8,6 +8,7 @@ use ArrayObject;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Identity\Support\PanelTenants;
+use Modules\Partners\Checklist\TaskHandlers;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerBrand;
 use Modules\Partners\Models\PartnerLocation;
@@ -28,6 +29,8 @@ final class PartnersServiceProvider extends ServiceProvider
     {
         // One per request or job: the partner portal sets it, PartnerScope reads it (ADR-037).
         $this->app->scoped(PartnerContext::class);
+        // Checklist task handlers per requirement type, registered by the slices that build task pages.
+        $this->app->singleton(TaskHandlers::class);
 
         // What PartnerAccess has read in this request or job (ADR-038).
         $this->app->scoped(PartnerAccess::MEMO, fn (): ArrayObject => new ArrayObject);

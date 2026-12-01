@@ -17,6 +17,7 @@ use Modules\Orgs\Support\NigerianStates;
 use Modules\Partners\Audit\PartnersAuditAction;
 use Modules\Partners\Data\RequirementSetData;
 use Modules\Partners\Enums\PartnerTier;
+use Modules\Partners\Jobs\ResyncRequirementSet;
 use Modules\Partners\Models\RequirementSet;
 
 /**
@@ -24,7 +25,7 @@ use Modules\Partners\Models\RequirementSet;
  * partners.requirements.manage. The name is unique; applies_to holds partner
  * type and category slugs, tier values and state codes (each list empty for
  * any). Every save bumps the version (a new set starts at 1) and records a
- * revision, in one transaction. S4.10 adds the resync of partners.
+ * revision, in one transaction; then partners are resynced (ResyncRequirementSet, S4.10).
  */
 final readonly class SaveRequirementSet
 {
@@ -49,7 +50,7 @@ final readonly class SaveRequirementSet
 
         $appliesTo = $this->validate($set, $data);
 
-        return $this->db->transaction(function () use ($actor, $set, $data, $appliesTo): RequirementSet {
+        $saved = $this->db->transaction(function () use ($actor, $set, $data, $appliesTo): RequirementSet {
             $set ??= new RequirementSet;
             $isNew = ! $set->exists;
             $set->forceFill([
@@ -72,6 +73,10 @@ final readonly class SaveRequirementSet
 
             return $set;
         });
+
+        ResyncRequirementSet::dispatch($saved->id)->afterCommit();
+
+        return $saved;
     }
 
     /**

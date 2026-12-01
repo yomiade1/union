@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Partners\Events\PartnerSubmitted;
 use Modules\Partners\Panels\Admin\Resources\RequirementSetResource;
 use Modules\Partners\Panels\Partner\Pages\Home;
 use Modules\Partners\Panels\Partner\Pages\TeamRequests;
@@ -55,7 +56,12 @@ return [
         'partners.bank.manage',
         'partners.team.manage',
     ],
-    'notifications' => ['partners.application.received', 'partners.access.requested', 'partners.access.declined', 'partners.user.invited'],
+    'notifications' => ['partners.application.received', 'partners.access.requested', 'partners.access.declined', 'partners.user.invited',
+        'partners.requirement.added', 'partners.application.submitted'],
+    // A partner sent itself for review (S4.10); the review queue listens in M5.
+    'events' => [
+        PartnerSubmitted::class => [],
+    ],
     'help_keys' => ['partners.portal.home', 'partners.apply.form', 'partners.apply.not_eligible', 'partners.apply.confirm', 'partners.apply.duplicates', 'partners.portal.team_requests',
         'partners.admin.requirements', 'partners.admin.requirements.edit', 'partners.admin.requirements.history'],
 ];

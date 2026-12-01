@@ -41,12 +41,17 @@ use Modules\Orgs\Enums\OrganisationStatus;
 use Modules\Orgs\Enums\OrganisationType;
 use Modules\Orgs\Models\Organisation;
 use Modules\Orgs\Models\OrgUser;
+use Modules\Partners\Checklist\TaskHandler;
+use Modules\Partners\Checklist\TaskHandlers;
 use Modules\Partners\Database\Factories\PartnerFactory;
+use Modules\Partners\Enums\RequirementType;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerBrand;
+use Modules\Partners\Models\PartnerRequirement;
 use Modules\Partners\Models\PartnerUser;
 use Modules\Partners\Models\Requirement;
 use Modules\Partners\Models\RequirementSet;
+use Modules\Partners\Requirements\ResolvedRequirement;
 use Modules\Partners\Support\PartnerRoles;
 use Spatie\Permission\Models\Role;
 use Tests\Concerns\OrgScopeAssertions;
@@ -336,6 +341,28 @@ abstract class TestCase extends BaseTestCase
         }
 
         return $set->refresh();
+    }
+
+    /**
+     * Registers a checklist task handler for each of $types (every type when null) whose URL is
+     * /tasks/{key}, so tasks get a URL and can block before the real handlers exist (S4.10).
+     *
+     * @param  list<RequirementType>|null  $types
+     */
+    protected function handleEveryTask(?array $types = null): void
+    {
+        $handler = new class implements TaskHandler
+        {
+            public function url(Partner $partner, ResolvedRequirement $requirement): string
+            {
+                return '/tasks/'.$requirement->key;
+            }
+
+            public function refresh(Partner $partner, PartnerRequirement $row): void {}
+        };
+        foreach ($types ?? RequirementType::cases() as $type) {
+            $this->app->make(TaskHandlers::class)->register($type, $handler);
+        }
     }
 
     /**

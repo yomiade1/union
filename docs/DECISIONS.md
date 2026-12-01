@@ -265,6 +265,8 @@ Consequences: One place to change what partners provide, with history; owners ca
 
 As built (S4.08): sets, requirements and revisions as decided; matching runs in one SQL query (jsonb `@>` with `jsonb_build_array`, the partner's term slugs read by subquery). When several matching sets hold the same key, the row of the highest-priority set (then the lowest set id) wins. Rules are refused when they hold a key the type does not know. The default sets also get their first revision (version 1) in the data migration.
 
+As built (S4.10): as planned. `partner_requirements` holds one row per partner and key; `SyncPartnerRequirements` adds rows, flips `applies` and never changes a status; `ResyncRequirementSet` (bulk, unique per set until it starts) runs after every set change for partners the set matches or that hold one of its rows. Task handlers register per type in the `TaskHandlers` singleton; a type with no handler does not block. Review due dates are working days at 17:00 Lagos (`WorkingDays`).
+
 ## ADR-040 Identity-check driver contract, Dojah first
 Status: accepted (M4 plan)
 Context: PTR-03 and INTEGRATIONS §6: CAC lookup, TIN and bank account name match through providers, NIN only where a set asks for it, and a fallback to upload when a check cannot run. Tests never touch the network; the gate must pass with no credentials. INTEGRATIONS lists Dojah, Prembly, Youverify and Smile ID for business checks and the payment provider for account names.

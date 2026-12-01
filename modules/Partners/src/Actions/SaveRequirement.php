@@ -15,6 +15,7 @@ use Modules\Core\Audit\Audit;
 use Modules\Identity\Models\User;
 use Modules\Partners\Audit\PartnersAuditAction;
 use Modules\Partners\Data\RequirementData;
+use Modules\Partners\Jobs\ResyncRequirementSet;
 use Modules\Partners\Models\Requirement;
 use Modules\Partners\Models\RequirementSet;
 use Modules\Partners\Requirements\RequirementRules;
@@ -57,7 +58,7 @@ final readonly class SaveRequirement
         $this->validate($set, $requirement, $data);
         $rules = RequirementRules::validate($data->type, $data->rules);
 
-        return $this->db->transaction(function () use ($actor, $set, $requirement, $data, $rules): Requirement {
+        $saved = $this->db->transaction(function () use ($actor, $set, $requirement, $data, $rules): Requirement {
             $locked = RequirementSet::query()->whereKey($set->id)->lockForUpdate()->firstOrFail();
 
             $requirement ??= (new Requirement)->forceFill([
@@ -95,6 +96,10 @@ final readonly class SaveRequirement
 
             return $requirement;
         });
+
+        ResyncRequirementSet::dispatch($set->id)->afterCommit();
+
+        return $saved;
     }
 
     /**

@@ -40,6 +40,10 @@ final class Schema implements SettingsSchema
             // Days a live partner has to meet a requirement added after it went live (S4.08, ADR-039).
             self::make('partners.requirements.grace_days', 'partners.requirements')->type(SettingType::Integer)->default(30)
                 ->rules(['min:7', 'max:180']),
+            // Working days (Monday to Friday, Lagos) promised for a review (S4.10). Public holidays are not skipped
+            // until business hours arrive with the helpdesk (M9).
+            self::make('partners.review_sla_days', 'partners.requirements')->type(SettingType::Integer)->default(2)
+                ->rules(['min:1', 'max:20']),
             // Every partner portal user sets up an authenticator app before using the portal (S4.04, ADR-038).
             self::make('partners.portal.mfa_required', 'partners.portal')->type(SettingType::Boolean)->default(true),
         ];

@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 use Modules\Core\Audit\Audit;
 use Modules\Identity\Models\User;
 use Modules\Partners\Audit\PartnersAuditAction;
+use Modules\Partners\Jobs\ResyncRequirementSet;
 use Modules\Partners\Models\Requirement;
 use Modules\Partners\Models\RequirementSet;
 
@@ -54,5 +55,7 @@ final readonly class RetireRequirement
                 'requirement' => $locked->key,
             ]);
         });
+
+        ResyncRequirementSet::dispatch($requirement->requirement_set_id)->afterCommit();
     }
 }
