@@ -8,22 +8,28 @@ use App\Support\Phone\PhoneNumber;
 use App\Support\Security\Honeypot;
 use Filament\Facades\Filament;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 use Modules\Core\Taxonomy\Terms;
+use Modules\Identity\Models\User;
 use Modules\Orgs\Support\NigerianStates;
 use Modules\Partners\Actions\SubmitPartnerApplication;
 use Modules\Partners\Data\ApplicationData;
 use Modules\Partners\Http\Requests\ApplicationRequest;
+use Modules\Partners\Support\ApplySession;
+use Modules\Partners\Support\DuplicateFinder;
 use Modules\Partners\Support\RestrictedCategories;
 
 /**
  * The public partner application (S4.05, PTR-01): one short plain form that
  * works without JavaScript. Order on a post: validation, the Honeypot (a
  * failure shows the form again and stores nothing), a restricted category
- * (the not-eligible page, nothing stored), then the account and draft partner;
- * the person is signed in and sent to confirm their email and phone.
+ * (the not-eligible page, nothing stored), a likely existing partner (the
+ * duplicate check, S4.07: the application waits in ApplySession), then the
+ * account and draft partner; the person is signed in and sent to confirm their
+ * email and phone.
  */
 final class ApplicationController
 {
@@ -42,7 +48,7 @@ final class ApplicationController
         ]);
     }
 
-    public function store(ApplicationRequest $request, Honeypot $honeypot, Terms $terms, SubmitPartnerApplication $submit): RedirectResponse
+    public function store(ApplicationRequest $request, Honeypot $honeypot, Terms $terms, SubmitPartnerApplication $submit, DuplicateFinder $finder, ApplySession $session): RedirectResponse
     {
         $valid = $request->validated();
 
@@ -55,9 +61,7 @@ final class ApplicationController
             return redirect()->route('partners.apply.not_eligible', ['category' => $category]);
         }
 
-        // S4.07 adds the duplicate check here.
-
-        [$user] = $submit->handle(new ApplicationData(
+        $data = new ApplicationData(
             businessName: trim((string) $valid['business_name']),
             type: $terms->findOrFail('partner_type', (string) $valid['type']),
             category: $terms->findOrFail('partner_category', $category),
@@ -69,8 +73,26 @@ final class ApplicationController
             passwordHash: Hash::make((string) $valid['password']),
             locale: app()->getLocale(),
             ip: (string) $request->ip(),
-        ));
+        );
 
+        // A likely existing partner: ask before making another (S4.07).
+        $matches = $finder->find($data);
+        if ($matches->isNotEmpty()) {
+            $session->put($data, $matches);
+
+            return redirect()->route('partners.apply.duplicates');
+        }
+
+        [$user] = $submit->handle($data);
+
+        return self::signIn($request, $user);
+    }
+
+    /**
+     * Signs the new partner account in and sends it to confirm its email and phone.
+     */
+    public static function signIn(Request $request, User $user): RedirectResponse
+    {
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 

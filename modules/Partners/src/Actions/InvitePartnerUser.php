@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Partners\Actions;
+
+use App\Support\Security\Mask;
+use Filament\Facades\Filament;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\ConnectionInterface;
+use Illuminate\Validation\ValidationException;
+use Modules\Core\Audit\Audit;
+use Modules\Identity\Actions\InviteStaff;
+use Modules\Identity\Enums\UserStatus;
+use Modules\Identity\Enums\UserType;
+use Modules\Identity\Models\User;
+use Modules\Partners\Audit\PartnersAuditAction;
+use Modules\Partners\Models\Partner;
+use Modules\Partners\Notifications\PartnerUserInvited;
+use Spatie\Permission\Models\Role;
+
+/**
+ * Adds someone to a partner's team by email (S4.07, S4.24), like InviteOrgAdmin:
+ * a partner account with that email gets the role; a new email gets an invited
+ * partner account and a signed link to set a password
+ * (identity.invitation.valid_hours); an email of another kind of account is
+ * refused. AddPartnerUser checks the actor's rights.
+ */
+final readonly class InvitePartnerUser
+{
+    public function __construct(
+        private ConnectionInterface $db,
+        private Audit $audit,
+        private AddPartnerUser $addPartnerUser,
+    ) {}
+
+    /**
+     * @throws AuthorizationException
+     * @throws ValidationException when the email belongs to another kind of account
+     */
+    public function handle(User|string $actor, Partner $partner, string $name, string $email, Role $role): User
+    {
+        $email = mb_strtolower(trim($email));
+        $existing = User::withTrashed()->where('email', $email)->first();
+        if ($existing !== null && ($existing->type !== UserType::Partner || $existing->trashed())) {
+            throw ValidationException::withMessages(['email' => __('partners.errors.other_account_type')]);
+        }
+
+        $user = $this->db->transaction(function () use ($actor, $partner, $name, $email, $role, $existing): User {
+            $user = $existing;
+            if ($user === null) {
+                $user = new User;
+                $user->forceFill([
+                    'type' => UserType::Partner,
+                    'status' => UserStatus::Invited,
+                    'name' => trim($name),
+                    'email' => $email,
+                ])->save();
+            }
+
+            $this->addPartnerUser->handle($actor, $partner, $user, $role);
+
+            $this->audit->by($actor)->record(PartnersAuditAction::PARTNER_USER_INVITED, $partner, after: [
+                'email' => Mask::email($email),
+                'new_account' => $existing === null,
+            ], meta: [
+                'role' => $role->name,
+                'user' => $user->ulid,
+            ]);
+
+            return $user;
+        });
+
+        $user->notify((new PartnerUserInvited(
+            $partner->trading_name,
+            Filament::getPanel('partner')?->getLoginUrl() ?? url('/partner/login'),
+            $user->status === UserStatus::Invited ? InviteStaff::url($user) : null,
+        ))->afterCommit());
+
+        return $user;
+    }
+}

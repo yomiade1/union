@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Modules\Partners\Panels\Partner\Pages\Home;
+use Modules\Partners\Panels\Partner\Pages\TeamRequests;
 use Modules\Partners\PartnersServiceProvider;
 use Modules\Partners\Settings\Schema;
 use Modules\Partners\Support\PartnerTerms;
@@ -17,7 +18,7 @@ return [
     'providers' => [PartnersServiceProvider::class],
     'routes' => ['web' => 'routes/web.php', 'partner' => 'routes/partner.php'],
     'panels' => [
-        'partner' => [Home::class],
+        'partner' => [Home::class, TeamRequests::class],
     ],
     'settings' => Schema::class,
     // Partner types and categories (PARTNERS §4, ADR-037): added by terms:sync, edited by owners in M10.
@@ -52,6 +53,6 @@ return [
         'partners.bank.manage',
         'partners.team.manage',
     ],
-    'notifications' => ['partners.application.received'],
-    'help_keys' => ['partners.portal.home', 'partners.apply.form', 'partners.apply.not_eligible', 'partners.apply.confirm'],
+    'notifications' => ['partners.application.received', 'partners.access.requested', 'partners.access.declined', 'partners.user.invited'],
+    'help_keys' => ['partners.portal.home', 'partners.apply.form', 'partners.apply.not_eligible', 'partners.apply.confirm', 'partners.apply.duplicates', 'partners.portal.team_requests'],
 ];

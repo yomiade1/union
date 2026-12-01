@@ -517,6 +517,15 @@ The rest of the form labels, hints and errors, and the review screen copy, are i
 | `identity.codes.failed.no_code_email`, `.wrong_email` | We do not have a code for this email. Send a new code. · That code is not right. Check the email and try again. |
 | `identity.codes.refused.daily_cap_email` | You've asked for a lot of codes today. Try again tomorrow, or contact us. |
 | `partners.mail.received.*` | New partner application: :name · :name (:type, :state) has applied to offer deals. |
+| `partners.duplicates.title` | Is your business already on :brand? |
+| `partners.duplicates.*` | We found a business that looks like yours. (several: We found businesses that look like yours.) · Join your team's account ("We'll ask the account owner to add you.") · This is a different business · Choose the business you work for |
+| `partners.duplicates.asked_title` | We've asked the account owner |
+| `partners.duplicates.asked_body` | We've asked the owner of :name to add you. We'll email you when they answer. |
+| `partners.team_requests.*` | Team requests · Name, Email, Asked on, Status · Waiting, Expired · Add to team ("Add :name to your team", Role) · Decline ("Decline :name", "We'll email them to say you did not add them.", Note to them (optional)) · :name added. We emailed them how to sign in. · Request from :name declined · This request can no longer be answered. |
+| `partners.team_requests.empty` | No one has asked to join your team. |
+| `partners.mail.access_requested.*` | Someone asked to join :partner · :name (:email) asked to join your team at :partner. · See team requests |
+| `partners.mail.access_declined.*` | Your request to join :partner · The owner of :partner did not add you to their team. · Their note: :note · If you think this is a mistake, contact the business directly. |
+| `partners.mail.invited.*` | You have been added to :partner · You can now use the partner portal for :partner. · Set your password · Sign in to the partner portal · After that, sign in at :url |
 | `partners.checklist.title` | Get ready to go live |
 | `partners.checklist.progress` | :done of :total done |
 | `partners.checklist.save_note` | Your progress is saved. You can come back at any time. |

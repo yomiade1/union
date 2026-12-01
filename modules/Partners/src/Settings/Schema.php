@@ -30,6 +30,13 @@ final class Schema implements SettingsSchema
             // Words that flag a business name for review (restricted_words); never refused.
             self::make('partners.apply.restricted_words', 'partners.apply')->type(SettingType::List)
                 ->default(['bet', 'casino', 'loan shark'])->itemRules(['min:2', 'max:40']),
+            // How close a business name must be to an existing partner's in the same state to offer "Join your
+            // team's account" (S4.07): the pg_trgm similarity in hundredths.
+            self::make('partners.duplicates.min_similarity', 'partners.apply')->type(SettingType::Integer)->default(60)
+                ->rules(['min:30', 'max:95']),
+            // Days a request to join a partner's team waits for an owner before it expires (S4.07).
+            self::make('partners.access_requests.expire_days', 'partners.apply')->type(SettingType::Integer)->default(14)
+                ->rules(['min:1', 'max:60']),
             // Every partner portal user sets up an authenticator app before using the portal (S4.04, ADR-038).
             self::make('partners.portal.mfa_required', 'partners.portal')->type(SettingType::Boolean)->default(true),
         ];

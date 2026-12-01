@@ -19,4 +19,10 @@ interface PartnersAuditAction extends AuditAction
     public const string PARTNER_APPLIED = 'partners.partner.applied';
 
     public const string PARTNER_PHONE_CONFIRMED = 'partners.partner.phone_confirmed';
+
+    public const string PARTNER_USER_INVITED = 'partners.partner_user.invited';
+
+    public const string ACCESS_REQUEST_APPROVED = 'partners.access_request.approved';
+
+    public const string ACCESS_REQUEST_DECLINED = 'partners.access_request.declined';
 }

@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Partners\Support;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Modules\Partners\Data\ApplicationData;
+use Modules\Partners\Enums\PartnerStatus;
+use Modules\Partners\Models\Partner;
+use Modules\Partners\Scopes\PartnerScope;
+
+/**
+ * Finds partners an application may duplicate (S4.07, PARTNERS §5 Stage 1):
+ * the same contact phone in any state, or a business name at least
+ * partners.duplicates.min_similarity (pg_trgm, in hundredths) like the
+ * application's in the same state. Offboarded and deleted partners are left
+ * out. Every value goes in as a binding. Partner scope is lifted: the point is
+ * to see other partners.
+ */
+final class DuplicateFinder
+{
+    /** Attribute set on each result: which signal matched (PHONE or NAME). */
+    public const string SIGNAL = 'duplicate_signal';
+
+    /** Attribute set on each result: the name similarity, 0 to 1. */
+    public const string SCORE = 'duplicate_score';
+
+    public const string PHONE = 'phone';
+
+    public const string NAME = 'name';
+
+    public const int MAX = 3;
+
+    /**
+     * At most three partners, phone matches first, then by similarity.
+     *
+     * @return Collection<int, Partner>
+     */
+    public function find(ApplicationData $data): Collection
+    {
+        $phoneHash = $data->phone->hash();
+        $name = $data->businessName;
+        $threshold = ((int) setting('partners.duplicates.min_similarity')) / 100;
+
+        $found = $this->open()
+            ->select('partners.*')
+            ->selectRaw('similarity(lower(trading_name), lower(?)) as '.self::SCORE, [$name])
+            ->selectRaw('(contact_phone_hash = ?) as phone_match', [$phoneHash])
+            ->where(function (Builder $query) use ($phoneHash, $name, $threshold, $data): void {
+                $query->where('contact_phone_hash', $phoneHash)
+                    ->orWhere(function (Builder $query) use ($name, $threshold, $data): void {
+                        $query->where('state', $data->state)
+                            ->whereRaw('similarity(lower(trading_name), lower(?)) >= ?', [$name, $threshold]);
+                    });
+            })
+            ->orderByDesc('phone_match')
+            ->orderByDesc(self::SCORE)
+            ->orderBy('id')
+            ->limit(self::MAX)
+            ->get();
+
+        return $found->each(function (Partner $partner): void {
+            $partner->setAttribute(self::SIGNAL, (bool) $partner->getAttribute('phone_match') ? self::PHONE : self::NAME);
+            $partner->setAttribute(self::SCORE, round((float) $partner->getAttribute(self::SCORE), 2));
+            $partner->offsetUnset('phone_match');
+        });
+    }
+
+    /**
+     * Other partners with the same CAC number (S4.16).
+     *
+     * @return Collection<int, Partner>
+     */
+    public function findByCac(string $cacNo, Partner $except): Collection
+    {
+        return $this->open()
+            ->where('cac_no', $cacNo)
+            ->whereKeyNot($except->id)
+            ->orderBy('id')
+            ->limit(self::MAX)
+            ->get();
+    }
+
+    /**
+     * @return Builder<Partner>
+     */
+    private function open(): Builder
+    {
+        return Partner::query()->withoutGlobalScope(PartnerScope::class)
+            ->where('status', '!=', PartnerStatus::Offboarded->value);
+    }
+}
