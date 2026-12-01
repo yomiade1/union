@@ -78,15 +78,20 @@ it('leaves optional and not-yet-due tasks out of the blocking list', function ()
 });
 
 it('gives a task with no handler no URL, and it does not block', function () {
-    $this->handleEveryTask([Modules\Partners\Enums\RequirementType::Field]);
+    // Every default type has a handler since S4.19: a fresh registry without one (locations) stands in for a type
+    // whose task page is not built yet.
+    $this->app->instance(Modules\Partners\Checklist\TaskHandlers::class, new Modules\Partners\Checklist\TaskHandlers);
+    $this->handleEveryTask(array_values(array_filter(
+        Modules\Partners\Enums\RequirementType::cases(),
+        fn ($type) => $type !== Modules\Partners\Enums\RequirementType::Locations,
+    )));
     $partner = checklistPartner();
 
     $checklist = Checklist::for($partner);
     $locations = collect($checklist->groups)->flatMap(fn ($g) => $g->tasks)->firstWhere('key', 'locations');
 
-    // Check tasks have their own handler since S4.16 and brand since S4.18, so they block; locations has none until S4.19.
     expect($locations->url)->toBeNull()
-        ->and(array_map(fn ($t) => $t->key, $checklist->blockingLeft()))->toBe(['business_details', 'owner', 'tax_number', 'cac', 'brand']);
+        ->and(array_map(fn ($t) => $t->key, $checklist->blockingLeft()))->toBe(['business_details', 'owner', 'tax_number', 'cac', 'brand', 'agreement']);
 });
 
 it('cannot be sent once the partner is no longer editable', function () {

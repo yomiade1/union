@@ -63,4 +63,10 @@ interface PartnersAuditAction extends AuditAction
     public const string BRAND_MADE_PRIMARY = 'partners.brand.made_primary';
 
     public const string BRAND_DELETED = 'partners.brand.deleted';
+
+    public const string LOCATION_SAVED = 'partners.location.saved';
+
+    public const string LOCATION_CLOSED = 'partners.location.closed';
+
+    public const string LOCATION_HOLIDAY_SAVED = 'partners.location.holiday_saved';
 }

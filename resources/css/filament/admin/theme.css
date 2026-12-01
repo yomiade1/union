@@ -221,3 +221,5 @@
 .fi-panel-partner .fi-main .fi-input-wrp input.fi-input, .fi-panel-partner .fi-main select.fi-select-input { min-height: 2.75rem; }
 .fi-panel-partner .fi-breadcrumbs a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .fi-panel-partner .fi-main .fi-ta-cell > a, .fi-panel-partner .fi-main .fi-ta-col > a { min-height: 2.75rem; }
+/* Link-style actions (row actions such as "Mark as closed", the filters' Reset) reach 44 px too (S4.19). */
+.fi-panel-partner .fi-main .fi-link { display: inline-flex; align-items: center; min-height: 2.75rem; }

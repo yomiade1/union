@@ -13,6 +13,7 @@ use Modules\Partners\Checklist\Handlers\BrandTask;
 use Modules\Partners\Checklist\Handlers\CheckTask;
 use Modules\Partners\Checklist\Handlers\DocumentTask;
 use Modules\Partners\Checklist\Handlers\FieldTask;
+use Modules\Partners\Checklist\Handlers\LocationsTask;
 use Modules\Partners\Checklist\Handlers\QuestionTask;
 use Modules\Partners\Checklist\Handlers\TrainingTask;
 use Modules\Partners\Checklist\TaskHandlers;
@@ -68,5 +69,6 @@ final class PartnersServiceProvider extends ServiceProvider
         $handlers->register(RequirementType::Check, new CheckTask);
         $handlers->register(RequirementType::BankAccount, new BankAccountTask);
         $handlers->register(RequirementType::Brand, new BrandTask);
+        $handlers->register(RequirementType::Locations, new LocationsTask);
     }
 }
