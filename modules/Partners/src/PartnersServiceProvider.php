@@ -8,6 +8,7 @@ use ArrayObject;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Identity\Support\PanelTenants;
+use Modules\Partners\Checklist\Handlers\CheckTask;
 use Modules\Partners\Checklist\Handlers\DocumentTask;
 use Modules\Partners\Checklist\Handlers\FieldTask;
 use Modules\Partners\Checklist\Handlers\QuestionTask;
@@ -62,5 +63,6 @@ final class PartnersServiceProvider extends ServiceProvider
         $handlers->register(RequirementType::Question, new QuestionTask);
         $handlers->register(RequirementType::Training, new TrainingTask);
         $handlers->register(RequirementType::Document, new DocumentTask);
+        $handlers->register(RequirementType::Check, new CheckTask);
     }
 }

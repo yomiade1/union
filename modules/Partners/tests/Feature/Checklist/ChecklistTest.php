@@ -82,10 +82,11 @@ it('gives a task with no handler no URL, and it does not block', function () {
     $partner = checklistPartner();
 
     $checklist = Checklist::for($partner);
-    $cac = collect($checklist->groups)->flatMap(fn ($g) => $g->tasks)->firstWhere('key', 'cac');
+    $brand = collect($checklist->groups)->flatMap(fn ($g) => $g->tasks)->firstWhere('key', 'brand');
 
-    expect($cac->url)->toBeNull()
-        ->and(array_map(fn ($t) => $t->key, $checklist->blockingLeft()))->toBe(['business_details', 'owner']);
+    // Check tasks have their own handler since S4.16, so they block; brand has none until S4.18.
+    expect($brand->url)->toBeNull()
+        ->and(array_map(fn ($t) => $t->key, $checklist->blockingLeft()))->toBe(['business_details', 'owner', 'tax_number', 'cac']);
 });
 
 it('cannot be sent once the partner is no longer editable', function () {

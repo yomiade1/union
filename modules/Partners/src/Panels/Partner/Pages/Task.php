@@ -25,25 +25,40 @@ use LogicException;
 use Modules\Core\Media\Media;
 use Modules\Identity\Models\User;
 use Modules\Partners\Actions\AcknowledgeTraining;
+use Modules\Partners\Actions\CheckIdentityNumber;
+use Modules\Partners\Actions\CheckTaxNumber;
+use Modules\Partners\Actions\ConfirmCacLookup;
+use Modules\Partners\Actions\LookUpCac;
 use Modules\Partners\Actions\SaveBusinessField;
 use Modules\Partners\Actions\SaveRequirementAnswer;
+use Modules\Partners\Actions\SwitchToUpload;
 use Modules\Partners\Actions\UploadPartnerDocument;
+use Modules\Partners\Checks\CheckStatus;
+use Modules\Partners\Data\CacCorrection;
+use Modules\Partners\Enums\CacType;
+use Modules\Partners\Enums\CheckType;
 use Modules\Partners\Enums\PartnerField;
+use Modules\Partners\Enums\RequirementStatus;
 use Modules\Partners\Enums\RequirementType;
 use Modules\Partners\Http\Controllers\Partner\DocumentController;
 use Modules\Partners\Models\Partner;
+use Modules\Partners\Models\PartnerCheck;
 use Modules\Partners\Models\PartnerRequirement;
 use Modules\Partners\Requirements\RequirementResolver;
 use Modules\Partners\Requirements\ResolvedRequirement;
 use Modules\Partners\Support\DocumentFile;
 use Modules\Partners\Support\PartnerAccess;
+use Modules\Partners\Support\TaxNumber;
+use Throwable;
 
 /**
  * One setup checklist task (S4.11, PTR-01) at /partner/{ulid}/tasks/{key}:
  * field, question and training tasks, where every input saves when the person
  * leaves it (live on blur) and Save saves them all, so a partner can stop and
  * carry on from any device; and document tasks (S4.12), a native multipart
- * form posted to DocumentController (no Livewire upload, ADR-033). 404 unless the key is an applying task of the current
+ * form posted to DocumentController (no Livewire upload, ADR-033); and check
+ * tasks (S4.16): CAC lookup with confirm or correct, tax number and NIN
+ * checks, and the upload form once a check falls back. 404 unless the key is an applying task of the current
  * partner with a page here; read-only once the partner is not editable. Needs
  * partners.business.manage at the partner.
  *
@@ -54,8 +69,11 @@ final class Task extends Page
     /** Marks the screen for the help system (rendered by SharedPanelSetup). */
     public const string HELP_KEY = 'partners.portal.task';
 
-    /** Task types with a page here; documents, checks and the rest add theirs in later slices. */
-    public const array TYPES = [RequirementType::Field, RequirementType::Question, RequirementType::Training, RequirementType::Document];
+    /** Task types with a page here; brands, locations and the rest add theirs in later slices. */
+    public const array TYPES = [RequirementType::Field, RequirementType::Question, RequirementType::Training, RequirementType::Document, RequirementType::Check];
+
+    /** Check tasks with a page here (rules.check); bank accounts have their own task type (S4.17). */
+    public const array CHECKS = [CheckType::Cac, CheckType::Tin, CheckType::Nin];
 
     protected static ?string $slug = 'tasks/{key}';
 
@@ -74,6 +92,26 @@ final class Task extends Page
 
     /** Read out by the polite status region after a save. */
     public string $announcement = '';
+
+    /** CAC task (S4.16): the registration type and number typed. */
+    public string $cacType = 'rc';
+
+    public string $cacNumber = '';
+
+    /** CAC task: whether the correction inputs are open, and their values. */
+    public bool $correcting = false;
+
+    public string $correctLegalName = '';
+
+    public string $correctAddress = '';
+
+    public string $correctRegisteredOn = '';
+
+    /** Tax number task: the number typed (never filled from the partner: it is shown masked). */
+    public string $tin = '';
+
+    /** NIN task: the number typed, cleared after the check (never kept). */
+    public string $nin = '';
 
     /** @var array{requirement: ResolvedRequirement, row: PartnerRequirement}|null */
     private ?array $resolved = null;
@@ -97,8 +135,14 @@ final class Task extends Page
     public function mount(string $key): void
     {
         $this->key = $key;
-        // A document task has no Livewire form: filling one would clear the upload errors flashed by DocumentController.
-        if ($this->requirement()->type !== RequirementType::Document) {
+        // Document and check tasks have no Filament form: filling one would clear the upload errors flashed by
+        // DocumentController (a check task in fallback shows the upload form).
+        $type = $this->requirement()->type;
+        if ($type === RequirementType::Check) {
+            $partner = $this->partner();
+            $this->cacType = $partner->cac_type->value ?? CacType::Rc->value;
+            $this->cacNumber = $partner->cac_no ?? '';
+        } elseif ($type !== RequirementType::Document) {
             $this->form->fill($this->initialState());
         }
     }
@@ -184,9 +228,220 @@ final class Task extends Page
             'editable' => $this->editable(),
             'fixed' => $fixed,
             'trainingUrl' => $requirement->type === RequirementType::Training && is_string($url) ? $url : null,
-            'document' => $requirement->type === RequirementType::Document ? $this->documentData($requirement, $partner) : null,
+            'document' => $requirement->type === RequirementType::Document || ($requirement->type === RequirementType::Check && $this->row()->fallback)
+                ? $this->documentData($requirement, $partner) : null,
+            'check' => $requirement->type === RequirementType::Check ? $this->checkData($requirement, $partner) : null,
             'backUrl' => Home::getUrl(panel: 'partner', tenant: $partner),
         ];
+    }
+
+    /**
+     * Looks up the CAC number typed (S4.16).
+     */
+    public function lookUp(): void
+    {
+        $type = CacType::tryFrom($this->cacType) ?? CacType::Rc;
+        $this->correcting = false;
+        $this->checkAction(['number' => 'cacNumber'], function () use ($type): void {
+            app(LookUpCac::class)->handle($this->actor(), $this->partner(), $type, $this->cacNumber);
+        });
+        $this->cacNumber = $this->partner()->cac_no ?? $this->cacNumber;
+    }
+
+    /**
+     * "This is right": saves what the lookup found.
+     */
+    public function confirmLookup(): void
+    {
+        $check = $this->currentCheck();
+        if ($check === null) {
+            return;
+        }
+        if ($this->checkAction([], fn () => app(ConfirmCacLookup::class)->handle($this->actor(), $this->row(), $check, null))) {
+            Notification::make()->success()->title(__('partners.cac.confirmed'))->send();
+        }
+    }
+
+    /**
+     * "Something is wrong": opens the correction inputs, filled with what the lookup found.
+     */
+    public function startCorrection(): void
+    {
+        $check = $this->currentCheck();
+        if ($check === null) {
+            return;
+        }
+        $found = ConfirmCacLookup::found($check);
+        $this->correctLegalName = $found['legal_name'] ?? '';
+        $this->correctAddress = $found['address'] ?? '';
+        $this->correctRegisteredOn = $found['registered_on'] ?? '';
+        $this->correcting = true;
+    }
+
+    public function cancelCorrection(): void
+    {
+        $this->correcting = false;
+        $this->resetErrorBag();
+    }
+
+    /**
+     * Saves the corrected details (flags the partner for review).
+     */
+    public function confirmCorrection(): void
+    {
+        $check = $this->currentCheck();
+        if ($check === null) {
+            return;
+        }
+        try {
+            $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->correctRegisteredOn) === 1
+                ? CarbonImmutable::createFromFormat('!Y-m-d', $this->correctRegisteredOn) : null;
+        } catch (Throwable) {
+            $date = null;
+        }
+        $correction = new CacCorrection($this->correctLegalName, $this->correctAddress, $date instanceof CarbonImmutable ? $date : null);
+        $map = ['legal_name' => 'correctLegalName', 'address' => 'correctAddress', 'registered_on' => 'correctRegisteredOn'];
+        if ($this->checkAction($map, fn () => app(ConfirmCacLookup::class)->handle($this->actor(), $this->row(), $check, $correction))) {
+            $this->correcting = false;
+            Notification::make()->success()->title(__('partners.cac.confirmed'))->send();
+        }
+    }
+
+    /**
+     * Checks the tax number typed (S4.16).
+     */
+    public function checkTin(): void
+    {
+        if ($this->checkAction(['tin' => 'tin'], fn () => app(CheckTaxNumber::class)->handle($this->actor(), $this->row(), $this->tin))) {
+            $this->tin = '';
+        }
+    }
+
+    /**
+     * Checks the NIN typed; the number is not kept (S4.16).
+     */
+    public function checkNin(): void
+    {
+        $this->checkAction(['nin' => 'nin'], fn () => app(CheckIdentityNumber::class)->handle($this->actor(), $this->row(), $this->nin));
+        $this->nin = '';
+    }
+
+    /**
+     * "Upload your certificate instead".
+     */
+    public function useUpload(): void
+    {
+        if (! $this->editable() || $this->requirement()->type !== RequirementType::Check) {
+            return;
+        }
+        app(SwitchToUpload::class)->handle($this->row(), 'chosen');
+        $this->resolved = null;
+    }
+
+    /**
+     * Runs a check task action, showing a refusal on the input it names ($map: action key => property).
+     *
+     * @param  array<string, string>  $map
+     * @param  Closure(): mixed  $action
+     */
+    private function checkAction(array $map, Closure $action): bool
+    {
+        $this->resetErrorBag();
+        if (! $this->editable()) {
+            Notification::make()->danger()->title(__('partners.task.read_only'))->send();
+
+            return false;
+        }
+
+        try {
+            $action();
+        } catch (AuthorizationException) {
+            abort(403);
+        } catch (LogicException) {
+            Notification::make()->danger()->title(__('partners.task.read_only'))->send();
+
+            return false;
+        } catch (ValidationException $e) {
+            foreach ($e->errors() as $key => $messages) {
+                $this->addError($map[$key] ?? $key, (string) ($messages[0] ?? ''));
+            }
+
+            return false;
+        } finally {
+            // The actions save a fresh copy of the partner: reload the tenant so the page shows what they saved.
+            $this->partner()->refresh();
+            $this->resolved = null;
+        }
+
+        return true;
+    }
+
+    /**
+     * The check linked to this task, when there is one.
+     */
+    private function currentCheck(): ?PartnerCheck
+    {
+        $id = $this->row()->check_id;
+
+        return $id === null ? null : PartnerCheck::query()->whereKey($id)->where('partner_id', $this->partner()->id)->first();
+    }
+
+    private static function checkTypeOf(ResolvedRequirement $requirement): ?CheckType
+    {
+        $type = CheckType::tryFrom((string) ($requirement->rules['check'] ?? ''));
+
+        return in_array($type, self::CHECKS, true) ? $type : null;
+    }
+
+    /**
+     * What a check task page shows (S4.16).
+     *
+     * @return array<string, mixed>
+     */
+    private function checkData(ResolvedRequirement $requirement, Partner $partner): array
+    {
+        $row = $this->row();
+        $check = $this->currentCheck();
+        $type = self::checkTypeOf($requirement);
+        $found = $check !== null && $check->status === CheckStatus::Found;
+
+        $data = [
+            'kind' => $type?->value,
+            'note' => $row->note,
+            'fallback' => $row->fallback,
+            'done' => $row->status->isDone(),
+            'canUpload' => $this->editable() && ! $row->fallback,
+        ];
+
+        if ($type === CheckType::Cac) {
+            $values = $found ? ConfirmCacLookup::found($check) : null;
+            $data += [
+                'types' => array_map(fn (CacType $t): array => ['value' => $t->value, 'label' => $t->label()], CacType::cases()),
+                'awaiting' => $found && $row->status === RequirementStatus::Missing,
+                'found' => $values === null ? null : [
+                    'legal_name' => $values['legal_name'],
+                    'address' => $values['address'],
+                    'registered_on' => $values['registered_on'] === null ? null : CarbonImmutable::parse($values['registered_on'])->format('j M Y'),
+                    'directors' => array_map(fn (array $d): string => $d['name'].' ('.__('partners.cac.roles.'.$d['role']).')', ConfirmCacLookup::directors($check)),
+                ],
+                'onFile' => $row->status->isDone() && $partner->cac_no !== null ? $partner->cac_no : null,
+            ];
+        } elseif ($type === CheckType::Tin) {
+            $result = null;
+            if ($found && $check->type === CheckType::Tin) {
+                [$pass, $review] = CheckTaxNumber::thresholds();
+                $score = $check->name_score ?? 0;
+                $result = $score >= $pass ? 'match' : ($score >= $review ? 'close' : 'no_match');
+            }
+            $data += [
+                'needsLegalName' => blank($partner->legal_name),
+                'legalNameUrl' => $this->taskUrlFor('business_details'),
+                'onFile' => is_string($partner->tin) && $partner->tin !== '' ? TaxNumber::mask($partner->tin) : null,
+                'result' => $result,
+            ];
+        }
+
+        return $data;
     }
 
     /**
@@ -438,7 +693,8 @@ final class Task extends Page
         abort_unless($row instanceof PartnerRequirement, 404);
 
         foreach (app(RequirementResolver::class)->for($partner) as $requirement) {
-            if ($requirement->key === $this->key && in_array($requirement->type, self::TYPES, true)) {
+            if ($requirement->key === $this->key && in_array($requirement->type, self::TYPES, true)
+                && ($requirement->type !== RequirementType::Check || self::checkTypeOf($requirement) !== null)) {
                 return $this->resolved = ['requirement' => $requirement, 'row' => $row];
             }
         }

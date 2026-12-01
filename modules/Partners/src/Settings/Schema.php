@@ -74,6 +74,9 @@ final class Schema implements SettingsSchema
             self::make('partners.checks.dojah.base_url', 'partners.checks')->type(SettingType::Url)->default('https://api.dojah.io'),
             self::make('partners.checks.dojah.app_id', 'partners.checks')->type(SettingType::String)->rules(['max:100']),
             self::make('partners.checks.dojah.secret_key', 'partners.checks')->type(SettingType::Secret),
+            // A CAC registration younger than this many months flags the partner `new_business` for review (S4.16).
+            self::make('partners.flags.new_business_months', 'partners.checks')->type(SettingType::Integer)->default(6)
+                ->rules(['min:1', 'max:36']),
             // Every partner portal user sets up an authenticator app before using the portal (S4.04, ADR-038).
             self::make('partners.portal.mfa_required', 'partners.portal')->type(SettingType::Boolean)->default(true),
         ];

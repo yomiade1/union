@@ -36,7 +36,20 @@
             </p>
         @endif
 
-        @if ($document !== null)
+        @if ($check !== null)
+            @if ($check['note'] !== null)
+                <div role="status">
+                    <x-filament::callout :color="$check['fallback'] ? 'info' : 'warning'" :heading="$check['note']" />
+                </div>
+            @endif
+            @if ($document !== null)
+                <section class="grid gap-4" aria-labelledby="upload-title">
+                    <h2 id="upload-title" class="text-base font-semibold text-gray-950 dark:text-white">{{ __('partners.checks.upload_title') }}</h2>
+                    @include('partners::panels.partner.tasks.document', ['document' => $document])
+                </section>
+            @endif
+            @include('partners::panels.partner.tasks.'.$check['kind'], ['check' => $check])
+        @elseif ($document !== null)
             @include('partners::panels.partner.tasks.document', ['document' => $document])
         @else
             <form wire:submit="save" class="grid gap-6">

@@ -75,7 +75,7 @@ it('keeps Send for review unavailable with the reason and the needed tasks named
     $this->asPartnerUser($partner);
 
     $html = (string) $this->get(homeUrl($partner))->assertOk()
-        ->assertSee('2 tasks are still needed: Business details, Business owner or director.')
+        ->assertSee('4 tasks are still needed: Business details, Business owner or director, Tax number (TIN), CAC registration.')
         ->assertSee('You can send once every needed task is done. We review within 2 working days.')
         ->getContent();
     expect($html)->toMatch('/<button[^>]*aria-disabled="true"[^>]*aria-describedby="send-why"|<button[^>]*aria-describedby="send-why"[^>]*aria-disabled="true"/');
@@ -93,6 +93,8 @@ it('blocks sending while a needed field, question or training task is undone, wi
     $this->asPartnerUser($partner);
     homeRow($partner, 'business_details', ['status' => RequirementStatus::Submitted]);
     homeRow($partner, 'owner', ['status' => RequirementStatus::Submitted]);
+    homeRow($partner, 'tax_number', ['status' => RequirementStatus::Passed]);
+    homeRow($partner, 'cac', ['status' => RequirementStatus::Submitted]);
 
     Livewire::test(Home::class)->call('submit')->assertHasErrors(['checklist']);
     expect($partner->refresh()->status)->toBe(PartnerStatus::Draft);
@@ -110,6 +112,8 @@ it('sends for review once every needed task is done, then shows the review card 
     $partner = homePartner();
     homeRow($partner, 'business_details', ['status' => RequirementStatus::Submitted]);
     homeRow($partner, 'owner', ['status' => RequirementStatus::Submitted]);
+    homeRow($partner, 'tax_number', ['status' => RequirementStatus::Passed]);
+    homeRow($partner, 'cac', ['status' => RequirementStatus::Submitted]);
     $this->asPartnerUser($partner);
 
     $html = (string) $this->get(homeUrl($partner))->assertOk()->getContent();

@@ -295,6 +295,7 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `partners.checks.dojah.base_url` | `https://api.dojah.io` (url): the Dojah API address; `https://sandbox.dojah.io` for test answers (S4.15) | platform |
 | `partners.checks.dojah.app_id` | empty (up to 100 characters): the App ID from the Dojah dashboard | platform |
 | `partners.checks.dojah.secret_key` | empty (secret: encrypted, masked, never exported or logged): the Dojah secret key. Without the app ID and the key every Dojah check answers unavailable (`not_configured`) and no request is sent | platform |
+| `partners.flags.new_business_months` | 6 (1–36): a CAC registration younger than this many months flags the partner `new_business` for review when the CAC lookup is confirmed (S4.16) | platform |
 | `partners.health.pause_below` | 40 | platform |
 | `messaging.sms.driver` | `fake` (`fake`, `termii`; the fake is refused in production) | platform |
 | `messaging.sms.sender_id` | empty (3–11 letters, numbers or spaces) | platform |
