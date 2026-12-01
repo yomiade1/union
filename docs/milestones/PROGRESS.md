@@ -8,7 +8,7 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m4 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), all merged.
-State: clean, gate green (1473 tests). M4 in progress: S4.01 done. Next: S4.02.
+State: clean, gate green (1508 tests). M4 in progress: S4.01 and S4.02 done. Next: S4.03.
   M3 merged 2026-12-01 (hosted CI green at 269ddfd). M4 plan approved 2026-12-01 (ADR-037 to ADR-043 accepted).
   a732f9a fixed a month-end date bug in WarnAndRemoveInactiveAccounts (InactiveAccountsTest failed on the 1st of a month).
   Tags: none pushed (m1, m2, m3 not tagged); the owner asked to leave tagging for now.
@@ -24,6 +24,13 @@ M4 notes (as built):
     slug declared by two manifests. terms:sync (last step of platform:sync) only adds. Partners module (can_disable false, requires
     Core, Identity, Messaging; empty Schema, PartnersAuditAction, permissions and help keys). composer.json autoload now maps
     Modules\Core\Database\Factories and Modules\Partners\Database\Factories. Local app DB: 21 terms synced.
+  S4.02: partners, partner_brands, partner_locations (DATA-MODEL as built). PartnerContext (scoped) + PartnerScope + BelongsToPartner
+    (Partner scopes on `id` via partnerScopeColumn()). Tests: $this->partner($attrs, $status) (attrs may name `type`/`category` by
+    slug; factory adds the default terms when missing; contact phones +2348066NNNNNN) and assertCannotSeeAcrossPartners($model,
+    $make). Factories: Partner, PartnerBrand (->primary()), PartnerLocation. FlagPartner keeps only ulids, numbers, booleans and
+    short lower-case words in `detail`. address_key uses hash('sha1') (the arch security preset refuses sha1()). Enum labels under
+    partners.status/tier/flags/location_status/cac_type. Refused writes in tests: wrap in DB::transaction (savepoint) so the
+    test's transaction survives.
 M4 notes (plan):
   Must-have S4.01–S4.16, S4.18, S4.19, S4.22–S4.25; can-follow S4.17 (bank account), S4.20 and S4.21 (readers to Core,
     bulk location import). The partner portal shell moved up to S4.04 (apply lands people in it).
@@ -626,7 +633,7 @@ Plan: [M4-partners-onboarding.md](M4-partners-onboarding.md) (written and approv
 | Slice | Status | Date | Ran in | Commit | Tests | Notes |
 |---|---|---|---|---|---|---|
 | S4.01 Partners module, taxonomy terms (partner types and categories) | done | 2026-12-01 | cloud | this commit | 1473 | As planned, with these details. Base was red at the session start (InactiveAccountsTest on the 1st of a month: `subMonths` overflow) and was fixed first in `a732f9a` (`fix: restore green build`, `subMonthsNoOverflow`). `module:make Partners` added only the module folder and its PSR-4 line; this slice also maps `Modules\Core\Database\Factories` and `Modules\Partners\Database\Factories` in composer.json. The cross-manifest duplicate check lives in `ModuleLoader::discover()` (fixture `tests/Fixtures/modules/terms-duplicate`); the validator refuses a slug twice in one manifest, unknown fields, a non-integer sort and a non-list. `SyncTerms` always resolves English as well as `core.locales`. `Terms` is a scoped binding (so `once()` holds per request). Other-locale lang files stay empty placeholders like every other module. Tests: SyncTermsTest 5, TermsTest 6, ManifestValidatorTest +9 cases, PartnersModuleTest 3. Verify: `migrate` created `terms`; `platform:sync` "Terms synced (21 added)." then "(0 added)."; `--filter='SyncTerms\|TermsTest\|ManifestValidator\|PartnersModule'` 46 passed; gate green (1473). Docs: DATA-MODEL (`terms`), CONFIGURATION §8, ARCHITECTURE §3 (`terms`), AGENTS.md §5 (`terms:sync`), ui-copy §9. |
-| S4.02 Partner, brand and location tables, partner scope | todo | | | | | |
+| S4.02 Partner, brand and location tables, partner scope | done | 2026-12-01 | cloud | this commit | 1508 | As planned, with these details. `address_key` is `hash('sha1', …)` (same 40 characters): the Pest security arch preset refuses the `sha1()` function. The three migrations repeat `NigerianStates::CODES` in their state checks (as the organisations migration does), so Partners needs no Orgs class. `TaxNumber::valid` also refuses anything but digits, spaces and dashes; `mask` masks 6 digits or fewer whole. `CacNumber::valid($raw, $type)` normalises first and needs the type's own prefix (a BN number is not a valid RC number); `normalise` keeps an RC, BN or IT prefix already typed. `FlagPartner` locks the row and drops detail values that are not ulids, numbers, booleans or short lower-case words (so no names). Enum labels (`partners.status.*`, `tier.*`, `flags.*`, `location_status.*`, `cac_type.*`) added to `en`. `partner()` helper in tests/TestCase.php, `assertCannotSeeAcrossPartners` in tests/Concerns/PartnerScopeAssertions.php. Tests: PartnerRecordTest 8, PartnerScopeTest 4, FlagPartnerTest 3, TaxNumberTest 4 (+dataset 7), CacNumberTest 3 (+dataset 8). Verify: `migrate` created the three tables with `partners_trading_name_trgm`; `--filter='PartnerRecord\|PartnerScope\|TaxNumber\|CacNumber\|FlagPartner'` 35 passed; gate green (1508). Docs: DATA-MODEL Partners (three tables as built), ADR-037 (as built). |
 | S4.03 Partner users, partner roles, `PartnerAccess` and policies | todo | | | | | |
 | S4.04 Partner portal panel shell (Filament `partner` panel) | todo | | | | | |
 | S4.05 Apply flow I: application form, restricted categories, account and draft partner | todo | | | | | |

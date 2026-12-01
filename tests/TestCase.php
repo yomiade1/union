@@ -39,12 +39,17 @@ use Modules\Orgs\Enums\OrganisationStatus;
 use Modules\Orgs\Enums\OrganisationType;
 use Modules\Orgs\Models\Organisation;
 use Modules\Orgs\Models\OrgUser;
+use Modules\Partners\Database\Factories\PartnerFactory;
+use Modules\Partners\Models\Partner;
+use Modules\Partners\Models\PartnerBrand;
 use Spatie\Permission\Models\Role;
 use Tests\Concerns\OrgScopeAssertions;
+use Tests\Concerns\PartnerScopeAssertions;
 
 abstract class TestCase extends BaseTestCase
 {
     use OrgScopeAssertions;
+    use PartnerScopeAssertions;
 
     /** The tree joinedMember() uses when no organisation is given (made once per test). */
     private ?Organisation $joinBranch = null;
@@ -236,6 +241,36 @@ abstract class TestCase extends BaseTestCase
         $this->app->forgetInstance(SettingsRepository::class);
 
         return $registry;
+    }
+
+    /**
+     * A partner made straight in the database (S4.02): type local_business,
+     * category pharmacy, state LA, with a primary brand named after it.
+     * $attributes may name `type` and `category` by slug.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function partner(array $attributes = [], string $status = 'draft'): Partner
+    {
+        $type = $attributes['type'] ?? 'local_business';
+        $category = $attributes['category'] ?? 'pharmacy';
+        unset($attributes['type'], $attributes['category']);
+        assert(is_string($type) && is_string($category));
+
+        $partner = Partner::factory()->create([
+            'type_term_id' => PartnerFactory::term('partner_type', $type)->id,
+            'category_term_id' => PartnerFactory::term('partner_category', $category)->id,
+            'status' => $status,
+            ...$attributes,
+        ]);
+
+        PartnerBrand::factory()->primary()->create([
+            'partner_id' => $partner->id,
+            'name' => $partner->trading_name,
+            'slug' => Str::limit(Str::slug($partner->trading_name), 80, ''),
+        ]);
+
+        return $partner->refresh();
     }
 
     /**

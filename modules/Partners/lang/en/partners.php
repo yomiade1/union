@@ -9,6 +9,40 @@ return [
     'nav' => [
         'partners' => 'Partners',
     ],
+    'status' => [
+        'draft' => 'Setting up',
+        'submitted' => 'Sent for review',
+        'in_review' => 'In review',
+        'changes_requested' => 'Changes needed',
+        'approved' => 'Approved',
+        'live' => 'Live',
+        'paused' => 'Paused',
+        'suspended' => 'Suspended',
+        'offboarded' => 'Left',
+    ],
+    'tier' => [
+        'standard' => 'Standard',
+        'trusted' => 'Trusted',
+        'strategic' => 'Strategic',
+    ],
+    'flags' => [
+        'duplicate_phone' => 'Phone number used by another partner',
+        'duplicate_name' => 'Name close to another partner',
+        'duplicate_cac' => 'CAC number used by another partner',
+        'restricted_words' => 'Words that need a check',
+        'name_mismatch' => 'Names do not match',
+        'cac_corrected' => 'CAC details corrected by the partner',
+        'new_business' => 'Registered less than a year ago',
+    ],
+    'location_status' => [
+        'active' => 'Open',
+        'closed' => 'Closed',
+    ],
+    'cac_type' => [
+        'rc' => 'Company (RC)',
+        'bn' => 'Business name (BN)',
+        'it' => 'Incorporated trustees (IT)',
+    ],
     'terms' => [
         'partner_type' => [
             'local_business' => 'Local business',
