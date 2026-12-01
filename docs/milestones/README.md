@@ -7,7 +7,7 @@ The build is split into **10 milestones, no more**. Each milestone is split into
 | M1 Foundation | 30 Nov – 4 Dec 2026 | done | [M1-foundation.md](M1-foundation.md) |
 | M2 Identity and organisations | 7 Dec – 11 Dec | done | [M2-identity.md](M2-identity.md) |
 | M3 Members | 14 Dec – 18 Dec | done | [M3-members.md](M3-members.md) |
-| M4 Partners I: onboarding | 21 Dec – 8 Jan (break 24 Dec – 3 Jan) | proposed | [M4-partners-onboarding.md](M4-partners-onboarding.md) |
+| M4 Partners I: onboarding | 21 Dec – 8 Jan (break 24 Dec – 3 Jan) | in progress | [M4-partners-onboarding.md](M4-partners-onboarding.md) |
 | M5 Partners II and offers | 11 Jan – 15 Jan 2027 | outline | below |
 | M6 Commerce | 18 Jan – 22 Jan | outline | below |
 | M7 Money out, group buys, partner health, API | 25 Jan – 29 Jan | outline | below |

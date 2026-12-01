@@ -1,6 +1,6 @@
 # M4 — Partners I: onboarding
 
-**Status:** proposed
+**Status:** approved (owner, 2026-12-01)
 **Goal:** a business applies on a phone in about 3 minutes, confirms its email and phone by code, and lands on a setup checklist in the partner portal that shows what is left, why, how long it takes and whether it blocks going live; its business details fill themselves from a CAC lookup, its tax number and bank account are checked against its legal name (with a document upload whenever a check cannot run), it uploads documents with expiry dates and gets reminders, adds brands and locations one by one or from a CSV or XLSX file, reads a plain summary and signs the partner agreement (a PDF copy is emailed), and sends itself for review; platform staff build the requirement sets per partner type, tier, category and state, write agreement versions, and can set up a partner on its behalf and hand it over with "Invite to finish".
 
 **Covers:** PTR-01, PTR-02, PTR-03, PTR-04, PTR-06, PTR-13, and the M4 parts of PTR-08 (partner users and partner roles; the cashier screen and staff per location arrive in M5), CFG-05 (partner roles in the roles editor), CFG-01 (Partners settings) and PLT-07 (new screens, emails and the agreement PDF read the brand).

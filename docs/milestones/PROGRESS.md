@@ -8,10 +8,9 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m4 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), all merged.
-State: M3 done and merged 2026-12-01 (hosted CI green on all five jobs at 269ddfd). M4 plan written 2026-12-01:
-  docs/milestones/M4-partners-onboarding.md, status proposed, with ADR-037 to ADR-043 (proposed) in DECISIONS.md.
-  Next: the owner approves the M4 plan (and the ADRs), then S4.01. No M4 code yet; the gate was not re-run for this
-  docs-only commit (last green: 1450 tests at 10a3ff3).
+State: M3 done and merged 2026-12-01 (hosted CI green on all five jobs at 269ddfd). M4 plan approved by the owner
+  2026-12-01: docs/milestones/M4-partners-onboarding.md, with ADR-037 to ADR-043 accepted in DECISIONS.md.
+  Next: S4.01. No M4 code yet; the gate was not re-run for this docs-only commit (last green: 1450 tests at 10a3ff3).
   Tags: none pushed (m1, m2, m3 not tagged); the owner asked to leave tagging for now.
   Open questions: Q15, Q16, Q17 (M2), and from the M3 close review Q18 (family refusal reveals that a number belongs to a member;
   tries now limited by members.family_adds_per_day) and Q19 (address and browser stay in a deleted person's audit rows).
@@ -22,7 +21,7 @@ State: M3 done and merged 2026-12-01 (hosted CI green on all five jobs at 269ddf
 M4 notes (plan):
   Must-have S4.01–S4.16, S4.18, S4.19, S4.22–S4.25; can-follow S4.17 (bank account), S4.20 and S4.21 (readers to Core,
     bulk location import). The partner portal shell moved up to S4.04 (apply lands people in it).
-  Choices the owner must approve (the docs were silent): Dojah as first identity-check driver; partner roles held through
+  Choices the owner approved with the plan (the docs were silent): Dojah as first identity-check driver; partner roles held through
     partner_user.role_id (names Partner owner, Business manager, Partner finance, Cashier, Developer); TOTP for every partner
     portal user in M4 (setting partners.portal.mfa_required); password sign-up only (phone-code sign-in in M5); one email per
     account type, contact phone on the partner (not users.phone_e164); partner types and categories as Core terms (editor in
@@ -614,9 +613,9 @@ Security and privacy review (S3.22): fixes `b41b40e` (family adds limited per da
 
 Not run: Docker mode, the production image build, and any local (Windows) session.
 
-## M4 Partners I: onboarding — status: proposed
+## M4 Partners I: onboarding — status: in progress
 
-Plan: [M4-partners-onboarding.md](M4-partners-onboarding.md) (written 2026-12-01, waiting for the owner's approval; ADR-037 to ADR-043 proposed).
+Plan: [M4-partners-onboarding.md](M4-partners-onboarding.md) (written and approved by the owner 2026-12-01; ADR-037 to ADR-043 accepted).
 
 | Slice | Status | Date | Ran in | Commit | Tests | Notes |
 |---|---|---|---|---|---|---|
