@@ -7,6 +7,8 @@ namespace Modules\Partners\Settings;
 use App\Support\Settings\SettingDefinition;
 use App\Support\Settings\SettingsSchema;
 use App\Support\Settings\SettingType;
+use Modules\Partners\Enums\CheckType;
+use Modules\Partners\Settings\Rules\NameScoreOrder;
 use Modules\Partners\Support\PartnerTerms;
 
 /**
@@ -53,6 +55,20 @@ final class Schema implements SettingsSchema
             // Days before a document's expiry date when its owners are reminded (S4.13).
             self::make('partners.documents.remind_days', 'partners.documents')->type(SettingType::List)->integerItems()
                 ->default([30, 14, 3])->itemRules(['min:1', 'max:120'])->rules(['max:5']),
+            // Business identity checks (S4.14, ADR-040): the driver (fake answers unavailable in production, so tasks
+            // fall back to uploads), the request timeout, a daily cap per partner against cost abuse, the name match
+            // scores to pass and to send to review (review below pass), and the cost of each check type.
+            self::make('partners.checks.driver', 'partners.checks')->type(SettingType::Select)->options(['fake', 'dojah'])->default('fake'),
+            self::make('partners.checks.timeout_seconds', 'partners.checks')->type(SettingType::Integer)->default(5)
+                ->rules(['min:1', 'max:30']),
+            self::make('partners.checks.per_partner_per_day', 'partners.checks')->type(SettingType::Integer)->default(10)
+                ->rules(['min:1', 'max:100']),
+            self::make(NameScoreOrder::PASS, 'partners.checks')->type(SettingType::Integer)->default(85)
+                ->rules(['min:50', 'max:100', new NameScoreOrder(NameScoreOrder::REVIEW, true)]),
+            self::make(NameScoreOrder::REVIEW, 'partners.checks')->type(SettingType::Integer)->default(60)
+                ->rules(['min:0', 'max:99', new NameScoreOrder(NameScoreOrder::PASS, false)]),
+            ...array_map(fn (CheckType $type): SettingDefinition => self::make('partners.checks.cost_kobo.'.$type->value, 'partners.checks')
+                ->type(SettingType::Money)->default(0)->rules(['max:10000000']), CheckType::cases()),
             // Every partner portal user sets up an authenticator app before using the portal (S4.04, ADR-038).
             self::make('partners.portal.mfa_required', 'partners.portal')->type(SettingType::Boolean)->default(true),
         ];

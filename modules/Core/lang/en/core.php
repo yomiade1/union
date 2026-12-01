@@ -63,6 +63,7 @@ return [
             'error_groups' => 'Errors',
             'mail' => 'Email',
             'sms' => 'Text messages',
+            'identity_checks' => 'Business checks',
         ],
         'messages' => [
             'check_error' => 'The check itself stopped with an error. See Errors.',
@@ -423,6 +424,7 @@ return [
                 'partners_portal' => 'Partner portal',
                 'partners_requirements' => 'Partner requirements',
                 'partners_documents' => 'Partner documents',
+                'partners_checks' => 'Business checks',
                 'brand' => 'Brand',
                 'theme' => 'Theme',
                 'identity_security' => 'Sign-in and security',
@@ -446,6 +448,7 @@ return [
                 'dark' => 'Dark',
                 'fake' => 'Test driver (nothing is sent)',
                 'termii' => 'Termii',
+                'dojah' => 'Dojah',
                 'list_match' => 'Yes, when they match',
                 'never' => 'No, a person checks everyone',
                 'surname' => 'Surname',

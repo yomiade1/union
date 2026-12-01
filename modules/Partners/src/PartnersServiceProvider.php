@@ -13,7 +13,9 @@ use Modules\Partners\Checklist\Handlers\FieldTask;
 use Modules\Partners\Checklist\Handlers\QuestionTask;
 use Modules\Partners\Checklist\Handlers\TrainingTask;
 use Modules\Partners\Checklist\TaskHandlers;
+use Modules\Partners\Checks\CheckManager;
 use Modules\Partners\Enums\RequirementType;
+use Modules\Partners\Health\IdentityChecksHealth;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerBrand;
 use Modules\Partners\Models\PartnerLocation;
@@ -39,6 +41,10 @@ final class PartnersServiceProvider extends ServiceProvider
 
         // What PartnerAccess has read in this request or job (ADR-038).
         $this->app->scoped(PartnerAccess::MEMO, fn (): ArrayObject => new ArrayObject);
+
+        // Identity checks (S4.14, ADR-040): one manager, the driver from partners.checks.driver; on System → Health.
+        $this->app->singleton(CheckManager::class);
+        $this->app->tag([IdentityChecksHealth::class], 'health.checks');
     }
 
     public function boot(): void

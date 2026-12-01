@@ -547,6 +547,8 @@ The rest of the form labels, hints and errors, and the review screen copy, are i
 | `partners.checklist.expired_on` | Expired on :date |
 | `partners.nav.business` | Business |
 | `partners.mail.document.*` | Action needed: your :document expires on :date · Action needed: your :document has expired · Upload a new one in the partner portal so your deals keep running. · Open the partner portal |
+| `partners.health.checks.*` (S4.14) | Business checks are not set up. Partners upload documents instead. · The test driver is in use. Checks give made-up answers. |
+| `partners.settings.errors.*` (S4.14) | Enter a score below the pass score (:score). · Enter a score above the review score (:score). |
 | `partners.checklist.title` | Get ready to go live |
 | `partners.checklist.progress` | :done of :total done |
 | `partners.checklist.save_note` | Your progress is saved. You can come back at any time. |

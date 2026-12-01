@@ -37,6 +37,19 @@ return [
         'partners_documents_max_mb' => 'Largest document a partner can upload, in MB (1 to 10)',
         'partners_documents_replaced_keep_days' => 'Days we keep a document after the partner replaces it',
         'partners_documents_remind_days' => 'Days before a document expires when we remind the partner (1 to 120, up to 5)',
+        'partners_checks_driver' => 'Business checks provider',
+        'partners_checks_timeout_seconds' => 'Seconds to wait for the provider (1 to 30)',
+        'partners_checks_per_partner_per_day' => 'Most checks one business can run in a day (1 to 100)',
+        'partners_checks_name_pass' => 'Name match score that passes (50 to 100)',
+        'partners_checks_name_review' => 'Name match score that goes to review (0 to 99, below the pass score)',
+        'partners_checks_cost_kobo_cac' => 'Cost of a CAC check',
+        'partners_checks_cost_kobo_tin' => 'Cost of a tax number check',
+        'partners_checks_cost_kobo_bank_account' => 'Cost of a bank account check',
+        'partners_checks_cost_kobo_nin' => 'Cost of a NIN check',
+        'errors' => [
+            'review_below_pass' => 'Enter a score below the pass score (:score).',
+            'pass_above_review' => 'Enter a score above the review score (:score).',
+        ],
         'partners_review_sla_days' => 'Working days we promise for a review (Monday to Friday; public holidays are not skipped yet)',
     ],
     'apply' => [
@@ -349,6 +362,12 @@ return [
     ],
     'portal' => [
         'tenant_label' => 'Business',
+    ],
+    'health' => [
+        'checks' => [
+            'not_set_up' => 'Business checks are not set up. Partners upload documents instead.',
+            'fake' => 'The test driver is in use. Checks give made-up answers.',
+        ],
     ],
     'home' => [
         'title' => 'Home',

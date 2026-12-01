@@ -43,6 +43,8 @@ use Modules\Orgs\Models\Organisation;
 use Modules\Orgs\Models\OrgUser;
 use Modules\Partners\Checklist\TaskHandler;
 use Modules\Partners\Checklist\TaskHandlers;
+use Modules\Partners\Checks\CheckManager;
+use Modules\Partners\Checks\FakeCheckDriver;
 use Modules\Partners\Database\Factories\PartnerFactory;
 use Modules\Partners\Enums\RequirementType;
 use Modules\Partners\Models\Partner;
@@ -478,6 +480,19 @@ abstract class TestCase extends BaseTestCase
     /**
      * A real image made with gd (black, the given size) as an upload: jpeg, png, webp or gif.
      */
+    /**
+     * A fresh fake identity-check driver (S4.14), bound so the check manager returns it; tests set
+     * answers with respond() and read calls(). The default driver setting is already `fake`.
+     */
+    protected function fakeChecks(): FakeCheckDriver
+    {
+        $fake = new FakeCheckDriver;
+        $this->app->instance(FakeCheckDriver::class, $fake);
+        $this->app->make(CheckManager::class)->forgetDrivers();
+
+        return $fake;
+    }
+
     /**
      * A partner document upload (S4.12): a minimal valid PDF padded with comment lines to
      * about $kb kilobytes, or a 1200 × 1600 photo made with gd (`jpeg`, `png` or `webp`).

@@ -47,4 +47,6 @@ interface PartnersAuditAction extends AuditAction
     public const string DOCUMENT_UPLOADED = 'partners.document.uploaded';
 
     public const string DOCUMENT_DOWNLOADED = 'partners.document.downloaded';
+
+    public const string CHECK_RUN = 'partners.check.run';
 }

@@ -286,6 +286,12 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `partners.documents.max_mb` | 10 (1–10): the largest partner document upload in MB; a requirement's own `max_mb` can only be lower. PHP accepts 12 MB (S4.12) | platform |
 | `partners.documents.replaced_keep_days` | 90 (7–365): days a replaced partner document is kept before the daily purge removes it (S4.12) | platform |
 | `partners.documents.remind_days` | `[30, 14, 3]` (a list of whole numbers, each 1–120, at most 5): days before a partner document's expiry date when the people who manage the business are reminded by email and in the portal; the day after the date the task is marked expired (daily job `RemindExpiringDocuments`, 07:20 Lagos, S4.13). A list setting holds whole numbers when its definition calls `integerItems()` | platform |
+| `partners.checks.driver` | `fake` (`fake`, `dojah`): the business identity-check driver; the fake answers every check as unavailable in production, so tasks fall back to an upload (S4.14, ADR-040) | platform |
+| `partners.checks.timeout_seconds` | 5 (1–30): seconds to wait for the check provider | platform |
+| `partners.checks.per_partner_per_day` | 10 (1–100): checks one partner can run in a Lagos day; past it a check is stored as unavailable (`cap`) without calling the provider | platform |
+| `partners.checks.name_pass` | 85 (50–100): name match score that passes | platform |
+| `partners.checks.name_review` | 60 (0–99): name match score that goes to review; must be below `name_pass` (checked when either is saved) | platform |
+| `partners.checks.cost_kobo.cac`, `.tin`, `.bank_account`, `.nin` | 0 (money, up to ₦100,000): what one check of the type costs, recorded on each check the provider answered | platform |
 | `partners.health.pause_below` | 40 | platform |
 | `messaging.sms.driver` | `fake` (`fake`, `termii`; the fake is refused in production) | platform |
 | `messaging.sms.sender_id` | empty (3–11 letters, numbers or spaces) | platform |
