@@ -268,6 +268,8 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `core.forms.min_fill_seconds`, `core.forms.per_ip_per_hour` | 3 (0–60); 5 (1–1000) posts per address an hour on public forms (`throttle:public-form`) | platform |
 | `core.hosts.union` | empty (the union portal is at `/union` on the main host) | platform |
 | `core.hosts.partner` | empty (the partner portal is at `/partner` on the main host) | platform |
+| `partners.apply.restricted_categories` | betting, lending, alcohol (partner category slugs): an application in one of these categories is refused kindly and nothing is stored | platform |
+| `partners.apply.restricted_words` | bet, casino, loan shark (2–40 characters each): a business name holding one as a word of its own is flagged `restricted_words` for review, never refused | platform |
 | `partners.portal.mfa_required` | true: every partner portal user sets up an authenticator app before using the portal (read on each request) | platform |
 | `programmes.payouts_enabled` | false | platform |
 | `partners.review_sla_hours` | 48 (working) | platform |

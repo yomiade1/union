@@ -419,6 +419,7 @@ return [
                 'members_card' => 'Member card',
                 'members_referrals' => 'Referrals',
                 'members_privacy' => 'Privacy and data requests',
+                'partners_apply' => 'Partner applications',
                 'partners_portal' => 'Partner portal',
                 'brand' => 'Brand',
                 'theme' => 'Theme',

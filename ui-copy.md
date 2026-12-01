@@ -503,7 +503,13 @@ The rest of the form labels, hints and errors, and the review screen copy, are i
 | `partners.portal.tenant_label` | Business |
 | `partners.permissions.*` | see partners, add and change partners, review partner applications, change partner requirements, waive a partner requirement, see partner identity checks, write partner agreements, change partner settings, use the partner portal, change the business details, add and change brands, add and change locations, sign the partner agreement, change the bank account, add and remove team members |
 | `partners.apply.title` | Offer deals to union members |
-| `partners.apply.body` | Reach verified workers near your business. It's free to apply and takes about 10 minutes. |
+| `partners.apply.body` | Reach confirmed workers near your business. It's free to apply and takes about 3 minutes. |
+| `partners.apply.*` (form) | Your business, About you, Business name, Type of business, Main category, State, Choose one, Number of shops or branches, Your name, Your phone number ("We'll text you a code to check it."), Email address ("We'll email you a code to check it."), Create a password ("At least 10 characters, with letters and numbers."), Create my account, "Already applied? Sign in" |
+| `partners.apply.errors.*` | Enter your business name · Business name must be :max characters or fewer · Choose the type of business · Choose a main category · Choose a state · Enter how many shops or branches you have, from 1 to :max · Enter your name · Your name must be :max characters or fewer · Enter a phone number like 0803 412 7756 · Enter an email address like name@example.com · You already have an account with this email. Sign in instead. · Your password needs at least 10 characters · Your password needs letters and numbers · This password has appeared in a data leak. Choose a different one. |
+| `partners.apply.not_eligible_title` | We cannot list this kind of business |
+| `partners.apply.not_eligible_body` | We do not list :category businesses on :brand. This keeps members safe. If you think we got this wrong, contact us. |
+| `partners.apply.back` | Back to the form |
+| `partners.mail.received.*` | New partner application: :name · :name (:type, :state) has applied to offer deals. |
 | `partners.checklist.title` | Get ready to go live |
 | `partners.checklist.progress` | :done of :total done |
 | `partners.checklist.save_note` | Your progress is saved. You can come back at any time. |

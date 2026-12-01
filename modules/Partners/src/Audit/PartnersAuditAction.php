@@ -15,4 +15,6 @@ use Modules\Core\Audit\AuditAction;
 interface PartnersAuditAction extends AuditAction
 {
     public const string PARTNER_USER_ADDED = 'partners.partner_user.added';
+
+    public const string PARTNER_APPLIED = 'partners.partner.applied';
 }

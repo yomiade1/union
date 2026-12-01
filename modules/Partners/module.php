@@ -5,14 +5,7 @@ declare(strict_types=1);
 use Modules\Partners\Panels\Partner\Pages\Home;
 use Modules\Partners\PartnersServiceProvider;
 use Modules\Partners\Settings\Schema;
-
-/** @var list<string> $types */
-$types = ['local_business', 'chain', 'national_brand', 'online_only', 'regulated', 'group_buy_supplier'];
-/** @var list<string> $categories */
-$categories = [
-    'pharmacy', 'groceries', 'restaurants', 'transport', 'telecoms', 'health_insurance', 'insurance', 'education',
-    'clothing', 'electronics', 'banking', 'lending', 'betting', 'alcohol', 'other',
-];
+use Modules\Partners\Support\PartnerTerms;
 
 return [
     'name' => 'Partners',
@@ -29,8 +22,8 @@ return [
     'settings' => Schema::class,
     // Partner types and categories (PARTNERS §4, ADR-037): added by terms:sync, edited by owners in M10.
     'terms' => [
-        'partner_type' => array_map(fn (string $slug): array => ['slug' => $slug, 'name' => "partners.terms.partner_type.{$slug}"], $types),
-        'partner_category' => array_map(fn (string $slug): array => ['slug' => $slug, 'name' => "partners.terms.partner_category.{$slug}"], $categories),
+        'partner_type' => array_map(fn (string $slug): array => ['slug' => $slug, 'name' => "partners.terms.partner_type.{$slug}"], PartnerTerms::TYPES),
+        'partner_category' => array_map(fn (string $slug): array => ['slug' => $slug, 'name' => "partners.terms.partner_category.{$slug}"], PartnerTerms::CATEGORIES),
     ],
     'permissions' => [
         'partners.partners.view',
@@ -59,5 +52,6 @@ return [
         'partners.bank.manage',
         'partners.team.manage',
     ],
-    'help_keys' => ['partners.portal.home'],
+    'notifications' => ['partners.application.received'],
+    'help_keys' => ['partners.portal.home', 'partners.apply.form', 'partners.apply.not_eligible'],
 ];
