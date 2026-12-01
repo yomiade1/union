@@ -11,6 +11,7 @@ use App\Support\Phone\PhoneNumber;
 use App\Support\Settings\SettingsRegistry;
 use App\Support\Settings\SettingsRepository;
 use Closure;
+use Database\Seeders\RolesSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
@@ -24,6 +25,7 @@ use Illuminate\Support\Str;
 use Modules\Core\Install\InstallState;
 use Modules\Identity\Actions\SignInMember;
 use Modules\Identity\Enums\RoleContext;
+use Modules\Identity\Enums\UserType;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\Reauthentication;
 use Modules\Members\Enums\MemberStatus;
@@ -42,6 +44,8 @@ use Modules\Orgs\Models\OrgUser;
 use Modules\Partners\Database\Factories\PartnerFactory;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerBrand;
+use Modules\Partners\Models\PartnerUser;
+use Modules\Partners\Support\PartnerRoles;
 use Spatie\Permission\Models\Role;
 use Tests\Concerns\OrgScopeAssertions;
 use Tests\Concerns\PartnerScopeAssertions;
@@ -271,6 +275,29 @@ abstract class TestCase extends BaseTestCase
         ]);
 
         return $partner->refresh();
+    }
+
+    /**
+     * An active partner account with an authenticator app, holding the partner role
+     * $role (a name from PartnerRoles) at $partner through an active partner_user
+     * row (S4.03). Seeds the default roles when the role is missing.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function partnerUser(Partner $partner, string $role = PartnerRoles::OWNER, array $attributes = []): User
+    {
+        if (! Role::query()->where('name', $role)->where('context', RoleContext::Partner->value)->exists()) {
+            $this->seed(RolesSeeder::class);
+        }
+
+        $user = User::factory()->withMfa()->create(['type' => UserType::Partner, ...$attributes]);
+        (new PartnerUser)->forceFill([
+            'partner_id' => $partner->id,
+            'user_id' => $user->id,
+            'role_id' => PartnerRoles::find($role)->id,
+        ])->save();
+
+        return $user;
     }
 
     /**

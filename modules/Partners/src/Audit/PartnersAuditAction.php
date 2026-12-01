@@ -12,4 +12,7 @@ use Modules\Core\Audit\AuditAction;
  * keys must avoid every substring Mask::SENSITIVE_KEY masks (M4 plan,
  * cross-cutting rules); the tax number is only ever `tax_number_set`.
  */
-interface PartnersAuditAction extends AuditAction {}
+interface PartnersAuditAction extends AuditAction
+{
+    public const string PARTNER_USER_ADDED = 'partners.partner_user.added';
+}

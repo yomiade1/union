@@ -4,7 +4,16 @@ declare(strict_types=1);
 
 namespace Modules\Partners;
 
+use ArrayObject;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Modules\Partners\Models\Partner;
+use Modules\Partners\Models\PartnerBrand;
+use Modules\Partners\Models\PartnerLocation;
+use Modules\Partners\Policies\PartnerBrandPolicy;
+use Modules\Partners\Policies\PartnerLocationPolicy;
+use Modules\Partners\Policies\PartnerPolicy;
+use Modules\Partners\Support\PartnerAccess;
 use Modules\Partners\Support\PartnerContext;
 
 /**
@@ -17,5 +26,15 @@ final class PartnersServiceProvider extends ServiceProvider
     {
         // One per request or job: the partner portal sets it, PartnerScope reads it (ADR-037).
         $this->app->scoped(PartnerContext::class);
+
+        // What PartnerAccess has read in this request or job (ADR-038).
+        $this->app->scoped(PartnerAccess::MEMO, fn (): ArrayObject => new ArrayObject);
+    }
+
+    public function boot(): void
+    {
+        Gate::policy(Partner::class, PartnerPolicy::class);
+        Gate::policy(PartnerBrand::class, PartnerBrandPolicy::class);
+        Gate::policy(PartnerLocation::class, PartnerLocationPolicy::class);
     }
 }

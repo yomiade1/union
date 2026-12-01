@@ -9,6 +9,26 @@ return [
     'nav' => [
         'partners' => 'Partners',
     ],
+    'permissions' => [
+        'partners_view' => 'see partners',
+        'partners_manage' => 'add and change partners',
+        'applications_review' => 'review partner applications',
+        'requirements_manage' => 'change partner requirements',
+        'requirements_waive' => 'waive a partner requirement',
+        'checks_view' => 'see partner identity checks',
+        'agreements_manage' => 'write partner agreements',
+        'settings_manage' => 'change partner settings',
+        'portal_access' => 'use the partner portal',
+        'business_manage' => 'change the business details',
+        'brands_manage' => 'add and change brands',
+        'locations_manage' => 'add and change locations',
+        'agreements_sign' => 'sign the partner agreement',
+        'bank_manage' => 'change the bank account',
+        'team_manage' => 'add and remove team members',
+    ],
+    'errors' => [
+        'other_account_type' => 'This email is already used by another kind of account.',
+    ],
     'status' => [
         'draft' => 'Setting up',
         'submitted' => 'Sent for review',

@@ -266,5 +266,6 @@ return [
             'partner' => 'Partners',
         ],
         'not_for_context' => 'A role for unions and branches can only have union permissions.',
+        'not_for_partner' => 'A role for partners can only have partner permissions.',
     ],
 ];

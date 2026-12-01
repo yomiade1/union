@@ -34,6 +34,7 @@ The platform holds personal data about workers, their unions and money. Treat ev
 - Code checks permissions, never role names.
 - Union admins see only their organisation tree. Partner users see only their partner (and location subset for cashiers).
 - Roles have a context (`roles.context`: platform, organisation, partner). An organisation role is held in one organisation and counts there and in everything under it (`OrgAccess::allows`); it never counts on the platform, because platform checks run with no organisation (`PlatformPermission`). An organisation role may hold only the permissions modules list in their manifest `org_permissions`. Platform staff act on an organisation only with `orgs.scope.all` as well; in the admin panel, staff without it see no organisation rows (ADR-028).
+- Partner roles (`roles.context = partner`, templates with no organisation) are held through `partner_user.role_id`, never through `model_has_roles`, so they never count on the platform or in a union (ADR-038). As built (M4 S4.03): `PartnerAccess::allows($user, $permission, $partner)` is the one check: an active partner-type account with an active `partner_user` row at the partner whose role holds the permission, at a partner that is not offboarded or deleted; one query per person and partner per request (`PartnerAccess::forget($user)` after a change in the same request). Platform staff never pass it: they act through admin pages and platform permissions (`partners.partners.view`, `partners.partners.manage`). A partner role may hold only the permissions modules list in their manifest `partner_permissions`; the roles editor shows only those for a partner role. Policies `PartnerPolicy` (view: `partners.portal.access` at the partner or platform `partners.partners.view`; update: `partners.business.manage` while the partner is draft or changes requested, or platform `partners.partners.manage`), `PartnerBrandPolicy` and `PartnerLocationPolicy` (create, update, delete: `partners.brands.manage` / `partners.locations.manage` at the partner, or platform `partners.partners.manage`). People join a partner only through `AddPartnerUser` (system, staff with `partners.partners.manage`, or a partner person with `partners.team.manage` who holds every permission of the role).
 - Sensitive actions need recent re-authentication (password or code within 10 minutes): bank account changes, role changes, exports, API key creation, payouts, impersonation.
 
 ## 3. Default roles
@@ -42,15 +43,15 @@ The platform holds personal data about workers, their unions and money. Treat ev
 |---|---|---|
 | Owner | Platform | Everything, including roles, integrations, system |
 | Admin | Platform | Everything except roles, integrations and system settings |
-| Partner manager | Platform | Partner applications, reviews, offers, health, partner messages |
+| Partner manager | Platform | Partner applications, reviews, offers, health, partner messages. As seeded (M4 S4.03): admin access, `partners.partners.view`, `partners.partners.manage`, `partners.applications.review`, `partners.requirements.waive`, `partners.checks.view`. |
 | Support advisor | Platform | Help requests, member and partner lookup (masked), saved replies |
 | Support lead | Platform | Advisor plus queues, SLAs, automation, impersonation |
 | Content editor | Platform | Site, help centre, guides, templates, translations |
 | Finance | Platform | Orders, payments, refunds (with limit), ledger, invoices, payouts, reconciliation |
-| Compliance | Platform | Audit log, data requests, consents, checks, exports approval |
+| Compliance | Platform | Audit log, data requests, consents, checks, exports approval (partner identity checks: `partners.checks.view`, S4.03) |
 | Union admin | Organisation (seeded, M2) | Union portal for own union tree: portal, dashboard, team, agreement |
 | Branch admin | Organisation (seeded, M2) | Union portal for own branch: portal and dashboard (approvals and members from M3) |
-| Partner owner, manager, finance, cashier, developer | Partner | See PARTNERS.md §8 |
+| Partner owner, manager, finance, cashier, developer | Partner | See PARTNERS.md §8. As seeded (M4 S4.03, context `partner`, editable): **Partner owner** (portal, business, brands, locations, sign agreements, bank account, team), **Business manager** (portal, business, brands, locations), **Partner finance** (portal, bank account), **Cashier** and **Developer** (portal only until M5 and M7). |
 | Member | Self | Member app |
 | Family member | Self | Deals, member prices and their own orders. Not the member's wallet, history, card, messages or settings. As built (S3.18): standing `Family` from `MemberAccess::standing()`; the Card tab shows only the member's first name, Me shows a "Family member" badge and none of the member's rows, and `member.verified` pages (family, invite) answer 403. Later wallet, history and inbox pages must refuse `Family` explicitly. |
 

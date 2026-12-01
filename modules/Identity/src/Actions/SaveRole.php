@@ -23,7 +23,8 @@ use Spatie\Permission\PermissionRegistrar;
  * Owner role always holds every permission and cannot be changed. Nobody can put
  * a permission they lack into a role. What a role is used for (context) is set
  * when it is made and never changes; an organisation role holds only the
- * manifests' org_permissions (ADR-028).
+ * manifests' org_permissions (ADR-028), a partner role only their
+ * partner_permissions (ADR-038).
  */
 final readonly class SaveRole
 {
@@ -68,7 +69,7 @@ final readonly class SaveRole
         }
         $context = $role === null ? $context : RoleContext::of($role);
         if (array_diff($permissions, $this->labels->allowed($context)) !== []) {
-            throw ValidationException::withMessages(['permissions' => __('identity.roles.not_for_context')]);
+            throw ValidationException::withMessages(['permissions' => __($context === RoleContext::Partner ? 'identity.roles.not_for_partner' : 'identity.roles.not_for_context')]);
         }
         foreach ($permissions as $permission) {
             if (! $actor->can($permission)) {

@@ -136,6 +136,18 @@ it('fails when org_permissions is not a list', function () {
         ->toThrow(InvalidManifest::class, 'org_permissions');
 });
 
+it('accepts partner_permissions that are also in permissions', function () {
+    $manifest = (new ManifestValidator)->validate(blogManifest(['partner_permissions' => ['blog.post.view']]), blogPath());
+
+    expect($manifest->partnerPermissions)->toBe(['blog.post.view'])
+        ->and(ModuleManifest::fromArray($manifest->toArray())->partnerPermissions)->toBe(['blog.post.view']);
+});
+
+it('fails when a partner permission is not in permissions', function () {
+    expect(fn () => (new ManifestValidator)->validate(blogManifest(['partner_permissions' => ['blog.post.publish']]), blogPath()))
+        ->toThrow(InvalidManifest::class, 'partner_permissions');
+});
+
 it('accepts a union route file', function () {
     $path = base_path('tests/Fixtures/modules/union-routes/Rota');
     $raw = require $path.'/module.php';
