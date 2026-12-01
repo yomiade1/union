@@ -46,6 +46,7 @@ final readonly class Checklist
                 continue;
             }
 
+            $handler = $handlers->for($requirement->type);
             $byGroup[$requirement->group->value][] = new ChecklistTask(
                 key: $requirement->key,
                 type: $requirement->type,
@@ -58,10 +59,11 @@ final readonly class Checklist
                 dueAt: $row->due_at,
                 note: $row->note,
                 fallback: $row->fallback,
-                url: $handlers->for($requirement->type)?->url($partner, $requirement),
+                url: $handler?->url($partner, $requirement),
                 byStaff: $row->getAttribute('completed_by_type') === UserType::Staff->value,
                 earlyReviewAt: $row->early_review_at,
                 expiresAt: $row->expires_at,
+                handled: $handler !== null,
             );
         }
 
@@ -118,7 +120,8 @@ final readonly class Checklist
     }
 
     /**
-     * Needed tasks still to do: not optional, not given extra time (a future due date), and with a task page.
+     * Needed tasks still to do: not optional, not given extra time (a future due date), and with a task page or no
+     * handler at all (ChecklistTask::blocksNow()).
      *
      * @return list<ChecklistTask>
      */

@@ -10,8 +10,11 @@ use Modules\Partners\Enums\RequirementType;
 
 /**
  * One task on a partner's setup checklist (S4.10). `done` = submitted, passed
- * or waived; `url` is null when the type has no task page yet; `byStaff` when a
- * staff user completed it; `expiresAt` is a document's expiry date (S4.13).
+ * or waived; `url` is null when the task has no page right now (an agreement
+ * with no version in force) or its type has no handler; `handled` is false for
+ * the latter, which fails closed: a needed task with no handler blocks Send for
+ * review. `byStaff` when a staff user completed it; `expiresAt` is a document's
+ * expiry date (S4.13).
  */
 final readonly class ChecklistTask
 {
@@ -31,6 +34,7 @@ final readonly class ChecklistTask
         public bool $byStaff,
         public ?CarbonImmutable $earlyReviewAt = null,
         public ?CarbonImmutable $expiresAt = null,
+        public bool $handled = true,
     ) {}
 
     /**
@@ -42,11 +46,12 @@ final readonly class ChecklistTask
     }
 
     /**
-     * Counts towards "Send for review": needed, not done, has a task page and not given extra time.
+     * Counts towards "Send for review": needed, not done, not given extra time, and either has a task page or has
+     * no handler at all (fail closed). A handled task with no page right now (no agreement in force) does not count.
      */
     public function blocksNow(): bool
     {
-        return $this->blocking && ! $this->done && $this->url !== null
+        return $this->blocking && ! $this->done && ($this->url !== null || ! $this->handled)
             && ($this->dueAt === null || ! $this->dueAt->isFuture());
     }
 }

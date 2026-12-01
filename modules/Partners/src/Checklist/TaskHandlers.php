@@ -8,8 +8,9 @@ use Modules\Partners\Enums\RequirementType;
 
 /**
  * The task handler for each requirement type (S4.10). A singleton: handlers are
- * registered by service providers (S4.11 onwards). A type with no handler has
- * no task page yet: its task shows "Not available yet" and never blocks.
+ * registered by service providers (S4.11 onwards); every requirement type has
+ * one. A type with no handler fails closed: its task shows "Not available yet.
+ * Contact us to finish this." and a needed one blocks Send for review.
  */
 final class TaskHandlers
 {

@@ -77,21 +77,30 @@ it('leaves optional and not-yet-due tasks out of the blocking list', function ()
     expect(Checklist::for($partner)->canSubmit())->toBeTrue();
 });
 
-it('gives a task with no handler no URL, and it does not block', function () {
-    // Every default type has a handler since S4.19: a fresh registry without one (locations) stands in for a type
-    // whose task page is not built yet.
+it('fails closed: a needed task whose type has no handler has no URL and blocks Send for review', function () {
+    // Every requirement type has a handler: a fresh registry without one (locations) stands in for a type whose
+    // handler is missing. The task must block, not pass silently.
     $this->app->instance(Modules\Partners\Checklist\TaskHandlers::class, new Modules\Partners\Checklist\TaskHandlers);
     $this->handleEveryTask(array_values(array_filter(
         Modules\Partners\Enums\RequirementType::cases(),
         fn ($type) => $type !== Modules\Partners\Enums\RequirementType::Locations,
     )));
     $partner = checklistPartner();
+    foreach (['business_details', 'owner', 'tax_number', 'cac', 'brand', 'agreement'] as $key) {
+        setRow($partner, $key, ['status' => RequirementStatus::Passed]);
+    }
 
     $checklist = Checklist::for($partner);
-    $locations = collect($checklist->groups)->flatMap(fn ($g) => $g->tasks)->firstWhere('key', 'locations');
+    $locations = $checklist->find('locations');
 
     expect($locations->url)->toBeNull()
-        ->and(array_map(fn ($t) => $t->key, $checklist->blockingLeft()))->toBe(['business_details', 'owner', 'tax_number', 'cac', 'brand', 'agreement']);
+        ->and($locations->handled)->toBeFalse()
+        ->and($locations->blocksNow())->toBeTrue()
+        ->and(array_map(fn ($t) => $t->key, $checklist->blockingLeft()))->toBe(['locations'])
+        ->and($checklist->canSubmit())->toBeFalse();
+
+    expect(fn () => app(Modules\Partners\Actions\SubmitPartnerForReview::class)->handle($this->partnerUser($partner), $partner))
+        ->toThrow(Illuminate\Validation\ValidationException::class);
 });
 
 it('cannot be sent once the partner is no longer editable', function () {

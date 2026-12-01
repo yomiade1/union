@@ -70,6 +70,24 @@ it('says a task without a page is not available yet', function () {
         ->assertSee('href="'.url(homeUrl($partner).'/tasks/business_details').'"', false);
 });
 
+it('tells the partner to contact us about a needed task whose type has no handler, and blocks sending', function () {
+    $this->app->instance(Modules\Partners\Checklist\TaskHandlers::class, new Modules\Partners\Checklist\TaskHandlers);
+    $this->handleEveryTask(array_values(array_filter(
+        Modules\Partners\Enums\RequirementType::cases(),
+        fn ($type) => $type !== Modules\Partners\Enums\RequirementType::Locations,
+    )));
+    $partner = homePartner();
+    foreach (['business_details', 'owner', 'tax_number', 'cac', 'brand', 'agreement'] as $key) {
+        homeRow($partner, $key, ['status' => RequirementStatus::Passed]);
+    }
+    $this->asPartnerUser($partner);
+
+    $this->get(homeUrl($partner))->assertOk()
+        ->assertSee('Not available yet. Contact us to finish this.')
+        ->assertSee('1 task is still needed: Locations and opening hours.')
+        ->assertDontSee('Every needed task is done.');
+});
+
 it('keeps Send for review unavailable with the reason and the needed tasks named', function () {
     $partner = homePartner();
     $this->asPartnerUser($partner);

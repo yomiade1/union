@@ -34,7 +34,9 @@
     </div>
     @if ($actions)
         <div class="shrink-0">
-            @if ($task->url === null)
+            @if (! $task->handled)
+                <span class="text-sm text-gray-600 dark:text-gray-300">{{ __('partners.checklist.not_handled') }}</span>
+            @elseif ($task->url === null)
                 <span class="text-sm text-gray-600 dark:text-gray-300">{{ __('partners.checklist.not_ready') }}</span>
             @elseif ($task->done)
                 <a class="pc-link pc-action" href="{{ $task->url }}">{{ __('partners.checklist.change') }}<span class="sr-only">: {{ $task->label }}</span></a>

@@ -959,6 +959,7 @@ return [
         'start' => 'Start',
         'change' => 'Change',
         'not_ready' => 'Not available yet',
+        'not_handled' => 'Not available yet. Contact us to finish this.',
         'send_title' => 'Send for review',
         'left' => '{1} :count task is still needed: :tasks.|[2,*] :count tasks are still needed: :tasks.',
         'ready' => 'Every needed task is done. Send your application when you are ready.',
