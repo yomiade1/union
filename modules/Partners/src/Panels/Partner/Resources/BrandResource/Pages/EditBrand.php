@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Partners\Panels\Partner\Resources\BrandResource\Pages;
 
+use App\Support\Filament\KeepsRecordOutOfSnapshot;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -28,6 +29,8 @@ use Modules\Partners\Support\DocumentFile;
  */
 final class EditBrand extends EditRecord
 {
+    use KeepsRecordOutOfSnapshot;
+
     /** Marks the screen for the help system (rendered by SharedPanelSetup). */
     public const string HELP_KEY = 'partners.portal.brand_edit';
 

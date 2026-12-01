@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Partners\Panels\Partner\Resources\LocationResource\Pages;
 
+use App\Support\Filament\KeepsRecordOutOfSnapshot;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DatePicker;
@@ -33,6 +34,8 @@ use Modules\Partners\Panels\Partner\Resources\LocationResource;
  */
 final class EditLocation extends EditRecord
 {
+    use KeepsRecordOutOfSnapshot;
+
     /** Marks the screen for the help system (rendered by SharedPanelSetup). */
     public const string HELP_KEY = 'partners.portal.location_edit';
 

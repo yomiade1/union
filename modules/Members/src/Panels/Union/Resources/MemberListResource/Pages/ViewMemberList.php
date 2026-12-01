@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Members\Panels\Union\Resources\MemberListResource\Pages;
 
+use App\Support\Filament\KeepsRecordOutOfSnapshot;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
@@ -23,6 +24,8 @@ use Modules\Members\Panels\Union\Resources\MemberListResource;
  */
 final class ViewMemberList extends ViewRecord
 {
+    use KeepsRecordOutOfSnapshot;
+
     /** Marks the screen for the help system (rendered by SharedPanelSetup). */
     public const string HELP_KEY = 'members.union.lists.report';
 

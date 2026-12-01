@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Identity\Panels\Admin\Resources\RoleResource\Pages;
 
+use App\Support\Filament\KeepsRecordOutOfSnapshot;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Identity\Actions\SaveRole;
@@ -15,6 +16,8 @@ use Spatie\Permission\Models\Role;
 
 final class EditRole extends EditRecord
 {
+    use KeepsRecordOutOfSnapshot;
+
     protected static string $resource = RoleResource::class;
 
     public function getTitle(): string

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Partners\Panels\Admin\Resources\PartnerResource\Pages;
 
+use App\Support\Filament\KeepsRecordOutOfSnapshot;
 use App\Support\Security\Mask;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
@@ -54,6 +55,8 @@ use Modules\Partners\Support\TaxNumber;
  */
 final class ViewPartner extends ViewRecord
 {
+    use KeepsRecordOutOfSnapshot;
+
     /** Marks the screen for the help system (rendered by SharedPanelSetup). */
     public const string HELP_KEY = 'partners.admin.partner_view';
 
@@ -62,18 +65,6 @@ final class ViewPartner extends ViewRecord
     public function getTitle(): string
     {
         return $this->partner()->trading_name;
-    }
-
-    /**
-     * The page has no form: keep the record's attributes (the tax number, contact details) out of the page state that
-     * Livewire sends to the browser.
-     *
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
-     */
-    protected function mutateFormDataBeforeFill(array $data): array
-    {
-        return [];
     }
 
     public function content(Schema $schema): Schema

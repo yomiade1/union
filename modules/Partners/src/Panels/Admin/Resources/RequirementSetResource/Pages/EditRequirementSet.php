@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Partners\Panels\Admin\Resources\RequirementSetResource\Pages;
 
+use App\Support\Filament\KeepsRecordOutOfSnapshot;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
@@ -18,6 +19,8 @@ use Modules\Partners\Panels\Admin\Resources\RequirementSetResource;
  */
 final class EditRequirementSet extends EditRecord
 {
+    use KeepsRecordOutOfSnapshot;
+
     /** Marks the screen for the help system (rendered by SharedPanelSetup). */
     public const string HELP_KEY = 'partners.admin.requirements.edit';
 

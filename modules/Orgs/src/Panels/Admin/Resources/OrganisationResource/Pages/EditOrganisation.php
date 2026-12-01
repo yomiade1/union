@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Orgs\Panels\Admin\Resources\OrganisationResource\Pages;
 
+use App\Support\Filament\KeepsRecordOutOfSnapshot;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
@@ -18,6 +19,8 @@ use Modules\Orgs\Panels\Admin\Resources\OrganisationResource;
  */
 final class EditOrganisation extends EditRecord
 {
+    use KeepsRecordOutOfSnapshot;
+
     protected static string $resource = OrganisationResource::class;
 
     /**

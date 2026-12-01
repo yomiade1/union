@@ -8,7 +8,7 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m4 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), all merged.
-State: clean, gate green (2110 tests). M4 in progress: S4.01 to S4.24 done. Next: S4.25 (milestone close).
+State: clean, gate green (2114 tests). M4 in progress: S4.01 to S4.24 done, pre-close fixes in progress. Next: S4.25 (milestone close).
   M3 merged 2026-12-01 (hosted CI green at 269ddfd). M4 plan approved 2026-12-01 (ADR-037 to ADR-043 accepted).
   a732f9a fixed a month-end date bug in WarnAndRemoveInactiveAccounts (InactiveAccountsTest failed on the 1st of a month).
   Tags: none pushed (m1, m2, m3 not tagged); the owner asked to leave tagging for now.
@@ -298,6 +298,13 @@ M4 notes (as built):
     restaurants), and assisted partners "Walk Assisted Kitchen NNNNN" from the walk; the last one (06442, ulid
     01m8rgf3zt5rfgfyfvm9ya06bf) is handed over to assisted.walk.06442@example.test (password and walk secret in the scratch folder
     only). Walk scripts scratchpad/walk424/s424.cjs (staff, QUICK=1 skips list/create views) and s424b.cjs (owner).
+M4 pre-close fixes (before S4.25):
+  Snapshot: App\Support\Filament\KeepsRecordOutOfSnapshot on every ViewRecord/EditRecord page (all panels): a view page's form
+    state is empty, an edit page keeps only the top-level keys of its form fields (mutateFormDataBeforeFill still runs first).
+    tests/Feature/Security/RecordSnapshotTest fails a new View/Edit page without it. Infolist view pages never filled the form
+    (Filament skips it), so audit, errors, data requests, union applications and member lists were safe; ReviewApproval
+    (verification row) and EditOrganisation (agreement signer's name, revenue share) were not. Table and relation manager
+    actions already fill explicit state. ViewPartner's own empty override is gone (the trait does it).
 M4 notes (plan):
   Must-have S4.01–S4.16, S4.18, S4.19, S4.22–S4.25; can-follow S4.17 (bank account), S4.20 and S4.21 (readers to Core,
     bulk location import). The partner portal shell moved up to S4.04 (apply lands people in it).

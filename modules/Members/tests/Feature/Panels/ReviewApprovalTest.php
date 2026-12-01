@@ -72,6 +72,18 @@ it('shows what they sent next to the list row', function () {
         ->assertSee('data-help="members.union.approvals.review"', false);
 });
 
+it('keeps the verification record out of the page snapshot', function () {
+    $item = ($this->listItem)($this->tree['branch']);
+    $item->forceFill(['note' => 'Probe note 4711'])->save();
+    $this->asUnionAdmin($this->tree['union'], ['members.approvals.manage']);
+
+    $this->get(reviewUrl($item, $this->tree['union']))->assertOk()
+        ->assertSee('LS-48121')
+        ->assertDontSee('Probe note 4711')
+        ->assertDontSee('member_list_row_id')
+        ->assertDontSee('evidence_media_id');
+});
+
 it('shows the payslip with a signed URL that works for 5 minutes', function () {
     app(UpdateSetting::class)->handle('system', 'members.verification.payslip_enabled', true, $this->tree['union']);
     $member = $this->joinedMember('pending', $this->tree['branch']);
