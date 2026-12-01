@@ -71,6 +71,8 @@ On submit:
 - Restricted category screen (owner-configured list, for example betting, unlicensed lending, alcohol promotions). Ineligible applicants see why, kindly.
 - Account created. Email and phone confirmed by code. Lands on the setup checklist.
 
+As built (M4 S4.05–S4.07 and the M4 close review): one form at `/partners/apply` (works without JavaScript; a pharmacy applied by keyboard at 360 px in the S4.25 smoke). A restricted category (`partners.apply.restricted_categories`) goes to "We cannot list this kind of business" and stores nothing. The duplicate check runs on the trading name (similarity, `partners.duplicates.min_similarity`), the CAC number when given and the contact phone, but a phone matches only when that partner has confirmed it, and a match by phone alone is shown without a name or state ("This phone is already linked to a business on :brand. We'll ask its owner."). "Join your team's account" sends the owners a request they answer in Team requests (choosing the role); "This is a different business" carries on and flags the partner (`duplicate_phone`, `duplicate_name` or `duplicate_cac`) for the reviewer. An email that already has an account gets the same "Check your email and phone" page as a new one, nothing is made, and the address is emailed instead. The new account then confirms its email and the contact phone by code, sets up the authenticator app and lands on the checklist; the name and restricted-word checks run again whenever the trading or legal name changes later.
+
 ### Stage 2: Setup checklist (partner home until live)
 A Shopify-style checklist, grouped, with progress. Each task shows: what it is, why we need it, about how long it takes, and whether it blocks going live.
 
@@ -182,6 +184,8 @@ As built (M4 S4.19), Locations: the list shows name, brand ("All brands" when no
 
 Partner roles (editable): Owner, Manager (all but billing and team), Finance (billing only), Cashier (check codes and own redemptions only), Developer (Developers section only).
 
+As built (M4): the portal has Home (the checklist with "Send for review" and, once sent, the review date), the task pages (`/partner/{ulid}/tasks/{key}`), Brands, Locations (with import and CSV export), Team requests, and a Business group with Documents, Bank account and Agreement. Roles as seeded: Partner owner (all seven partner permissions), Business manager (portal, business, brands, locations), Partner finance (portal, bank), Cashier and Developer (portal only until M5 and M7). A Cashier sees Home and the agreement (read only: no signing form, no copy) and gets 403 on the task, documents, brands, locations, bank and team pages. M5 adds Deals, Check a code, Redemptions and the review results; Insights, Health, Billing, Team management and Developers follow in M7 to M10.
+
 ## 9. Account health
 
 A score from 0 to 100, recalculated daily and on events.
@@ -214,6 +218,8 @@ Admin → Partners → Requirements.
 - Options per requirement: blocking or not, expires (with reminder schedule), who can waive, review needed or auto-pass on check success, help article.
 - Versioned. Changing a set applies to new partners immediately and to existing live partners only after a grace period with notice.
 - **Review checklists** and **change rules** (which fields trigger re-review) are configured here too.
+
+As built (M4 S4.08–S4.10): sets and requirements are data (`requirement_sets`, `requirements`); every save makes a numbered version with a full snapshot (`requirement_set_revisions`, History page); a set applies when every non-empty list in `applies_to` holds the partner's value. Types built: field, question, training, document, check, brand, locations, bank account and agreement, each with a task handler (a needed task whose type has no handler blocks "Send for review"). A new requirement reaches draft partners at once and live partners with a notice and a due date `partners.requirements.grace_days` ahead; it does not block them before that date (S4.25 smoke: an HMO set's new document). Review checklists and change rules arrive in M5 (PTR-07).
 
 ## 11. Changes after going live
 
@@ -252,8 +258,12 @@ Admin → Partners → Requirements.
 
   As built (M4 S4.21): Locations → "Import from a file" takes a CSV or XLSX file (sniffed from its contents; up to `partners.locations.import_max_mb` and `partners.locations.import_max_rows` rows), kept privately for 24 hours. Every step is a plain form, so it works without JavaScript. The map page shows the first 5 rows and a select per detail, guessed from the header names: name, address and state are needed; LGA, brand (matched by name to the partner's brands), phone, latitude and longitude, hours (one line, `Mon-Fri 08:00-18:00; Sat 9am-2pm; Sun closed`) and a reference are optional. The state may be a code or a name ("Lagos", "Lagos State", "FCT", "Abuja"). The preview gives totals ("12 new · 3 updates · 2 already listed · 1 with problems") and the first 100 rows with their result: **new**; **update** (the reference of one of the partner's locations: name, address and state change, and the other details when the file gives them); **already listed** (the same name and address as an open location, or as an earlier row of the file); or **problem** (with the reason). "Save N locations" checks the whole file again and saves the new and update rows in one transaction, unless they would take the partner past `partners.locations.max`; the file expires at once when saved or discarded. "Download as CSV" gives every location (UTF-8 with a byte order mark, the same columns plus status, state by name, phone in national format) as an attachment that is never stored; a cell starting `=`, `+`, `-`, `@`, tab or carriage return gets an apostrophe in front, which the import removes again. Audit `partners.location_import.saved` (counts) and `partners.locations.exported` (count). Needs `partners.locations.manage`.
 - **Multi-brand:** one partner account, many brands, each with its own deals and locations.
+
+  As built (M4 S4.18): a partner has one or more brands (name, description per locale, logo as a public WebP image, primary flag); locations can belong to a brand or to all brands. Deals per brand arrive with offers in M5.
 - **API onboarding:** national brands can create and update locations and offers by API, subject to the same review rules.
 - **Single sign-on** for large partners: next phase.
+
+What M5 adds to onboarding: the review workspace, decisions (approve, request changes, reject) and two-person approval, so a partner sent for review in M4 waits as `submitted` until then; changes after going live (§11).
 
 ## 15. Offboarding
 
