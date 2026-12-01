@@ -160,3 +160,27 @@ it('shows the CAC and tax number read-only with links to their own tasks', funct
         ->assertSee('Change on the tax number task')
         ->assertDontSee('wire:model.live.blur="data.cac_no"', false);
 });
+
+it('re-runs the duplicate and restricted-word checks when the trading or legal name changes, without blocking', function () {
+    test()->partner(['trading_name' => 'GreenCross Pharmacy', 'state' => 'LA'], 'live');
+    $partner = fieldTaskPartner(['trading_name' => 'Adebayo Stores', 'state' => 'LA']);
+    $user = $this->partnerUser($partner);
+    expect($partner->refresh()->flags)->toBe([]);
+
+    app(SaveBusinessField::class)->handle($user, $partner, PartnerField::TradingName, 'GreenCross Pharmacy Ltd');
+    app(SaveBusinessField::class)->handle($user, $partner, PartnerField::LegalName, 'Lucky Bet Kiosk Limited');
+
+    $flags = collect($partner->refresh()->flags)->keyBy('flag');
+    expect($partner->trading_name)->toBe('GreenCross Pharmacy Ltd')
+        ->and($flags->keys()->sort()->values()->all())->toBe(['duplicate_name', 'restricted_words'])
+        ->and($flags['duplicate_name']['detail']['partners'])->not->toContain($partner->ulid)
+        ->and($flags['duplicate_name']['detail']['partners'])->toHaveCount(1);
+});
+
+it('does not flag a partner as a duplicate of itself when its own name is saved', function () {
+    $partner = fieldTaskPartner(['trading_name' => 'Adebayo Stores', 'state' => 'LA']);
+
+    app(SaveBusinessField::class)->handle($this->partnerUser($partner), $partner, PartnerField::LegalName, 'Adebayo Stores');
+
+    expect($partner->refresh()->flags)->toBe([]);
+});

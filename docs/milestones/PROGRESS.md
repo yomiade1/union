@@ -8,7 +8,7 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m4 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), all merged.
-State: clean, gate green (2132 tests). M4 in progress: S4.01 to S4.24 done, pre-close fixes done. Next: S4.25 (milestone close).
+State: clean, gate green (2134 tests). M4 in progress: S4.01 to S4.24 done, pre-close fixes done. Next: S4.25 (milestone close).
   M3 merged 2026-12-01 (hosted CI green at 269ddfd). M4 plan approved 2026-12-01 (ADR-037 to ADR-043 accepted).
   a732f9a fixed a month-end date bug in WarnAndRemoveInactiveAccounts (InactiveAccountsTest failed on the 1st of a month).
   Tags: none pushed (m1, m2, m3 not tagged); the owner asked to leave tagging for now.
@@ -355,6 +355,10 @@ M4 pre-close batch 2 (security review findings and two follow-ups):
     partners.checks.dojah.base_url; DojahDriver::BASE_URLS maps it to Dojah's two hosts. Data migration
     2027_01_08_000001_move_dojah_address_to_environment carries a saved sandbox address over (old row left for settings:sync
     to orphan). Termii's free base_url (M2) is unchanged: open question Q20.
+  Name changes: SaveBusinessField re-runs the name checks when trading_name or legal_name changes (after the save, never
+    blocking): DuplicateFinder::matchName($name, $state, $except) (name signal only, the partner itself excluded) flags
+    duplicate_name {partners, score}; RestrictedCategories::flagsName flags restricted_words. FlagPartner keeps the first flag
+    of a kind (no duplicate entries).
 M4 notes (plan):
   Must-have S4.01–S4.16, S4.18, S4.19, S4.22–S4.25; can-follow S4.17 (bank account), S4.20 and S4.21 (readers to Core,
     bulk location import). The partner portal shell moved up to S4.04 (apply lands people in it).

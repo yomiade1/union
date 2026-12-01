@@ -306,6 +306,7 @@ Findings of the read-only security review before S4.25, each fixed in its own co
 - Module routes of the three panels (partner bank form, uploads, document and agreement downloads, location imports; admin staff downloads; union list upload and payslips) did not carry the "authenticator required" middleware, which Filament adds to its own pages only. Fixed in `SharedPanelSetup::moduleRoutes()`; a test checks every signed-in panel route.
 - Public images were served after their row expired (a replaced logo stayed up until the purge) and every logo was cached for a year as immutable, even for a partner that is not live yet. Fixed: 404 after `expires_at`; logos of partners that are not live are cached for `partners.brands.logo_cache_seconds` (3600) only (ADR-041 public images).
 - `partners.checks.dojah.base_url` let anyone who can edit settings send the Dojah secret key and the numbers being checked to any host. Fixed: `partners.checks.dojah.environment` (live or sandbox) mapped to Dojah's hosts in code, with a data migration. Termii's `messaging.sms.termii.base_url` has the same shape: Q20.
+- A partner could pass the apply form's duplicate and restricted-word checks with one name and then change its trading or legal name on the business details task. Fixed: `SaveBusinessField` re-runs both checks on a name change and sets the flags for the reviewer (never blocks).
 <!-- end M4 close review -->
 
 ---

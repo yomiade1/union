@@ -79,6 +79,32 @@ final class DuplicateFinder
     }
 
     /**
+     * Other partners in the state whose trading name is close to $name (signal NAME, with SCORE), for a partner whose
+     * trading or legal name changed after it applied (M4 close review). At most MAX.
+     *
+     * @return Collection<int, Partner>
+     */
+    public function matchName(string $name, string $state, Partner $except): Collection
+    {
+        $threshold = ((int) setting('partners.duplicates.min_similarity')) / 100;
+
+        return $this->open()
+            ->select('partners.*')
+            ->selectRaw('similarity(lower(trading_name), lower(?)) as '.self::SCORE, [$name])
+            ->where('state', $state)
+            ->whereKeyNot($except->id)
+            ->whereRaw('similarity(lower(trading_name), lower(?)) >= ?', [$name, $threshold])
+            ->orderByDesc(self::SCORE)
+            ->orderBy('id')
+            ->limit(self::MAX)
+            ->get()
+            ->each(function (Partner $partner): void {
+                $partner->setAttribute(self::SIGNAL, self::NAME);
+                $partner->setAttribute(self::SCORE, round((float) $partner->getAttribute(self::SCORE), 2));
+            });
+    }
+
+    /**
      * Other partners with the same CAC number (S4.16).
      *
      * @return Collection<int, Partner>

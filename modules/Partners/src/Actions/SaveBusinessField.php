@@ -16,10 +16,13 @@ use Modules\Identity\Enums\UserType;
 use Modules\Identity\Models\User;
 use Modules\Partners\Audit\PartnersAuditAction;
 use Modules\Partners\Enums\PartnerField;
+use Modules\Partners\Enums\PartnerFlag;
 use Modules\Partners\Enums\PartnerStatus;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Policies\PartnerPolicy;
+use Modules\Partners\Support\DuplicateFinder;
 use Modules\Partners\Support\PartnerAccess;
+use Modules\Partners\Support\RestrictedCategories;
 
 /**
  * Saves one business field from a field task (S4.11, PTR-01): someone holding
@@ -41,6 +44,8 @@ final readonly class SaveBusinessField
         private ConnectionInterface $db,
         private Audit $audit,
         private RefreshFieldRequirements $refresh,
+        private DuplicateFinder $duplicates,
+        private FlagPartner $flag,
     ) {}
 
     /**
@@ -77,6 +82,28 @@ final readonly class SaveBusinessField
 
             $this->refresh->handle($partner, $actor);
         });
+
+        if (in_array($field, [PartnerField::TradingName, PartnerField::LegalName], true) && $value !== null) {
+            $this->recheckName($partner, $value);
+        }
+    }
+
+    /**
+     * A new trading or legal name gets the apply form's checks again (M4 close review): close names in the same state
+     * flag duplicate_name, restricted words flag restricted_words. Flags never block.
+     */
+    private function recheckName(Partner $partner, string $name): void
+    {
+        $matches = $this->duplicates->matchName($name, (string) $partner->state, $partner);
+        if ($matches->isNotEmpty()) {
+            $this->flag->handle($partner, PartnerFlag::DuplicateName, [
+                'partners' => $matches->pluck('ulid')->values()->all(),
+                'score' => (float) $matches->max(DuplicateFinder::SCORE),
+            ]);
+        }
+        if (RestrictedCategories::flagsName($name)) {
+            $this->flag->handle($partner, PartnerFlag::RestrictedWords);
+        }
     }
 
     /**
