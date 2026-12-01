@@ -13,8 +13,8 @@ use Modules\Partners\Enums\LocationImportStatus;
 use Modules\Partners\Models\LocationImport;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Policies\PartnerLocationPolicy;
-use Modules\Partners\Policies\PartnerPolicy;
 use Modules\Partners\Scopes\PartnerScope;
+use Modules\Partners\Support\PartnerAccess;
 
 /**
  * Drops a location import before saving (S4.21): `discarded`, and its file
@@ -33,7 +33,8 @@ final readonly class DiscardLocationImport
     public function handle(User $actor, LocationImport $import): LocationImport
     {
         $partner = Partner::query()->withoutGlobalScope(PartnerScope::class)->findOrFail($import->partner_id);
-        if (! PartnerPolicy::changes($actor, PartnerLocationPolicy::MANAGE, $partner)) {
+        // Partner people with the permission; staff only on an assisted draft (S4.24, PARTNERS §14).
+        if (! PartnerAccess::allows($actor, PartnerLocationPolicy::MANAGE, $partner) && ! SaveBusinessField::staffMay($actor, $partner)) {
             throw new AuthorizationException(__('core.errors.not_allowed'));
         }
 

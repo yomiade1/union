@@ -252,3 +252,39 @@ it('lists brands in a few queries whatever their number', function () {
 
     $this->assertQueryCountBelow(10, fn () => Livewire::test(ListBrands::class)->assertSee('Ade Brand 6')->assertSee('Groceries and food, Pharmacy'));
 });
+
+it('lets staff with partners.partners.manage change brands of an assisted draft only', function (array $attributes, string $status) {
+    Storage::fake('public');
+    $staff = $this->staff(['partners.partners.view', 'partners.partners.manage']);
+    $assisted = brandsPartner();
+    $assisted->forceFill(['assisted' => true])->save();
+
+    $brand = app(SaveBrand::class)->handle($staff, $assisted, null, new BrandData('Ade Kids', ['en' => 'Toys and clothes for children.']));
+    app(UploadBrandLogo::class)->handle($staff, $brand, Illuminate\Http\UploadedFile::fake()->image('logo.jpg', 400, 400));
+    app(MakePrimaryBrand::class)->handle($staff, $brand);
+    app(DeleteBrand::class)->handle($staff, primaryOf($assisted)->is($brand) ? PartnerBrand::query()->where('partner_id', $assisted->id)->where('is_primary', false)->firstOrFail() : $brand);
+
+    $other = brandsPartner($status);
+    $other->forceFill($attributes)->save();
+    PartnerBrand::factory()->for($other)->create(['name' => 'Second']);
+    $theirs = PartnerBrand::query()->where('partner_id', $other->id)->where('is_primary', false)->firstOrFail();
+    $refused = Illuminate\Auth\Access\AuthorizationException::class;
+
+    expect(fn () => app(SaveBrand::class)->handle($staff, $other, null, new BrandData('Ade Kids', ['en' => 'Toys and clothes for children.'])))->toThrow($refused)
+        ->and(fn () => app(SaveBrand::class)->handle($staff, $other, $theirs, new BrandData('Renamed')))->toThrow($refused)
+        ->and(fn () => app(UploadBrandLogo::class)->handle($staff, $theirs, Illuminate\Http\UploadedFile::fake()->image('logo.jpg', 400, 400)))->toThrow($refused)
+        ->and(fn () => app(MakePrimaryBrand::class)->handle($staff, $theirs))->toThrow($refused)
+        ->and(fn () => app(DeleteBrand::class)->handle($staff, $theirs))->toThrow($refused);
+})->with([
+    'self-applied draft' => [['assisted' => false], 'draft'],
+    'assisted, sent for review' => [['assisted' => true], 'submitted'],
+    'assisted, live' => [['assisted' => true], 'live'],
+]);
+
+it('still refuses staff without partners.partners.manage on an assisted draft brand', function () {
+    $staff = $this->staff(['partners.partners.view']);
+    $partner = brandsPartner();
+    $partner->forceFill(['assisted' => true])->save();
+
+    expect(fn () => app(SaveBrand::class)->handle($staff, $partner, null, new BrandData('Ade Kids')))->toThrow(Illuminate\Auth\Access\AuthorizationException::class);
+});

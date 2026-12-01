@@ -404,3 +404,12 @@ it('keeps imports inside their partner', function () {
         return $import;
     });
 });
+
+it('refuses staff discarding an import of a partner that is not an assisted draft', function () {
+    $partner = importPartner('live');
+    $import = app(UploadLocationImport::class)->handle($this->partnerUser($partner), $partner, importCsv(importRows()), true);
+    $staff = $this->staff(['partners.partners.view', 'partners.partners.manage']);
+
+    expect(fn () => app(DiscardLocationImport::class)->handle($staff, $import))
+        ->toThrow(Illuminate\Auth\Access\AuthorizationException::class);
+});

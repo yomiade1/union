@@ -298,6 +298,13 @@ Decision: `bank_accounts` (owner morph, bank code and name, account number encry
 Consequences: Full account numbers are shown nowhere after saving. Staff see only the last 4 digits until payouts need the number (M7). Rejected: storing the account number in plain text for display (T12); waiting for the payment provider's lookup in M6 (group buy suppliers onboard before then).
 As built (M4 S4.17): `Modules\Partners\Models\BankAccount`, `SaveBankAccount` and `UploadBankLetter`, page Business → Bank account (`BankAccountPage`, native forms posted to `BankAccountController`, routes `partners.bank.store` and `partners.bank.letter` limited by the `bank-account` rate limiter, 5 a minute and 20 an hour per person). The password is asked on every save (stricter than SECURITY §2's 10-minute window). Found names score against the legal or trading name with the tax number thresholds: verified (task passed), review (task sent), failed or not found (task failed with a note, the bank letter upload offered). Lookup down, or no bank list from the driver (the bank is then typed by hand and `bank_code` is null): pending, task to do with the bank letter upload (PDF, JPG or PNG, up to 5 MB; fixed, since bank account requirements carry no rules). A letter puts the account in review and sends the task (a person checks it in M5). "All owners" is built as everyone holding `partners.bank.manage` at the partner (Partner owner and Partner finance), so the email reaches whoever could have made the change, plus the contact email once.
 
+## M4 close review
+
+Findings of the read-only security review before S4.25, each fixed in its own commit.
+
+- Staff could change any partner's brands (`SaveBrand::authorise` and the logo, primary and delete paths) and discard any partner's location import with `partners.partners.manage`. Fixed: staff only on an assisted draft, as for locations (S4.24, PARTNERS §14).
+<!-- end M4 close review -->
+
 ---
 
 ## Open questions (yes or no)

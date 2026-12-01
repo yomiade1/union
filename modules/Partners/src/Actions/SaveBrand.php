@@ -19,14 +19,14 @@ use Modules\Partners\Data\BrandData;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerBrand;
 use Modules\Partners\Policies\PartnerBrandPolicy;
-use Modules\Partners\Policies\PartnerPolicy;
 use Modules\Partners\Scopes\PartnerScope;
+use Modules\Partners\Support\PartnerAccess;
 use Modules\Partners\Support\RestrictedCategories;
 
 /**
  * Adds or changes one of a partner's brands (S4.18, PTR-04, PARTNERS §14
- * multi-brand): partners.brands.manage at the partner (or staff with
- * partners.partners.manage). Allowed while the partner is editable or live
+ * multi-brand): partners.brands.manage at the partner, or staff with
+ * partners.partners.manage on an assisted draft only (S4.24). Allowed while the partner is editable or live
  * (PARTNERS §11: descriptions change at once after going live). Name 2 to 150
  * characters, unique per partner ignoring case, with a slug made from it;
  * description up to 500 characters per locale (English needs 20 for the brand
@@ -123,7 +123,8 @@ final readonly class SaveBrand
      */
     public static function authorise(User $actor, Partner $partner): void
     {
-        if (! PartnerPolicy::changes($actor, PartnerBrandPolicy::MANAGE, $partner)) {
+        // Partner people with the permission; staff only on an assisted draft (S4.24, PARTNERS §14).
+        if (! PartnerAccess::allows($actor, PartnerBrandPolicy::MANAGE, $partner) && ! SaveBusinessField::staffMay($actor, $partner)) {
             throw new AuthorizationException(__('core.errors.not_allowed'));
         }
         if (! $partner->isEditable() && ! $partner->isLive()) {
