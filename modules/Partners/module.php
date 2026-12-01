@@ -78,5 +78,6 @@ return [
     'help_keys' => ['partners.portal.home', 'partners.apply.form', 'partners.apply.not_eligible', 'partners.apply.confirm', 'partners.apply.duplicates', 'partners.portal.team_requests',
         'partners.admin.requirements', 'partners.admin.requirements.edit', 'partners.admin.requirements.history',
         'partners.portal.checklist', 'partners.portal.task', 'partners.portal.documents', 'partners.portal.bank_account',
-        'partners.portal.brands', 'partners.portal.brand_edit', 'partners.portal.locations', 'partners.portal.location_edit'],
+        'partners.portal.brands', 'partners.portal.brand_edit', 'partners.portal.locations', 'partners.portal.location_edit',
+        'partners.portal.locations.import', 'partners.portal.locations.map', 'partners.portal.locations.preview'],
 ];

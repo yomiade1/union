@@ -284,6 +284,8 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `partners.brands.max` | 20 (1–200): the most brands one partner can have (S4.18) | platform |
 | `partners.brands.logo_max_mb` | 2 (1–10): the largest brand logo upload, in MB (S4.18) | platform |
 | `partners.locations.max` | 5000 (1–100000): the most open locations one partner can have; closed locations do not count (S4.19) | platform |
+| `partners.locations.import_max_rows` | 2000 (100–20000): the most rows (after the header) in one location import file (S4.21) | platform |
+| `partners.locations.import_max_mb` | 5 (1–10): the largest location import file, in MB; never more than PHP accepts (S4.21) | platform |
 | `programmes.payouts_enabled` | false | platform |
 | `partners.review_sla_days` | 2 (1–20): working days (Monday to Friday, Lagos) promised for a review; the due date is 17:00 on the last day. Replaces the planned `partners.review_sla_hours` (never built). Public holidays are not skipped until business hours arrive in M9 (S4.10) | platform |
 | `partners.documents.max_mb` | 10 (1–10): the largest partner document upload in MB; a requirement's own `max_mb` can only be lower. PHP accepts 12 MB (S4.12) | platform |

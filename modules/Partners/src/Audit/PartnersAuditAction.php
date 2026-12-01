@@ -69,4 +69,8 @@ interface PartnersAuditAction extends AuditAction
     public const string LOCATION_CLOSED = 'partners.location.closed';
 
     public const string LOCATION_HOLIDAY_SAVED = 'partners.location.holiday_saved';
+
+    public const string LOCATION_IMPORT_SAVED = 'partners.location_import.saved';
+
+    public const string LOCATIONS_EXPORTED = 'partners.locations.exported';
 }

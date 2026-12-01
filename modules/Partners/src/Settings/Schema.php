@@ -87,6 +87,11 @@ final class Schema implements SettingsSchema
             // Locations (S4.19): the most open locations one partner may have.
             self::make('partners.locations.max', 'partners.locations')->type(SettingType::Integer)->default(5000)
                 ->rules(['min:1', 'max:100000']),
+            // Bulk location import (S4.21): the most rows in one file, and the largest file in MB.
+            self::make('partners.locations.import_max_rows', 'partners.locations')->type(SettingType::Integer)->default(2000)
+                ->rules(['min:100', 'max:20000']),
+            self::make('partners.locations.import_max_mb', 'partners.locations')->type(SettingType::Integer)->default(5)
+                ->rules(['min:1', 'max:10']),
         ];
     }
 

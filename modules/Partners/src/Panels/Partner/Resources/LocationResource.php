@@ -44,7 +44,10 @@ use Modules\Partners\Models\PartnerBrand;
 use Modules\Partners\Models\PartnerLocation;
 use Modules\Partners\Panels\Partner\Resources\LocationResource\Pages\CreateLocation;
 use Modules\Partners\Panels\Partner\Resources\LocationResource\Pages\EditLocation;
+use Modules\Partners\Panels\Partner\Resources\LocationResource\Pages\ImportLocations;
 use Modules\Partners\Panels\Partner\Resources\LocationResource\Pages\ListLocations;
+use Modules\Partners\Panels\Partner\Resources\LocationResource\Pages\MapLocationImport;
+use Modules\Partners\Panels\Partner\Resources\LocationResource\Pages\PreviewLocationImport;
 use Modules\Partners\Policies\PartnerLocationPolicy;
 use Modules\Partners\Support\PartnerAccess;
 use UnitEnum;
@@ -240,6 +243,9 @@ final class LocationResource extends Resource
             'index' => ListLocations::route('/'),
             'create' => CreateLocation::route('/create'),
             'edit' => EditLocation::route('/{record}/edit'),
+            'import' => ImportLocations::route('/import'),
+            'import-map' => MapLocationImport::route('/import/{import}/map'),
+            'import-preview' => PreviewLocationImport::route('/import/{import}/preview'),
         ];
     }
 

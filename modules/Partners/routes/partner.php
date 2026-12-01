@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Route;
 use Modules\Partners\Http\Controllers\Partner\BankAccountController;
 use Modules\Partners\Http\Controllers\Partner\BrandLogoController;
 use Modules\Partners\Http\Controllers\Partner\DocumentController;
+use Modules\Partners\Http\Controllers\Partner\LocationExportController;
+use Modules\Partners\Http\Controllers\Partner\LocationImportController;
 
 /*
  * Partner portal controller routes (native multipart uploads, ADR-033), loaded inside the partner
@@ -33,3 +35,24 @@ Route::post('/bank-account/letter', [BankAccountController::class, 'letter'])
 Route::post('/brands/{brand}/logo', [BrandLogoController::class, 'store'])
     ->middleware('throttle:web')
     ->name('partners.brands.logo');
+
+// Bulk location import (S4.21): plain forms, so it works under the CSP and without JavaScript.
+Route::post('/location-imports', [LocationImportController::class, 'store'])
+    ->middleware('throttle:web')
+    ->name('partners.locations.import');
+
+Route::post('/location-imports/{import}/map', [LocationImportController::class, 'map'])
+    ->middleware('throttle:web')
+    ->name('partners.locations.import.map');
+
+Route::post('/location-imports/{import}/save', [LocationImportController::class, 'save'])
+    ->middleware('throttle:web')
+    ->name('partners.locations.import.save');
+
+Route::post('/location-imports/{import}/discard', [LocationImportController::class, 'discard'])
+    ->middleware('throttle:web')
+    ->name('partners.locations.import.discard');
+
+// The locations as a CSV attachment (S4.21).
+Route::get('/locations/export', LocationExportController::class)
+    ->name('partners.locations.export');

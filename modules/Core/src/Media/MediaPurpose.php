@@ -20,4 +20,7 @@ interface MediaPurpose
 
     /** Public: a partner brand's logo, 128 and 256 px WebP (S4.18, ADR-041). */
     public const string BRAND_LOGO = 'brand_logo';
+
+    /** Private: a partner's location import file, kept 24 hours (S4.21). */
+    public const string LOCATION_IMPORT = 'location_import';
 }

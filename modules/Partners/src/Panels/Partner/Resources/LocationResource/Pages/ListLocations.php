@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Partners\Panels\Partner\Resources\LocationResource\Pages;
 
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
+use Filament\Facades\Filament;
 use Filament\Resources\Pages\ListRecords;
 use Modules\Partners\Panels\Partner\Resources\LocationResource;
 
@@ -28,6 +30,10 @@ final class ListLocations extends ListRecords
     {
         return [
             CreateAction::make()->label(__('partners.locations.add')),
+            Action::make('import')->label(__('partners.locations.import.link'))->color('gray')
+                ->url(LocationResource::getUrl('import')),
+            Action::make('export')->label(__('partners.locations.export.link'))->color('gray')
+                ->url(fn (): string => route('filament.partner.partners.locations.export', ['tenant' => Filament::getTenant()])),
         ];
     }
 }
