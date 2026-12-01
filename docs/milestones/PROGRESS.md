@@ -7,8 +7,8 @@ Updated in the same commit as each slice. Status values: `todo`, `in_progress`, 
 Keep this current. It is the first thing the next session reads.
 
 ```
-Branch: y/gallant-einstein-f3ppcv (milestone/m3 work). M1 merged as 053b34d (#3), M2 merged as 24198a7 (#4), both 2026-11-29.
-State: M3 done (pending PR and hosted CI). S3.22 close finished in the cloud on 2026-11-30: gate green with 1450 tests in the checkout
+Branch: y/gallant-einstein-f3ppcv (milestone/m4 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), all merged.
+State: M3 done and merged 2026-12-01 (hosted CI green on all five jobs at 269ddfd). Next: the M4 plan.
   and in a fresh clone at 10a3ff3; smoke and acceptance table below (all pass). Next: open the M3 pull request to main with the
   acceptance table, record the hosted CI run in "Hosted CI runs", merge with a merge commit (README §8). Then plan M4 (outline only).
   Tags: none pushed (m1, m2, m3 not tagged); the owner asked to leave tagging for now.
@@ -543,7 +543,7 @@ Gate: `composer check` green with 834 tests in the cloud workspace checkout; fre
 
 Not run: hosted CI (not yet run for M2), Docker mode, the production image build, and any local (Windows) session.
 
-## M3 Members — status: done (pending PR and hosted CI)
+## M3 Members — status: done (merged 2026-12-01 as 61cacb2)
 
 Plan: [M3-members.md](M3-members.md) (written 2026-11-29, approved in advance by the owner).
 
@@ -596,7 +596,7 @@ Headless sweep: 136 page loads (union portal: overview, members, approvals list,
 
 Security and privacy review (S3.22): fixes `b41b40e` (family adds limited per day: SMS pumping and member-number probing), `5699edd` (anonymisation unlinks list rows and deletes stored sessions); review tests `be10611`. Open questions Q18, Q19 in DECISIONS.md.
 
-Not run: hosted CI (not yet run for M3), Docker mode, the production image build, and any local (Windows) session.
+Not run: Docker mode, the production image build, and any local (Windows) session.
 
 ## M4 to M10
 
@@ -606,7 +606,7 @@ Not planned yet. Each gets its table here when its plan is written.
 
 | Date | Trigger | Result | Notes |
 |---|---|---|---|
-| 2026-11-30 | M3 | not yet run for M3 | The M3 pull request starts it. Local gate and fresh clone green at `10a3ff3` (1450 tests). |
+| 2026-11-30 | pull request #5 (M3), run at 269ddfd | green | All five jobs green first time: php (1450 tests, composer audit), assets, secrets, terms, image (Alpine with exif, under 300 MB, Trivy clean). |
 | 2026-11-29 | pull request #4 (M2), run at e2c61cb | red | First real hosted run. php: package:discover booted as production with no .env (fixed 16833f0). assets: Filament theme CSS needs vendor/ (fixed d99488c). secrets: gitleaks flagged a fake test API key (fixed d99488c, .gitleaksignore). terms: green. image: built, 685 MB against 300 MB (Debian base about 520 MB). |
 | 2026-11-29 | pull request #4 (M2), run at af3fb47 | red (image only) | php (gate, 834 tests, composer audit), assets, secrets, terms green. image still 685 MB; layer sizes recorded in ADR-029. |
 | 2026-11-29 | pull request #4 (M2), run 46298308087 at daf2f01 | green | Alpine base (ADR-029): image under 300 MB, boots Laravel 13, extensions, WebP, Argon2id, Yoruba ICU data and health check scripts present; Trivy: 0 critical with a fix (alpine 3.24.4, composer vendor). All five jobs green. |
