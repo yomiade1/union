@@ -30,6 +30,9 @@ final class SettingDefinition
     /** @var list<string> */
     public private(set) array $options = [];
 
+    /** The taxonomy whose term names label the options (slugs), in the current locale with English as fallback. */
+    public private(set) ?string $optionsTaxonomy = null;
+
     public private(set) ?string $group = null;
 
     public private(set) ?string $label = null;
@@ -111,6 +114,17 @@ final class SettingDefinition
     public function options(array $options): self
     {
         $this->options = $options;
+
+        return $this;
+    }
+
+    /**
+     * Labels the options with the names of the taxonomy's terms (Core terms, slug = option). The options themselves
+     * stay the declared list, so validation never depends on the database.
+     */
+    public function optionsFromTerms(string $taxonomy): self
+    {
+        $this->optionsTaxonomy = $taxonomy;
 
         return $this;
     }

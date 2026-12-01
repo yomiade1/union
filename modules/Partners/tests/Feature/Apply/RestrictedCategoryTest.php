@@ -70,3 +70,22 @@ it('does not flag a word inside another word', function () {
 
     expect(Partner::query()->sole()->flags)->toBe([]);
 });
+
+it('labels the restricted categories setting with the term names, in the locale with English as fallback', function () {
+    $staff = $this->asStaff(['core.settings.view', 'core.settings.manage', 'partners.settings.manage']);
+    $definition = app(App\Support\Settings\SettingsRepository::class)->definition('partners.apply.restricted_categories');
+    $options = fn (): array => app(Modules\Core\Panels\SettingsFormBuilder::class)->field($definition, $staff, true)->getOptions();
+
+    expect($options())->toMatchArray(['health_insurance' => 'Health insurance (HMO)', 'telecoms' => 'Phone and data', 'betting' => 'Betting'])
+        ->and(array_keys($options()))->toEqualCanonicalizing(Modules\Partners\Support\PartnerTerms::CATEGORIES);
+
+    $betting = Modules\Core\Taxonomy\Term::query()->where('taxonomy', 'partner_category')->where('slug', 'betting')->sole();
+    $betting->forceFill(['name' => ['en' => 'Betting', 'pcm' => 'Betting (pcm)']])->save();
+    app()->setLocale('pcm');
+    app()->forgetScopedInstances();
+
+    expect($options())->toMatchArray(['betting' => 'Betting (pcm)', 'telecoms' => 'Phone and data']);
+
+    app()->setLocale('en');
+    $this->get('/admin/settings/partners')->assertOk()->assertSee('Health insurance (HMO)');
+});

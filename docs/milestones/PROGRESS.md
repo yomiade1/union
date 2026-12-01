@@ -8,7 +8,7 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m4 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), all merged.
-State: clean, gate green (2115 tests). M4 in progress: S4.01 to S4.24 done, pre-close fixes in progress. Next: S4.25 (milestone close).
+State: clean, gate green (2116 tests). M4 in progress: S4.01 to S4.24 done, pre-close fixes in progress. Next: S4.25 (milestone close).
   M3 merged 2026-12-01 (hosted CI green at 269ddfd). M4 plan approved 2026-12-01 (ADR-037 to ADR-043 accepted).
   a732f9a fixed a month-end date bug in WarnAndRemoveInactiveAccounts (InactiveAccountsTest failed on the 1st of a month).
   Tags: none pushed (m1, m2, m3 not tagged); the owner asked to leave tagging for now.
@@ -309,6 +309,10 @@ M4 pre-close fixes (before S4.25):
     undone task with a task page OR with no handler, so a missing handler blocks Send for review. A handled task with no
     page right now (agreement with no version in force) still does not block. Portal row copy partners.checklist.not_handled
     "Not available yet. Contact us to finish this." ChecklistTest/ChecklistHomeTest cover it (registry without locations).
+  Term labels: SettingDefinition::optionsFromTerms($taxonomy) labels a select/multiselect's slug options with the Core term
+    names (Terms::options: current locale, English fallback, term order; a slug with no active term falls back to the old
+    core.panels.settings.options.* / slug label). partners.apply.restricted_categories uses partner_category. Validation still
+    uses the declared slug list (no database read).
 M4 notes (plan):
   Must-have S4.01–S4.16, S4.18, S4.19, S4.22–S4.25; can-follow S4.17 (bank account), S4.20 and S4.21 (readers to Core,
     bulk location import). The partner portal shell moved up to S4.04 (apply lands people in it).

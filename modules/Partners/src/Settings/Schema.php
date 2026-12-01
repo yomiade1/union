@@ -28,7 +28,8 @@ final class Schema implements SettingsSchema
         return [
             // Categories refused at apply, with nothing stored (S4.05, PARTNERS §5).
             self::make('partners.apply.restricted_categories', 'partners.apply')->type(SettingType::MultiSelect)
-                ->options(PartnerTerms::CATEGORIES)->default(['betting', 'lending', 'alcohol']),
+                ->options(PartnerTerms::CATEGORIES)->optionsFromTerms('partner_category')
+                ->default(['betting', 'lending', 'alcohol']),
             // Words that flag a business name for review (restricted_words); never refused.
             self::make('partners.apply.restricted_words', 'partners.apply')->type(SettingType::List)
                 ->default(['bet', 'casino', 'loan shark'])->itemRules(['min:2', 'max:40']),

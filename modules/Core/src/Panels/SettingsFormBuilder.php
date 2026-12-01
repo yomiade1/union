@@ -28,6 +28,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
 use JsonException;
+use Modules\Core\Taxonomy\Terms;
 use Modules\Identity\Models\User;
 
 /**
@@ -282,7 +283,11 @@ final class SettingsFormBuilder
     private function options(SettingDefinition $definition): array
     {
         $options = [];
-        foreach ($definition->options as $option) {
+        if ($definition->optionsTaxonomy !== null) {
+            // Term names in the term order; an option without an active term falls back below.
+            $options = array_intersect_key(app(Terms::class)->options($definition->optionsTaxonomy), array_flip($definition->options));
+        }
+        foreach (array_diff($definition->options, array_keys($options)) as $option) {
             $key = 'core.panels.settings.options.'.$option;
             $options[$option] = trans()->has($key) ? (string) __($key) : $option;
         }

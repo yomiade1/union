@@ -275,7 +275,7 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `core.forms.min_fill_seconds`, `core.forms.per_ip_per_hour` | 3 (0–60); 5 (1–1000) posts per address an hour on public forms (`throttle:public-form`) | platform |
 | `core.hosts.union` | empty (the union portal is at `/union` on the main host) | platform |
 | `core.hosts.partner` | empty (the partner portal is at `/partner` on the main host) | platform |
-| `partners.apply.restricted_categories` | betting, lending, alcohol (partner category slugs): an application in one of these categories is refused kindly and nothing is stored | platform |
+| `partners.apply.restricted_categories` | betting, lending, alcohol (partner category slugs): an application in one of these categories is refused kindly and nothing is stored. The settings form labels each slug with its category term name (`optionsFromTerms()`: current locale, English fallback) | platform |
 | `partners.apply.restricted_words` | bet, casino, loan shark (2–40 characters each): a business name holding one as a word of its own is flagged `restricted_words` for review, never refused | platform |
 | `partners.duplicates.min_similarity` | 60 (30–95): how close (pg_trgm similarity, in hundredths) a business name must be to an existing partner's in the same state for the apply flow to offer "Join your team's account" (S4.07) | platform |
 | `partners.access_requests.expire_days` | 14 (1–60): days a request to join a partner's team waits for an owner before it expires | platform |
