@@ -8,7 +8,8 @@ declare(strict_types=1);
  */
 
 it('tells browsers not to store member pages', function (string $path) {
-    $this->asMember();
+    // Home needs a member record (S3.11).
+    $path === '/app' ? $this->asJoinedMember() : $this->asMember();
 
     $response = $this->get($path)->assertOk();
 

@@ -112,7 +112,7 @@ Local disk (Docker volume) or any S3-compatible bucket: Cloudflare R2, Backblaze
 | Spam protection on public forms | Honeypot plus timing check by default. Cloudflare Turnstile optional. |
 | Maps and locations | Nigerian states and LGAs seeded locally. Partners drop a pin on a lightweight map (OpenStreetMap tiles, loaded only on that screen) or enter coordinates. No paid maps API at launch. |
 | PDF (statements, invoices, promo kits, agreements) | `dompdf/dompdf`, rendering simple Blade print views, queued. No headless browser in the image (keeps it small). |
-| QR codes | `bacon/bacon-qr-code`, SVG output. |
+| QR codes | `bacon/bacon-qr-code`, SVG output. As built (M3 S3.14): 3.1.1 (with `dasprid/enum`; needs `ext-iconv`). `Modules\Members\Support\CardQr::svg($cardNo)` draws the member card's QR inline (role `img`, labelled), holding only the random card number, never a name, phone or member ID. |
 | Exchange rates | Not needed (naira only). |
 
 ## 12. Webhooks out (Partner API)

@@ -53,6 +53,8 @@ Union admins see only settings their role allows, for their own organisation.
 
 As built (M2 S2.08): organisations are setting levels (`Modules\Orgs\Models\Organisation` implements `SettingScope`); the chain is the organisation, its ancestors, then the platform. Federations are in the tree but hold no settings: no definition allows the `federation` scope, so the cascade skips them. A definition's `scopes` list where it can be set; `lockable()` definitions get a "Lock for the levels below" checkbox, and a value locked at a level wins over every value below it and blocks saving below (`SettingLocked`). `SettingsRepository::source($key, $scope)` names the level whose value wins (null for the default). Settings pages show "Set here", "Inherited from :name" or "Using the default" per field, and "Locked by :name. Levels below cannot change it." on a field locked above. Platform staff edit an organisation's settings at Admin → Unions → Organisations → Settings; the page lists every definition whose scopes allow the organisation's type. The cached value is per (key, level, id) and the cascade reads the ancestors when it fills the cache: safe only because a parent never changes (ADR-027).
 
+
+As built (M3 S3.08): union, council and branch admins change settings in the union portal at Settings (`Modules\Orgs\Panels\Union\Pages\SettingsPage`, `/union/{tenant}/settings`, last in the nav). The page lists every definition whose scopes allow the current organisation's type, whose module is on, which is not a secret, and whose permission the person holds there through `OrgAccess::allows` (a role at a level above counts); with none, the page is not in the nav and answers 403. Values are saved at the organisation through `UpdateSetting` (audited). Each field says "Set here", "Inherited from :name" (an organisation above, or the platform) or "Using the default"; a value locked above is read-only with "Locked by :name. Levels below cannot change it." The "Lock for the levels below" checkbox is offered at a union or council only. History and "Use this version" work as on the admin page (only revisions at this organisation). `EditsSettings` has two hooks for this: `maySetting($definition)` (default: the permission through the gate) and `offersLocks()` (default true). With the launch settings only union-level values exist (`members.*` scopes platform and union), so council and branch admins see no Settings page yet.
 ## 4. Brand and theme
 
 ### The brand is data, not code
@@ -153,6 +155,10 @@ There is no general workflow engine (too heavy). Instead, each process has a con
 | Programmes | Form, eligibility, review steps, decision templates, budget |
 | Data retention | Retention period per data type, within the limits in SECURITY.md §6 |
 
+As built (M3 S3.07), member verification: `Modules\Members\Matching\MemberMatcher` decides approve, review or reject for a staff number and names, from the `active` member lists of the member's organisation and each level above it up to the union, nearest first (the nearest list holding the staff number gives the row). The rules come from `MatchRules::at($org)`, read with `setting($key, $org)` at the member's own organisation, so the cascade and locks apply. Steps, in order: the staff number is used by another verified, retired or pending member of the union (review, `staff_no_in_use`); no active list (review, `no_list`); not on any list (`members.matching.not_on_list`); surname exact, or close when `members.matching.surname` is `close` (a close name under `exact` goes to review as `surname_close`; a different one follows `members.matching.on_mismatch`); first name and branch only when chosen in `members.matching.fields` (first name follows `on_mismatch`, branch goes to review); retired on the list (approve as retired while `members.retired_access` is on, else review); otherwise matched. `members.verification.auto_approve` = `never` turns every approve into review. Every attempt is a `member_verifications` row; `SubmitStaffNumber` counts attempts per person per Lagos day (`members.verification.attempts_per_day`, staff number and payslip together) and decides approve and reject outcomes at once as `system`. An automatic reject is always `no_match`, so a person never learns whether a staff number is on the list (ADR-031). When a list comes into use, `RematchAfterListChange` re-runs the matcher for people in the list's tree waiting with `no_list` or `not_on_list` and approves those who now match.
+
+As built (M3 S3.16), re-checks: `RecheckMember` (as `system`) runs the same matcher for a confirmed member who was confirmed from a list. Still matching: the re-check is approved at once with no text and `recheck_due_at` moves on by `members.recheck_months` (a row marked retired makes the member retired; a retired member stays retired). Otherwise an open review (method `recheck`, reason `not_on_new_list` when a new list does not hold them, the matcher's reason, or `recheck_due` when there is no list or they were confirmed by payslip) and a text; the member stays confirmed. `RecheckDueMembers` (daily 03:20 Lagos) re-checks members whose `recheck_due_at` has come (never when `members.recheck_months` is 0 at their organisation); `RematchAfterListChange` re-checks list-confirmed members of the list's tree when `members.recheck_on_list_upload` is on; `LapseOverdueRechecks` (daily 03:50 Lagos) lapses members whose re-check stayed open past `members.recheck_grace_days` (`LapseMember`: review rejected `recheck_expired`, audit `members.member.lapsed`, text). A union admin who approves the review in time keeps the member confirmed.
+
 Automation rules (helpdesk and partner onboarding) use a simple format: trigger, conditions (all or any), actions. Triggers and actions are registered by modules, so the list grows without core changes.
 
 ## 8. Custom fields and taxonomies
@@ -216,13 +222,29 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `identity.member.trusted_days` | 90 (1–365) days a code sign-in trusts the device | platform |
 | `identity.device.seen_every_minutes` | 5 (1–60) minutes between `devices.last_seen_at` updates | platform |
 | `identity.staff_2fa_required` | true | platform |
-| `members.verification.auto_approve` | list_match | union |
-| `members.verification.payslip_enabled` | true | union |
-| `members.verification.payslip_retention_days` | 30 | platform |
-| `members.recheck_months` | 12 | union |
-| `members.retired_access` | true | union |
-| `members.referral_reward_kobo` | 20000 | platform |
-| `members.family_max` | 4 | union |
+| `members.verification.auto_approve` | `list_match` (`list_match`, `never`): approve people at once when the matcher says so; `never` sends everyone to the approvals queue (S3.07) | platform, union (lockable) |
+| `members.matching.fields` | `['surname']` (`surname`, `first_name`, `branch`): details that must match the list; the staff number always does (S3.07) | platform, union (lockable) |
+| `members.matching.surname` | `exact` (`exact`, `close`): close allows one letter different in names of 5 letters or more, or one part of a double name (S3.07) | platform, union (lockable) |
+| `members.matching.on_mismatch` | `review` (`review`, `reject`): what happens when the staff number is on the list but a chosen name does not match (S3.07) | platform, union (lockable) |
+| `members.matching.not_on_list` | `review` (`review`, `reject`): what happens when no active list holds the staff number (S3.07) | platform, union (lockable) |
+| `members.verification.attempts_per_day` | 5 (1–20) proofs (staff number and payslip together) one person may send in a Lagos day (S3.07) | platform |
+| `members.verification.payslip_enabled` | true: people may prove membership with a payslip photo; off, the payslip option is hidden and refused (`payslip_off`) at that organisation (S3.09) | platform, union (lockable) |
+| `members.verification.payslip_retention_days` | 30 (1–90) days a payslip photo is kept after the union decides, then purged by `PurgeExpiredMedia` (S3.09) | platform |
+| `members.card.offline_days` | 30 (1–365) days the saved member card works without data: `X-Card-Expires` on `/app/card/offline` (S3.14; the service worker uses it in S3.15) | platform |
+| `members.payslip.max_mb` | 5 (1–10) MB, largest payslip photo (S3.09) | platform |
+| `members.recheck_months` | 12 (0–60; 0 = never). Platform and union, lockable at the platform (S3.02) | union |
+| `members.retired_access` | true: retired members keep member access; off, they count as lapsed. Platform and union, lockable at the platform (S3.02) | union |
+| `members.recheck_on_list_upload` | true: when a list comes into use, confirmed members of its tree who were confirmed from a list (`list_match` or `recheck`) are checked again against it; off at the list's organisation, nothing. Platform and union, lockable (S3.16) | union |
+| `members.recheck_grace_days` | 30 (7–180) days an open re-check waits for the union before the member's card stops (`LapseOverdueRechecks`), read at the member's organisation. Platform and union, lockable (S3.16) | union |
+| `members.lists.max_upload_mb` | 10 (1–50) MB, largest member list file a union may upload (S3.04) | platform |
+| `members.lists.max_rows` | 200000 (1000–1000000) rows; a longer list fails with "too many rows" and keeps none (S3.04) | platform |
+| `members.lists.file_keep_days` | 30 (1–90) days an uploaded list file is kept after it is read, then purged by `PurgeExpiredMedia` (S3.05) | platform |
+| `members.lists.reupload_months` | 6 (0–24) months after a list comes into use before the people who manage lists are asked for a fresh one, then again each period; 0 = no reminders (S3.05) | platform, union (lockable) |
+| `members.referrals_enabled` | true: confirmed members see "Invite a co-worker" and invite links set the `ref` cookie; off, the Me row is hidden, `/app/me/invite` is 404 and links set nothing (S3.19) | platform |
+| `members.referral_reward_kobo` | 20000 (0–10000000) kobo recorded for each side of a referral when it is made (`referrals.reward_kobo`); paid into wallets in M6 after the first purchase (S3.19) | platform |
+| `members.referral.max_per_month` | 20 (1–1000) referrals one member may record in a Lagos month; later ones are recorded as void (`cap`) (S3.19) | platform |
+| `members.family_max` | 4 (0–10) family members a confirmed member may add; 0 turns family members off (the Me row and add form are hidden). Live rows (invited and active) count. Read at the member's organisation. Platform and union, lockable (S3.18) | union |
+| `members.family_adds_per_day` | 6 (1–50) times a member may try to add a family member in a Lagos day, refused tries included (each addition sends a text, and a refusal says whether a number belongs to a member). Platform (M3 close review) | platform |
 | `identity.app_pin_enabled` | true (members may turn on an app PIN; off hides the row, 404s the PIN routes and never asks) | platform |
 | `identity.app_pin.max_attempts` | 5 (3–10) wrong PINs before the PIN locks | platform |
 | `identity.app_pin.lock_minutes` | 15 (1–1440) | platform |
@@ -241,6 +263,7 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `orgs.revenue_share_auto_payout` | false | platform |
 | `orgs.applications.reply_days` | 5 (1–60) working days promised on the union application form and in its emails | platform |
 | `orgs.union_agreement.version`, `orgs.union_agreement.summary` | `draft-1`; empty (the portal shows placeholder text until M4) | platform |
+| `orgs.union_search.min_similarity` | 30 (10–90): the `pg_trgm` word similarity, in hundredths, a union name or short name must reach to be listed in the member union search (a name that contains the search text is always listed) | platform |
 | `core.forms.min_fill_seconds`, `core.forms.per_ip_per_hour` | 3 (0–60); 5 (1–1000) posts per address an hour on public forms (`throttle:public-form`) | platform |
 | `core.hosts.union` | empty (the union portal is at `/union` on the main host) | platform |
 | `programmes.payouts_enabled` | false | platform |
@@ -260,5 +283,8 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `support.first_response_target` | 4 working hours | platform |
 | `support.csat_enabled` | true | platform |
 | `site.page_cache_minutes` | 60 | platform |
-| `privacy.data_request_days` | 30 | platform |
-| `privacy.inactive_delete_months` | 24 | platform |
+| `members.privacy.request_days` | 30 (1–30) days to answer a data request: its due date (S3.20; replaces `privacy.data_request_days`, since a key starts with its module key) | platform |
+| `members.privacy.export_keep_days` | 7 (1–30) days a "Download my data" file can be downloaded before `PurgeExpiredMedia` removes it (S3.20) | platform |
+| `members.reauth_minutes` | 10 (1–60) minutes a text-message code check ("Check it's you") lasts before downloading data or sending a data request (S3.20) | platform |
+| `members.privacy.inactive_warn_months` | 23 (6–119) months unused before a member account is warned by text (S3.21) | platform |
+| `members.privacy.inactive_delete_months` | 24 (12–120) months unused before a warned member account is anonymised; must be more than the warning months, checked on save (S3.21; replaces `privacy.inactive_delete_months`) | platform |

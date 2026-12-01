@@ -30,13 +30,16 @@ final class RolesSeeder extends Seeder
         'Support lead' => ['core.admin.access'],
         'Support advisor' => ['core.admin.access'],
         'Finance' => ['core.admin.access'],
-        'Compliance' => ['core.admin.access', 'core.audit.view'],
+        'Compliance' => ['core.admin.access', 'core.audit.view', 'members.data_requests.manage'],
     ];
 
     /** @var array<string, list<string>> */
     private const array ORGANISATION_ROLES = [
-        'Union admin' => ['orgs.portal.access', 'orgs.dashboard.view', 'orgs.team.manage', 'orgs.agreement.accept'],
-        'Branch admin' => ['orgs.portal.access', 'orgs.dashboard.view'],
+        'Union admin' => [
+            'orgs.portal.access', 'orgs.dashboard.view', 'orgs.team.manage', 'orgs.agreement.accept',
+            'members.members.view', 'members.approvals.manage', 'members.lists.manage', 'members.settings.manage',
+        ],
+        'Branch admin' => ['orgs.portal.access', 'orgs.dashboard.view', 'members.members.view', 'members.approvals.manage'],
     ];
 
     public function run(): void

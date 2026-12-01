@@ -216,7 +216,11 @@ return [
         'dashboard' => [
             'nav' => 'Overview',
             'type_in_state' => ':type in :state',
-            'empty' => 'Your dashboard fills up as members join. Member approvals start here in the next update.',
+            'empty_members' => 'Your dashboard fills up as members join.',
+        ],
+        'settings' => [
+            'nav' => 'Settings',
+            'title' => 'Settings',
         ],
     ],
 
@@ -226,6 +230,7 @@ return [
         'orgs_applications_reply_days' => 'Working days to reply to a union application',
         'orgs_union_agreement_version' => 'Union agreement version',
         'orgs_union_agreement_summary' => 'Union agreement text',
+        'orgs_union_search_min_similarity' => 'How close a search must be to a union name (10 to 90)',
     ],
 
     'states' => [

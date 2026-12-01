@@ -57,3 +57,31 @@ it('uses the same dark tokens for the auto theme on a dark device', function () 
     expect(themeTokens('/@media \\(prefers-color-scheme: dark\\) \\{\\s*:root\\[data-theme="auto"\\] \\{(.*?)\\n    \\}/s'))
         ->toBe(themeTokens('/:root\\[data-theme="dark"\\] \\{(.*?)\\n\\}/s'));
 });
+
+/**
+ * The panel theme's nav badges (resources/css/filament/admin/theme.css) use the accent
+ * pair, which Tokens checks for any owner colours, so the count reads on the rail and on
+ * the highlighted item in both themes.
+ */
+it('gives panel nav badges the accent pair on the rail and on the active item', function () {
+    $css = (string) file_get_contents(dirname(__DIR__, 4).'/resources/css/filament/admin/theme.css');
+
+    $rule = function (string $selector) use ($css): string {
+        preg_match('/^'.preg_quote($selector, '/').'\s*\{(.*?)\}/ms', $css, $m);
+        expect($m)->not->toBeEmpty("missing rule {$selector}");
+
+        return $m[1];
+    };
+
+    $rail = $rule('.fi-sidebar .fi-sidebar-item-badge-ctn .fi-badge');
+    expect($rail)->toContain('background: var(--app-accent)')
+        ->toContain('color: var(--app-on-accent)');
+
+    $active = $rule('.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-badge-ctn .fi-badge');
+    expect($active)->toContain('background: var(--app-on-accent)')
+        ->toContain('color: var(--app-accent)');
+
+    preg_match('/--app-accent:\s*(#[0-9A-Fa-f]{6});/', $css, $accent);
+    preg_match('/--app-on-accent:\s*(#[0-9A-Fa-f]{6});/', $css, $onAccent);
+    expect(Contrast::ratio($onAccent[1], $accent[1]))->toBeGreaterThanOrEqual(4.5);
+});

@@ -22,7 +22,7 @@ it('uses the member\'s choice in another browser', function () {
     app(UpdateSetting::class)->handle('system', 'theme.default_mode', 'dark');
     $this->asMember($member);
 
-    $this->get('/app')->assertSee('data-theme="light"', false);
+    $this->get('/app/me')->assertSee('data-theme="light"', false);
 });
 
 it('uses the default mode when the member has not chosen', function () {
@@ -31,13 +31,13 @@ it('uses the default mode when the member has not chosen', function () {
     app(UpdateSetting::class)->handle('system', 'theme.default_mode', 'dark');
     $this->asMember($member);
 
-    $this->get('/app')->assertSee('data-theme="dark"', false);
+    $this->get('/app/me')->assertSee('data-theme="dark"', false);
 });
 
 it('lets the cookie win over the saved choice', function () {
     $this->asMember($this->member(['theme' => 'light']));
 
-    $this->withUnencryptedCookie('theme', 'dark')->get('/app')->assertSee('data-theme="dark"', false);
+    $this->withUnencryptedCookie('theme', 'dark')->get('/app/me')->assertSee('data-theme="dark"', false);
 });
 
 it('refuses a bad mode', function () {

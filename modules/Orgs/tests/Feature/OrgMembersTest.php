@@ -96,7 +96,9 @@ it('seeds the organisation roles once', function () {
 
     expect(Role::query()->where('name', 'Union admin')->count())->toBe(1)
         ->and(Role::findByName('Union admin', 'web')->getAttribute('context'))->toBe('organisation')
-        ->and(Role::findByName('Branch admin', 'web')->permissions->pluck('name')->sort()->values()->all())->toBe(['orgs.dashboard.view', 'orgs.portal.access'])
+        // S3.02 adds members.members.view and members.approvals.manage to Branch admin (M3 plan, names table).
+        ->and(Role::findByName('Branch admin', 'web')->permissions->pluck('name')->sort()->values()->all())
+        ->toBe(['members.approvals.manage', 'members.members.view', 'orgs.dashboard.view', 'orgs.portal.access'])
         ->and(Role::findByName('Admin', 'web')->getAttribute('context'))->toBe('platform')
         ->and(Role::findByName('Admin', 'web')->hasPermissionTo('orgs.scope.all'))->toBeTrue();
 });

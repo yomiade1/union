@@ -47,7 +47,7 @@ it('lands a union admin on their organisation\'s dashboard', function () {
         ->assertSee('<h1', false)
         ->assertSee($this->tree['union']->name)
         ->assertSee('Union in Lagos')
-        ->assertSee('Your dashboard fills up as members join. Member approvals start here in the next update.')
+        ->assertSee('Your dashboard fills up as members join.')
         ->assertSee('data-help="orgs.union.dashboard"', false)
         ->assertSee('fi-tenant-menu', false);
     expect($this->tree['union']->getCurrentTenantLabel())->toBe('Union');

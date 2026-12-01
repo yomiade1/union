@@ -10,6 +10,7 @@ use Modules\Core\Jobs\QueueHeartbeat;
 use Modules\Core\Jobs\SchedulerHeartbeat;
 use Modules\Core\Listeners\DiagnoseHealth;
 use Modules\Core\Listeners\UseBrandAsMailSender;
+use Modules\Core\Media\PurgeExpiredMedia;
 use Modules\Core\Panels\Admin\Pages\BrandPage;
 use Modules\Core\Panels\Admin\Pages\Dashboard;
 use Modules\Core\Panels\Admin\Pages\FeatureFlagsPage;
@@ -58,6 +59,7 @@ return [
         ['job' => SendErrorDigest::class, 'cron' => '0 7 * * *', 'timezone' => 'Africa/Lagos'],
         ['command' => 'horizon:snapshot', 'cron' => '*/5 * * * *'],
         ['command' => 'queue:prune-failed --hours=720', 'cron' => '30 3 * * *'],
+        ['job' => PurgeExpiredMedia::class, 'cron' => '10 2 * * *', 'timezone' => 'Africa/Lagos'],
     ],
     'settings' => Schema::class,
     'permissions' => [

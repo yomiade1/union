@@ -184,42 +184,158 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `members.union.search` | Search for your union |
 | `members.union.missing` | My union is not here |
 | `members.union.missing_body` | Tell us and we'll get in touch with them |
+| `members.union.find` | Find |
+| `members.union.results` | Unions that match (for screen readers) |
+| `members.union.choose` | This is my union |
+| `members.union.none` | We cannot find a union called “:query”. Check the spelling, or tell us about it below. |
+| `members.union.meta` | :state · :count branches (1: ":state · 1 branch"); `members.union.national` "National" when the union has no state |
+| `members.union.change` | Change union |
+| `members.union.branch` | Your branch |
+| `members.union.branch_choose` | Choose a branch |
+| `members.union.continue` | Continue |
+| `members.union.missing_name` | Union name |
+| `members.union.missing_send` | Tell us |
+| `members.union.missing_thanks` | Thanks. We'll get in touch with them. |
+| `members.union.errors.pick` | Choose your union from the list |
+| `members.union.errors.branch` | Choose your branch |
+| `members.union.errors.missing_name` | Enter the name of your union |
 | `members.verify.title` | Confirm you're a member |
 | `members.verify.body` | :union checks this against its member list. |
+| `members.verify.how` | How to confirm (for screen readers: the two links) |
+| `members.verify.by_staff_no` | Staff number |
+| `members.verify.by_payslip` | Payslip photo |
+| `members.verify.first_name` | First name |
+| `members.verify.surname` | Surname |
+| `members.verify.surname_hint` | As your employer spells it |
 | `members.verify.staff_no` | Staff or IPPIS number |
+| `members.verify.staff_no_hint` | It is on your payslip |
+| `members.verify.staff_no_again` | Type it again. We do not show it here. |
 | `members.verify.payslip` | Take a photo of your payslip |
-| `members.verify.payslip_hint` | It must show your union dues |
+| `members.verify.payslip_hint` | It must show your union dues. You can cover your pay. |
+| `members.verify.payslip_choose` | Take photo or choose file |
+| `members.verify.payslip_chosen` | Photo chosen: :name (shown with JavaScript after a file is chosen) |
+| `members.verify.payslip_consent` | I agree that my union and :brand can see this photo to check I'm a member. |
+| `members.verify.payslip_kept` | We delete the photo :days days after your union decides. |
+| `members.verify.payslip_time` | Your union usually checks a photo within 24 hours. |
 | `members.verify.private` | Only you and your union can see this. |
 | `members.verify.button` | Send to my union |
-| `members.verify.payslip_kept` | We delete the photo :days days after your union decides. |
+| `members.verify.errors.first_name` | Enter your first name |
+| `members.verify.errors.surname` | Enter your surname |
+| `members.verify.errors.staff_no` | Enter your staff or IPPIS number |
+| `members.verify.errors.payslip` | Choose a photo of your payslip |
+| `members.verify.errors.consent` | Tick the box to say we can show the photo to your union |
+| `members.verify.refused.too_many_tries` | You've tried a lot of times today. Try again tomorrow, or send a payslip photo. |
+| `members.verify.refused.union_not_open` | This union is not taking new members here yet. Choose your union again. |
+| `members.verify.refused.payslip_off` | Your union does not take payslip photos. Use your staff number. |
+| `members.verify.payslip_refused.not_image` | Send a photo (JPG, PNG or WebP). Other files cannot be checked. |
+| `members.verify.payslip_refused.too_large` | The photo is bigger than :mb MB. Take it again a bit further away. |
+| `members.verify.payslip_refused.too_small` | The photo is too small to read. Take it again closer up. |
+| `members.verify.payslip_refused.unreadable` | We cannot read this photo. Take it again. |
 | `members.consent.title` | Choose what we send you |
 | `members.consent.body` | Tick what you want. You can change this at any time. |
-| `members.consent.deals` | New deals and group buys |
-| `members.consent.union` | News from your union |
-| `members.consent.programmes` | Programmes you can apply for |
+| `members.consent.legend` | Messages you can choose (for screen readers) |
+| `members.consent.deals` | New deals and group buys (sub-line `deals_sub` "About 2 messages a week") |
+| `members.consent.union_news` | News from your union (sub-line `union_news_sub` "Sent by :union") |
+| `members.consent.programmes` | Programmes you can apply for (sub-line `programmes_sub` "Such as scholarships") |
 | `members.consent.always` | We always send messages about your payments and account. |
 | `members.consent.button` | Save and continue |
 | `members.consent.skip` | Skip for now |
 | `members.pending.title` | Your union is checking |
 | `members.pending.body` | This usually takes less than 24 hours. We'll text you when it's done. |
+| `members.pending.step_phone` | Phone number confirmed (meta: `members.when.today` "Today, :time" or `members.when.date` ":date, :time", Lagos time) |
+| `members.pending.step_sent` | Details sent to your union |
+| `members.pending.step_list` | :union checks its member list (a payslip: `step_photo` ":union checks your payslip photo") |
+| `members.pending.usually` | Usually less than 24 hours |
+| `members.pending.step_card` | Your member card is ready |
+| `members.pending.while_title` | While you wait |
 | `members.pending.while` | You can look at deals now. You can use them once your union confirms you. |
+| `members.pending.wrong` | Sent the wrong details? |
 | `members.pending.change` | Change what you sent |
-| `members.verified.title` | You're in, :name! |
+| `members.pending.deals` | Look at deals |
+| `members.verified.title` | You're in, :name! (no name: `title_anon` "You're in!"; page title `short_title` "You're in") |
 | `members.verified.body` | :union confirmed you. Here's your member card. |
+| `members.verified.offline` | Your card works without data. Find it under Card at any time. |
 | `members.verified.button` | Start saving |
 | `members.rejected.title` | Your union could not confirm you |
 | `members.rejected.body` | Reason: :reason. |
+| `members.rejected.reasons.no_match` | your details do not match your union's member list |
+| `members.rejected.reasons.not_on_list` | your union cannot find you on its member list |
+| `members.rejected.reasons.details_mismatch` | your details do not match your union's records |
+| `members.rejected.reasons.payslip_unclear` | your union could not read your payslip photo |
+| `members.rejected.reasons.not_member` | your union says you are no longer a member |
+| `members.rejected.reasons.recheck_expired` | your union could not confirm you're still a member |
+| `members.rejected.note` | Your union says: :note |
+| `members.rejected.what` | What you can do |
+| `members.rejected.try_again` | Check the number on your payslip and try again. |
+| `members.rejected.send_photo` | Send a payslip photo. A person at your union will check it. (only while payslips are on) |
+| `members.rejected.ask_branch` | Ask your branch secretary to add you to the member list. |
 | `members.rejected.retry` | Try again with different details |
+| `members.rejected.contact` | Contact us |
 | `members.rejected.not_charged` | You have not been charged. Joining is free. |
+| `members.contact.title` | Contact us |
+| `members.contact.phone`, `.whatsapp`, `.email` | Call us, WhatsApp, Email |
+| `members.contact.none` | Contact details are coming soon. |
 | `members.card.title` | Your card |
 | `members.card.confirmed` | Confirmed member |
+| `members.card.member_id`, `.valid_until` | Member ID, Valid until |
 | `members.card.offline` | Your card works without data. |
 | `members.card.show` | Show this when a shop or your union asks for your member card. |
 | `members.card.ready` | Ready to show |
 | `members.card.ready_body` | Codes for the deals you saved. Open one at the till. |
+| `members.card.ready_empty` | Deals you save show here, ready to open at the till. |
+| `members.card.retired` | Retired member |
+| `members.card.no_end` | No end date |
+| `members.card.qr_label` | Member QR code |
+| `members.card.recheck` | Your union checks your membership again each year. Next check: :date. |
+| `members.card.rechecking` | Your union is checking your membership again. Your card still works. (info banner on the Card tab while a re-check is open; Home in S3.17) |
+| `members.sms.recheck_due` | :brand: :union is checking your membership again. Your card still works. Open the app if they ask for a payslip photo. |
+| `members.sms.lapsed` | :brand: :union could not confirm you're still a member, so your card has stopped. Open the app to confirm again. |
+| `members.card.saved_at` | Saved :date. Open the app with data to update it. |
+| `members.card.see_progress` | See where your union is |
+| `members.card.rejected`, `.see_why` | Your union could not confirm you, so there is no card yet. · See why and what to do |
+| `members.card.lapsed`, `.confirm_again` | Your card has stopped. Confirm you're still a member to use it again. · Confirm you're still a member |
+| `members.card.join` | Join your union |
+| `members.union.nav.approvals` | Approvals |
+| `members.union.nav.members` | Members |
+| `members.union.members.columns.*` | Name · Member ID · Branch · Status · Confirmed · Next check |
+| `members.union.members.empty` | No one has joined yet |
+| `members.status.*` | Waiting · Confirmed · Not confirmed · Lapsed · Retired (pending, verified, rejected, lapsed, retired) |
+| `members.union.stats.heading` | Members |
+| `members.union.stats.confirmed` | Confirmed members |
+| `members.union.stats.waiting` | Waiting for you (description `waiting_open` "Open Approvals", a link, for a person who decides) |
+| `members.union.stats.joined_this_month` | Joined this month |
+| `members.union.stats.matched` | Matched your list on their own |
+| `members.approvals.title` | Approvals |
+| `members.approvals.waiting` | :count people are waiting. (1: ":count person is waiting.") |
+| `members.approvals.matched` | :count matched your list and joined on their own. |
+| `members.approvals.private` | Only you and other admins of your union can see these details. Payslip photos are deleted :days days after you decide. |
+| `members.approvals.empty` | Nobody is waiting for you. |
+| `members.approvals.columns.*` | Name, Staff number, Branch, Sent, Why it needs you, Waiting |
+| `members.approvals.method.list_match`, `.payslip` | Staff number, Payslip photo (`.recheck` "Yearly check", `.manual` "Added by your union") |
+| `members.approvals.reasons.surname` | Surname spelt “:list” on list (surname_close and surname_mismatch) |
+| `members.approvals.reasons.*` | First name differs; Branch on list: :branch; Number not on list; No member list yet; Number used by another member; Retired on list; Photo to check; Yearly check; Not on your new list (filter labels: `surname_close` "Surname spelt a little differently", `surname_mismatch` "Surname differs", `branch_any` "Branch differs") |
+| `members.approvals.approve_selected`, `.reject_selected`, `.review` | Approve selected, Reject selected, Review |
+| `members.approvals.approve_confirm` | Approve :count people? We'll text each of them. (1: "Approve :count person? We'll text them.") |
+| `members.approvals.reject_heading` | Reject :count people? (1: "Reject :count person?") |
+| `members.approvals.reject_body` | We text each person the reason. They can try again with different details. |
+| `members.approvals.reason` | Reason |
+| `members.approvals.reject_reasons.*` | Not on our member list, Details do not match, Payslip photo is not clear, No longer a member |
+| `members.approvals.note` | Note to the person (optional) |
+| `members.approvals.reject_button` | Reject :count people (1: "Reject :count person") |
+| `members.approvals.keep_waiting` | Keep waiting |
+| `members.approvals.too_many` | Choose :max people or fewer at a time. |
+| `members.approvals.approved` | :count members approved. We have sent each of them a text. (1: ":count member approved. We have sent them a text.") |
+| `members.approvals.rejected` | :count people rejected. We have sent each of them a text. (1: ":count person rejected. We have sent them a text.") |
+| `members.approvals.skipped` | :count could not be changed. Open them to see why. |
+| `members.approvals.approve`, `.approve_one`, `.approve_retired`, `.reject` | Approve; Approve this person? We'll text them.; Approve as retired; Reject |
+| `members.approvals.decided_already` | Someone has already decided this. |
+| `members.approvals.number_in_use` | Another member already uses this staff number. |
+| `members.approvals.typed` | Staff number they typed |
+| `members.approvals.compare` | What they sent next to your list (columns `they_sent` "What they sent", `your_list` "Your list"; `same` "Same") |
+| `members.approvals.payslip_alt` | Payslip photo from :name |
 | `members.home.hello` | Hello, :name |
 | `members.home.hello_anon` | Hello |
-| `members.home.empty` | Your savings show here once you start using deals. |
+| `members.home.empty` | Your savings show here once you start using deals. (not shown since S3.17: Home shows the savings record) |
 | `members.tabs.home`, `.deals`, `.card`, `.wallet`, `.me` | Home, Deals, Card, Wallet, Me |
 | `members.deals.title` | Deals |
 | `members.deals.empty` | Deals for your union show here soon. |
@@ -237,11 +353,56 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `core.offline.body` | Check your data or Wi-Fi, then try again. |
 | `members.home.saved_month` | You saved this month |
 | `members.home.saved_total` | :amount saved since you joined |
+| `members.home.pending`, `.pending_link` | Your union is checking your details.; See where it is (standing card on Home, S3.17) |
+| `members.home.rejected`, `.rejected_link` | Your union could not confirm you.; See what you can do |
+| `members.home.lapsed`, `.lapsed_link` | Your card has stopped.; Confirm you're still a member |
+| `members.home.chart_caption` | Money saved by month (table columns `chart_month` "Month", `chart_saved` "Saved") |
+| `members.home.wallet` | Wallet balance :amount |
+| `members.home.history` | See history |
+| `members.me.account` | Your account (Me heading when there is no name) |
+| `members.me.card` | Member card (Me row for a confirmed member, meta the member ID) |
+| `members.status.badge.verified`, `.retired`, `.pending`, `.rejected`, `.lapsed` | Confirmed member, Retired member, Waiting for your union, Not confirmed, Card stopped (Me badge) |
+| `core.ui.chart.label`, `.value` | Label, Value (default `x-ui.bar-chart` table headings) |
 | `members.home.pay_less` | Pay less for |
 | `members.family.title` | Family members |
 | `members.family.body` | Add up to :max people. They can use deals and buy at member prices. They cannot see your wallet or history. |
 | `members.family.add` | Add a family member |
+| `members.family.meta` | :count of :max added (Me row) |
+| `members.family.off` | Your union has not turned on family members. |
+| `members.family.list` | People you added |
+| `members.family.row_meta` | :relation · :status |
+| `members.family.status.invited`, `.active` | Invited · Not signed in yet; Can use deals |
+| `members.family.relations.spouse`, `.child`, `.parent`, `.other` | Husband or wife, Child, Parent, Other family |
+| `members.family.remove`, `.remove_named` | Remove; Remove :name |
+| `members.family.remove_title`, `.remove_body`, `.keep` | Remove :name?; They can no longer use member deals. You can add them again later.; Keep |
+| `members.family.removed` | :name can no longer use member deals. (toast) |
+| `members.family.what` | What family members can and cannot do (`can_title` "They can", `cannot_title` "They cannot") |
+| `members.family.can.deals`, `.prices` | Use deals at shops; Buy airtime, data and bills at member prices |
+| `members.family.cannot.card`, `.wallet`, `.messages` | See your member card; See your wallet or history; See your messages or settings |
+| `members.family.add_title` | Add someone |
+| `members.family.name`, `.phone`, `.phone_hint`, `.relation` | Their name; Their phone number; Like 0803 412 7756; They are your |
+| `members.family.added` | We texted :name to say you added them. (toast) |
+| `members.family.limit` | You have added :max family members. Remove one to add someone else. (1: "family member") |
+| `members.family.trust` | We text them to say you added them. We never show them your details. |
+| `members.family.errors.name`, `.name_long`, `.relation` | Enter their name; Name must be 80 characters or fewer; Choose who they are to you |
+| `members.family.refused.family_off` | Your union has not turned on family members. |
+| `members.family.refused.limit_reached` | You have added as many family members as your union allows. Remove one to add someone else. |
+| `members.family.refused.own_phone` | You cannot add your own phone number. |
+| `members.family.refused.phone_is_member` | This number belongs to a member. They can use deals with their own card. |
+| `members.family.refused.phone_taken` | This number is already a family member of someone else. (never says whose) |
+| `members.family.refused.too_many_adds` | You've tried to add a lot of family members today. Try again tomorrow. (refused tries count too; M3 close review) |
+| `members.card.family` | The member card belongs to :name, who added you. You can use deals with your own phone. (`family_anon` without a name; link `family_deals` "Look at deals") |
+| `members.status.badge.family` | Family member (Me badge) |
+| `members.sms.family_invited` | :brand: :name added you as a family member. Sign in at :host with this number to use member deals. |
+| `members.sms.family_removed` | :brand: :name removed you as a family member. You can no longer use member deals here. |
+| `members.settings.members_family_max` | Family members a member may add (0 turns family members off) |
 | `members.invite.title` | You both get :amount |
+| `members.delete.title` | Delete your account? (sheet on Your data and the page without JavaScript) |
+| `members.delete.body` | You will lose your member card, saved deals and wallet balance. This cannot be undone. |
+| `members.delete.family` | Your family members will no longer be able to use member deals. (only when the member has family members) |
+| `members.delete.confirm`, `.keep` | Delete account (danger); Keep account (outline) |
+| `members.delete.done` | Your account will be deleted within 30 days. (toast on Welcome) |
+| `members.sms.inactive_warning` | :brand: you have not used your account for a long time. Sign in within 30 days or we will delete it. |
 | `members.install.title` | Add :brand to your home screen |
 | `members.install.body` | It opens faster, and your member card works without data. |
 
@@ -326,7 +487,7 @@ Lang keys are `module.screen.element`. The English below is the source of truth.
 | `orgs.agreement.confirm` | I accept the union agreement for :union |
 | `orgs.agreement.button` | Accept and continue |
 | `orgs.agreement.waiting` | An admin of :union needs to accept the agreement first. |
-| `orgs.union.dashboard.empty` | Your dashboard fills up as members join. Member approvals start here in the next update. |
+| `orgs.union.dashboard.empty_members` | Your dashboard fills up as members join. |
 
 The rest of the form labels, hints and errors, and the review screen copy, are in `modules/Orgs/lang/en/orgs.php` (`orgs.apply.*`, `orgs.applications.*`, `orgs.mail.*`).
 

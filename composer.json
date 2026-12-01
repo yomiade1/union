@@ -6,6 +6,9 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "ext-xmlreader": "*",
+        "ext-zip": "*",
+        "bacon/bacon-qr-code": "^3.1",
         "filament/filament": "^5.7.6",
         "laravel/framework": "^13.17",
         "laravel/horizon": "^5.52",
@@ -35,7 +38,8 @@
             "Modules\\Orgs\\": "modules/Orgs/src/",
             "Modules\\Orgs\\Database\\Factories\\": "modules/Orgs/database/factories/",
             "Modules\\Orgs\\Database\\Seeders\\": "modules/Orgs/database/seeders/",
-            "Modules\\Members\\": "modules/Members/src/"
+            "Modules\\Members\\": "modules/Members/src/",
+            "Modules\\Members\\Database\\Factories\\": "modules/Members/database/factories/"
         },
         "files": [
             "app/helpers.php"

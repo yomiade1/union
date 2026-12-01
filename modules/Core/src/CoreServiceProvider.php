@@ -11,9 +11,11 @@ use App\Support\Modules\ModuleRegistry;
 use App\Support\Settings\SettingsRegistry;
 use App\Support\Settings\SettingsRepository;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Core\Flags\FeatureFlags;
+use Modules\Core\Http\Middleware\ClearOfflineData;
 use Modules\Core\Install\InstallState;
 use Modules\Core\Install\InstallWizard;
 
@@ -40,8 +42,9 @@ final class CoreServiceProvider extends ServiceProvider
         $this->app->singleton(InstallState::class, fn (): InstallState => InstallState::fromSettings());
     }
 
-    public function boot(): void
+    public function boot(Router $router): void
     {
+        $router->aliasMiddleware('offline.clear', ClearOfflineData::class);
         Livewire::component('core.install-wizard', InstallWizard::class);
 
         if ($this->app->runningInConsole()) {

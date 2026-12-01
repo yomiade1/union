@@ -42,7 +42,7 @@ final class SameHostBack
     /**
      * A path on this host: starts with one slash (//other.example or /\\other would leave it), no scheme, no control characters.
      */
-    private static function isLocalPath(string $path): bool
+    public static function isLocalPath(string $path): bool
     {
         return preg_match('#^/(?![/\\\\])[^\s\x00-\x1F\\\\]*$#', $path) === 1;
     }

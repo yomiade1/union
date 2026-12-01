@@ -18,7 +18,8 @@ it('needs a member on every tab', function (string $path) {
 })->with('tabs');
 
 it('draws the tab bar: five items, the third is the centre tab, the current one is marked', function (string $path, string $key) {
-    $this->asMember();
+    // Home needs a member record (S3.11); the other tabs do not.
+    $path === '/app' ? $this->asJoinedMember() : $this->asMember();
     $html = $this->get($path)->assertOk()
         ->assertSee('data-help="members.'.$key.'"', false)
         ->getContent();
@@ -33,6 +34,12 @@ it('draws the tab bar: five items, the third is the centre tab, the current one 
     expect($links[0][$index])->toContain('aria-current="page"');
 })->with('tabs');
 
+it('sends a member with no record from /app to /app/join/union', function () {
+    $this->asMember();
+
+    $this->get('/app')->assertRedirect('/app/join/union');
+});
+
 it('lists the tabs in order with the prototype icons', function () {
     expect(array_column(MemberTabs::items(), 'key'))->toBe(['home', 'deals', 'card', 'wallet', 'me'])
         ->and(array_column(MemberTabs::items(), 'icon'))->toBe(['home', 'tag', 'qr', 'wallet', 'user'])
@@ -40,7 +47,7 @@ it('lists the tabs in order with the prototype icons', function () {
 });
 
 it('shows the brand name in the top bar and a hidden offline bar', function () {
-    $this->asMember();
+    $this->asJoinedMember();
 
     $this->get('/app')->assertOk()
         ->assertSee('<header class="topbar"', false)
@@ -50,16 +57,23 @@ it('shows the brand name in the top bar and a hidden offline bar', function () {
 });
 
 it('shows each placeholder text', function () {
-    $this->asMember($this->member(['name' => 'Amina Okafor']));
+    // Home needs a member record (S3.11).
+    $user = $this->joinedMember()->user()->firstOrFail();
+    $user->forceFill(['name' => 'Amina Okafor'])->save();
+    $this->asMember($user);
 
-    $this->get('/app')->assertSee('Hello, Amina Okafor')->assertSee('Your savings show here once you start using deals.');
+    // S3.17: Home greets by first name and shows the savings record instead of the placeholder.
+    $this->get('/app')->assertSee('Hello, Amina')->assertSee('You saved this month');
     $this->get('/app/deals')->assertSee('<h1', false)->assertSee('Deals for your union show here soon.');
-    $this->get('/app/card')->assertSee('Your card')->assertSee('Your member card shows here once your union confirms you.');
+    $this->get('/app/card')->assertSee('Your card')->assertSee('class="mcard"', false);
     $this->get('/app/wallet')->assertSee('Wallet')->assertSee('Your wallet balance and history show here.');
 });
 
 it('says Hello without a name', function () {
-    $this->asMember($this->member(['name' => null]));
+    // Home needs a member record (S3.11).
+    $user = $this->joinedMember()->user()->firstOrFail();
+    $user->forceFill(['name' => null])->save();
+    $this->asMember($user);
 
     $this->get('/app')->assertSee('>Hello<', false)->assertDontSee('Hello,');
 });
@@ -82,7 +96,7 @@ it('lists security with the device count, language, appearance and sign out on M
 });
 
 it('shows a brand rename on the next request', function () {
-    $this->asMember();
+    $this->asJoinedMember();
     app(UpdateSetting::class)->handle('system', 'brand.name', 'Workers Plus');
 
     $this->get('/app')->assertSee('<b>Workers Plus</b>', false);

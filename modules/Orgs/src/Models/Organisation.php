@@ -203,8 +203,16 @@ final class Organisation extends Model implements HasCurrentTenantLabel, HasName
         return $this->id;
     }
 
+    /**
+     * The parent, loaded on demand even when this row came from a list of several
+     * (strict mode refuses lazy loading there): settings walk up from any row.
+     */
     public function settingParent(): ?SettingScope
     {
+        if (! $this->relationLoaded('parent')) {
+            $this->setRelation('parent', $this->parent_id === null ? null : $this->parent()->first());
+        }
+
         return $this->parent;
     }
 

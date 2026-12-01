@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -25,6 +26,12 @@ use Modules\Identity\Actions\SignInMember;
 use Modules\Identity\Enums\RoleContext;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\Reauthentication;
+use Modules\Members\Enums\MemberStatus;
+use Modules\Members\Models\Member;
+use Modules\Members\Models\MemberList;
+use Modules\Members\Models\MemberListRow;
+use Modules\Members\Support\PersonName;
+use Modules\Members\Support\StaffNumber;
 use Modules\Messaging\Sms\Drivers\FakeSmsDriver;
 use Modules\Orgs\Actions\CreateOrganisation;
 use Modules\Orgs\Data\OrganisationData;
@@ -38,6 +45,11 @@ use Tests\Concerns\OrgScopeAssertions;
 abstract class TestCase extends BaseTestCase
 {
     use OrgScopeAssertions;
+
+    /** The tree joinedMember() uses when no organisation is given (made once per test). */
+    private ?Organisation $joinBranch = null;
+
+    private int $joinPhones = 0;
 
     protected function setUp(): void
     {
@@ -260,5 +272,89 @@ abstract class TestCase extends BaseTestCase
             'other_union' => $otherUnion,
             'other_branch' => $otherBranch,
         ];
+    }
+
+    /**
+     * A member-type user with a `members` row in $branch (any organisation: a branch, or a
+     * union with no branches), with the given status. Without $branch, the LASUTH branch of
+     * organisationTree() (made once per test). Each call makes a new user with its own phone.
+     *
+     * @param  array<string, mixed>  $attributes  members columns
+     */
+    protected function joinedMember(string $status = 'verified', ?Organisation $branch = null, array $attributes = []): Member
+    {
+        $branch ??= $this->joinBranch ??= $this->organisationTree()['branch'];
+        $status = MemberStatus::from($status);
+
+        $user = $this->member(['phone_e164' => sprintf('+23480355%05d', ++$this->joinPhones), 'name' => fake()->name()]);
+        $confirmed = in_array($status, [MemberStatus::Verified, MemberStatus::Retired, MemberStatus::Lapsed], true);
+
+        return Member::factory()->create([
+            'user_id' => $user->id,
+            'organisation_id' => $branch->id,
+            'union_id' => $branch->union()?->id,
+            'status' => $status,
+            'verified_at' => $confirmed ? now() : null,
+            'verified_method' => $confirmed ? 'list_match' : null,
+            ...$attributes,
+        ]);
+    }
+
+    /**
+     * joinedMember(), then signed in as that member through asMember().
+     */
+    protected function asJoinedMember(string $status = 'verified', ?Organisation $branch = null): Member
+    {
+        $member = $this->joinedMember($status, $branch);
+        $this->asMember($member->user()->firstOrFail());
+
+        return $member;
+    }
+
+    /**
+     * A processed member list for $org with rows made directly (no file): each row is
+     * [staff number, surname, first name?, branch?, retired?]. Active lists get effective_at now.
+     *
+     * @param  list<array{0: string, 1: string, 2?: ?string, 3?: ?string, 4?: bool}>  $rows
+     */
+    protected function memberList(Organisation $org, array $rows, string $status = 'active'): MemberList
+    {
+        $union = $org->union() ?? $org;
+        $list = MemberList::factory()->create([
+            'organisation_id' => $org->id,
+            'status' => $status,
+            'row_count' => count($rows),
+            'valid_count' => count($rows),
+            'processed_at' => now(),
+            'effective_at' => $status === 'active' ? now() : null,
+        ]);
+
+        foreach (array_values($rows) as $i => $row) {
+            $firstName = isset($row[2]) ? PersonName::normalise($row[2]) : '';
+            $branch = isset($row[3]) ? PersonName::normalise($row[3]) : '';
+            MemberListRow::factory()->create([
+                'member_list_id' => $list->id,
+                'organisation_id' => $org->id,
+                'row_number' => $i + 2,
+                'staff_no_hash' => StaffNumber::hash($row[0], $union),
+                'surname_norm' => PersonName::normalise($row[1]),
+                'first_name_norm' => $firstName === '' ? null : $firstName,
+                'branch_ref' => $branch === '' ? null : $branch,
+                'retired' => $row[4] ?? false,
+                'raw' => ['staff_no' => $row[0], 'surname' => $row[1]],
+            ]);
+        }
+
+        return $list;
+    }
+
+    /**
+     * A real image made with gd (black, the given size) as an upload: jpeg, png, webp or gif.
+     */
+    protected function payslipUpload(string $type = 'jpeg', int $width = 1200, int $height = 1600): UploadedFile
+    {
+        $extension = $type === 'jpeg' ? 'jpg' : $type;
+
+        return UploadedFile::fake()->image('payslip.'.$extension, $width, $height);
     }
 }

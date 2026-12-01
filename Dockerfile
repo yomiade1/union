@@ -45,14 +45,19 @@ RUN npm run build && npm run budget
 FROM serversideup/php:8.4-fpm-nginx-alpine AS app
 
 USER root
-RUN install-php-extensions intl bcmath gd redis pcntl \
+RUN install-php-extensions intl bcmath gd exif redis pcntl zip \
     && apk add --no-cache icu-data-full
 COPY docker/php/conf.d/zz-app.ini /usr/local/etc/php/conf.d/zz-app.ini
 COPY --chmod=755 docker/entrypoint.d/ /etc/entrypoint.d/
 
+# Upload limits agree with zz-app.ini: a member list may be up to 10 MB
+# (members.lists.max_upload_mb), plus room for the rest of the form.
 ENV PHP_OPCACHE_ENABLE=1 \
     AUTORUN_ENABLED=false \
-    SSL_MODE=off
+    SSL_MODE=off \
+    PHP_UPLOAD_MAX_FILE_SIZE=12M \
+    PHP_POST_MAX_SIZE=14M \
+    NGINX_CLIENT_MAX_BODY_SIZE=14M
 
 USER www-data
 WORKDIR /var/www/html

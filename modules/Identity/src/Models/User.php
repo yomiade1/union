@@ -50,6 +50,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $theme auto, light or dark; null = not chosen (theme.default_mode)
  * @property UserStatus $status
  * @property Carbon|null $last_seen_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'locale'])]
 #[Hidden(['password', 'remember_token', 'app_pin_hash', 'app_authentication_secret', 'app_authentication_recovery_codes'])]

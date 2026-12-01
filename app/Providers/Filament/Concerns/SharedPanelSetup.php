@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament\Concerns;
 
+use App\Http\Middleware\EnsureModuleEnabled;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\Filament\InitialsAvatarProvider;
 use App\Support\Modules\ModuleRegistry;
@@ -24,6 +25,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Modules\Core\Http\Middleware\EnsureInstalled;
 use Modules\Core\Http\Middleware\SetLocale;
@@ -150,6 +152,24 @@ trait SharedPanelSetup
         }
 
         return [$resources, $pages, $widgets];
+    }
+
+    /**
+     * Requires the `routes.{group}` file of each enabled module, each wrapped in
+     * EnsureModuleEnabled for its module. Called inside a panel's route group (the
+     * union panel's authenticated tenant routes), so the routes get the panel's
+     * middleware, name prefix and URL prefix (ADR-033).
+     */
+    public static function moduleRoutes(string $group): void
+    {
+        foreach (app(ModuleRegistry::class)->enabled() as $manifest) {
+            if (! isset($manifest->routes[$group])) {
+                continue;
+            }
+
+            Route::middleware(EnsureModuleEnabled::class.':'.$manifest->name)
+                ->group($manifest->path($manifest->routes[$group]));
+        }
     }
 
     /**
