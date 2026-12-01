@@ -8,9 +8,10 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m4 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), all merged.
-State: M3 done and merged 2026-12-01 (hosted CI green on all five jobs at 269ddfd). Next: the M4 plan.
-  and in a fresh clone at 10a3ff3; smoke and acceptance table below (all pass). Next: open the M3 pull request to main with the
-  acceptance table, record the hosted CI run in "Hosted CI runs", merge with a merge commit (README §8). Then plan M4 (outline only).
+State: M3 done and merged 2026-12-01 (hosted CI green on all five jobs at 269ddfd). M4 plan written 2026-12-01:
+  docs/milestones/M4-partners-onboarding.md, status proposed, with ADR-037 to ADR-043 (proposed) in DECISIONS.md.
+  Next: the owner approves the M4 plan (and the ADRs), then S4.01. No M4 code yet; the gate was not re-run for this
+  docs-only commit (last green: 1450 tests at 10a3ff3).
   Tags: none pushed (m1, m2, m3 not tagged); the owner asked to leave tagging for now.
   Open questions: Q15, Q16, Q17 (M2), and from the M3 close review Q18 (family refusal reveals that a number belongs to a member;
   tries now limited by members.family_adds_per_day) and Q19 (address and browser stay in a deleted person's audit rows).
@@ -18,6 +19,21 @@ State: M3 done and merged 2026-12-01 (hosted CI green on all five jobs at 269ddf
   Local `app` database: untouched by the close (the smoke ran on app_smoke, now dropped), so the walk accounts below are still there.
   Member pages are sent Cache-Control no-store (alias member.no_store, first in member-app and on /app/unlock): keep it on any new
   member route group.
+M4 notes (plan):
+  Must-have S4.01–S4.16, S4.18, S4.19, S4.22–S4.25; can-follow S4.17 (bank account), S4.20 and S4.21 (readers to Core,
+    bulk location import). The partner portal shell moved up to S4.04 (apply lands people in it).
+  Choices the owner must approve (the docs were silent): Dojah as first identity-check driver; partner roles held through
+    partner_user.role_id (names Partner owner, Business manager, Partner finance, Cashier, Developer); TOTP for every partner
+    portal user in M4 (setting partners.portal.mfa_required); password sign-up only (phone-code sign-in in M5); one email per
+    account type, contact phone on the partner (not users.phone_e164); partner types and categories as Core terms (editor in
+    M10); review time in working days (partners.review_sla_days replaces partners.review_sla_hours); PDF documents allowed
+    for partners (attachment-only download); one opening span per day, typed coordinates (no map until M10); production
+    with no check provider falls back to uploads.
+  Slices to check carefully: S4.06 moves CheckSignInCode's lookup into Identity\Codes\ConsumeCode (existing tests unchanged);
+    S4.11 save-on-blur under the CSP-safe build (M2 note on wire:model.live.blur); S4.15 endpoints to check against Dojah's
+    reference; S4.20 moves M3 readers (test count unchanged except one arch case); S4.23 needs
+    `composer require dompdf/dompdf:^3.1` (allowlisted; ext-dom and ext-mbstring checked in doctor and the CI image job).
+  Audit keys must avoid the masked substrings, now including nin (opening, signing, warning) and pin (mapping, typing).
 M3 notes (plan):
   Must-have S3.01–S3.05, S3.07, S3.09–S3.12, S3.14–S3.22; can-follow S3.06 (XLSX), S3.08 (union settings page), S3.13
     (union members list and dashboard figures). Slices to check carefully: S3.06 needs ext-zip and ext-xmlreader (add zip to
@@ -598,7 +614,39 @@ Security and privacy review (S3.22): fixes `b41b40e` (family adds limited per da
 
 Not run: Docker mode, the production image build, and any local (Windows) session.
 
-## M4 to M10
+## M4 Partners I: onboarding — status: proposed
+
+Plan: [M4-partners-onboarding.md](M4-partners-onboarding.md) (written 2026-12-01, waiting for the owner's approval; ADR-037 to ADR-043 proposed).
+
+| Slice | Status | Date | Ran in | Commit | Tests | Notes |
+|---|---|---|---|---|---|---|
+| S4.01 Partners module, taxonomy terms (partner types and categories) | todo | | | | | |
+| S4.02 Partner, brand and location tables, partner scope | todo | | | | | |
+| S4.03 Partner users, partner roles, `PartnerAccess` and policies | todo | | | | | |
+| S4.04 Partner portal panel shell (Filament `partner` panel) | todo | | | | | |
+| S4.05 Apply flow I: application form, restricted categories, account and draft partner | todo | | | | | |
+| S4.06 Apply flow II: confirm email and phone by code | todo | | | | | |
+| S4.07 Apply flow III: duplicate detection and "Join your team's account" | todo | | | | | |
+| S4.08 Requirement sets: tables, matching and merging, versions, default sets | todo | | | | | |
+| S4.09 Requirements builder (admin) | todo | | | | | |
+| S4.10 Setup checklist engine: partner requirements, statuses, blocking rules, sync, send for review | todo | | | | | |
+| S4.11 Checklist home and simple task pages (fields, questions, training): save and resume | todo | | | | | |
+| S4.12 Documents: private upload of PDFs and images, task page, downloads | todo | | | | | |
+| S4.13 Document expiry and reminders | todo | | | | | |
+| S4.14 Identity check interface, fake driver, settings, `partner_checks`, health check | todo | | | | | |
+| S4.15 First real identity-check driver (Dojah) | todo | | | | | |
+| S4.16 CAC and TIN tasks: auto-fill, confirm or correct, risk flags, fallback to upload | todo | | | | | |
+| S4.17 Bank account with name match (can-follow) | todo | | | | | |
+| S4.18 Brands: logo and description, public images, multi-brand | todo | | | | | |
+| S4.19 Locations: one or many, opening and holiday hours | todo | | | | | |
+| S4.20 CSV and XLSX readers move to Core (can-follow) | todo | | | | | |
+| S4.21 Bulk location import with mapping, validation, duplicates and preview; export (can-follow) | todo | | | | | |
+| S4.22 Agreements I: versions, plain summary and what changed (admin) | todo | | | | | |
+| S4.23 Agreements II: signing, PDF copy (dompdf), new versions and re-signing | todo | | | | | |
+| S4.24 Assisted onboarding: staff set up a partner, invite to finish, hand over, waive | todo | | | | | |
+| S4.25 Milestone close | todo | | | | | |
+
+## M5 to M10
 
 Not planned yet. Each gets its table here when its plan is written.
 
