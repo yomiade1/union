@@ -89,4 +89,6 @@ interface PartnersAuditAction extends AuditAction
     public const string PARTNER_HANDED_OVER = 'partners.partner.handed_over';
 
     public const string REQUIREMENT_WAIVED = 'partners.requirement.waived';
+
+    public const string REQUIREMENT_RESET = 'partners.requirement.reset';
 }

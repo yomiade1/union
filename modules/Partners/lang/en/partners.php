@@ -49,6 +49,8 @@ return [
         'partners_checks_dojah_environment' => 'Dojah service (use Sandbox to test)',
         'partners_checks_dojah_app_id' => 'Dojah app ID',
         'partners_checks_dojah_secret_key' => 'Dojah secret key',
+        'partners_checks_per_user_per_day' => 'Most identity checks one person can run in a day, across businesses (1 to 100)',
+        'partners_checks_not_found_flag_after' => 'Checks that find nothing before the business is flagged for review (1 to 20)',
         'partners_brands_max' => 'Most brands one business can have (1 to 200)',
         'partners_brands_logo_max_mb' => 'Largest logo a partner can upload, in MB (1 to 10)',
         'partners_brands_logo_cache_seconds' => 'Seconds browsers may keep the logo of a business that is not live yet (0 to 86,400)',
@@ -482,6 +484,10 @@ return [
         'hint' => 'The partner sees your note as "Not needed: …". Write it for them.',
         'note' => 'Note for the partner',
         'done' => 'Task waived.',
+        'reset' => 'Allow another check',
+        'reset_title' => 'Allow another check: :task',
+        'reset_hint' => 'The partner can then check a NIN again and change the owner\'s name. The earlier check stays in the list.',
+        'reset_done' => 'The partner can check again.',
         'errors' => [
             'not_waivable' => 'This task cannot be waived.',
             'note' => 'Write a note of 5 to 500 characters',
@@ -653,6 +659,7 @@ return [
         'checked' => 'Checked',
         'errors' => [
             'number' => 'Enter an 11-digit NIN',
+            'used' => 'You have already checked a NIN for this task. Contact us if you need to check another one.',
         ],
     ],
     'checks' => [
@@ -1011,6 +1018,7 @@ return [
             'trading_name' => 'Enter the name members see, from 2 to 150 characters',
             'website' => 'Enter a web address that starts with https://',
             'owner_name' => 'Enter their full name, from 2 to 150 characters',
+            'owner_name_locked' => 'The owner\'s name is fixed once their NIN is checked. Contact us to change it.',
             'owner_role' => 'Choose their role from the list',
             'answer' => 'Enter an answer of up to :max characters',
             'choice' => 'Choose an answer from the list',
@@ -1084,6 +1092,7 @@ return [
         'name_mismatch' => 'Names do not match',
         'cac_corrected' => 'CAC details corrected by the partner',
         'new_business' => 'Registered recently',
+        'checks_not_found' => 'Several checks found nothing',
     ],
     'location_status' => [
         'active' => 'Open',

@@ -523,6 +523,10 @@ The rest of the form labels, hints and errors, and the review screen copy, are i
 | `partners.duplicates.asked_body` | We've asked the owner of :name to add you. We'll email you when they answer. |
 | `partners.duplicates.asked_body_unnamed` (M4 close review) | We've asked the owner of that business to add you. We'll email you when they answer. |
 | `partners.duplicates.phone_only` (M4 close review) | This phone is already linked to a business on :brand. We'll ask its owner. |
+| `partners.nin.errors.used` (M4 close review) | You have already checked a NIN for this task. Contact us if you need to check another one. |
+| `partners.task.errors.owner_name_locked` (M4 close review) | The owner's name is fixed once their NIN is checked. Contact us to change it. |
+| `partners.waive.reset` / `.reset_title` / `.reset_hint` / `.reset_done` (admin, M4 close review) | Allow another check · Allow another check: :task · The partner can then check a NIN again and change the owner's name. The earlier check stays in the list. · The partner can check again. |
+| `partners.flags.checks_not_found` (admin) | Several checks found nothing |
 | `partners.team_requests.*` | Team requests · Name, Email, Asked on, Status · Waiting, Expired · Add to team ("Add :name to your team", Role) · Decline ("Decline :name", "We'll email them to say you did not add them.", Note to them (optional)) · :name added. We emailed them how to sign in. · Request from :name declined · This request can no longer be answered. |
 | `partners.team_requests.empty` | No one has asked to join your team. |
 | `partners.mail.access_requested.*` | Someone asked to join :partner · :name (:email) asked to join your team at :partner. · See team requests |

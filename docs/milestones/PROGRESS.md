@@ -8,7 +8,7 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: y/gallant-einstein-f3ppcv (milestone/m4 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), all merged.
-State: clean, gate green (2136 tests). M4 in progress: S4.01 to S4.24 done, pre-close fixes done. Next: S4.25 (milestone close).
+State: clean, gate green (2142 tests). M4 in progress: S4.01 to S4.24 done, pre-close fixes done. Next: S4.25 (milestone close).
   M3 merged 2026-12-01 (hosted CI green at 269ddfd). M4 plan approved 2026-12-01 (ADR-037 to ADR-043 accepted).
   a732f9a fixed a month-end date bug in WarnAndRemoveInactiveAccounts (InactiveAccountsTest failed on the 1st of a month).
   Tags: none pushed (m1, m2, m3 not tagged); the owner asked to leave tagging for now.
@@ -363,6 +363,13 @@ M4 pre-close batch 2 (security review findings and two follow-ups):
     (contact_phone_confirmed_at) and sets NAMED (did the name match too). ApplySession keeps `named` per match; the check
     page shows a phone-only match as "This phone is already linked to a business on :brand. We'll ask its owner." (no name,
     no state) with the same Join / Different choices, and the asked page says "the owner of that business". Flags unchanged.
+  Checks as lookups: one answered (found/not found) NIN check per task: CheckIdentityNumber refuses `nin`
+    (partners.nin.errors.used) while CheckTasks::ninAnswered($row); while CheckTasks::ninLocks($partner) the owner name is
+    refused by SaveBusinessField and disabled on the task page. Staff (partners.partners.manage) reset it with ResetCheckTask
+    ("Allow another check" on the admin partner page; audit partners.requirement.reset). RunCheck also caps per person
+    (partners.checks.per_user_per_day, 5; cache partners:checks:user:{ulid}:{date}; system exempt) and flags checks_not_found
+    after partners.checks.not_found_flag_after (3) not-found rows. Bank account page shows the returned name only when the
+    account is verified.
 M4 notes (plan):
   Must-have S4.01–S4.16, S4.18, S4.19, S4.22–S4.25; can-follow S4.17 (bank account), S4.20 and S4.21 (readers to Core,
     bulk location import). The partner portal shell moved up to S4.04 (apply lands people in it).

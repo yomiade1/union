@@ -85,7 +85,9 @@ final class BankAccountPage extends Page
         return [
             'account' => $account === null ? null : [
                 'summary' => __('partners.bank.ending', ['bank' => $account->bank_name, 'last4' => $account->account_no_last4]),
-                'name' => $account->account_name,
+                // The name the bank returned only once it matched (M4 close review): the page is not a lookup of
+                // whose account a number is.
+                'name' => $account->status === BankAccountStatus::Verified ? $account->account_name : null,
                 'result' => self::result($account),
                 'status' => $account->status->label(),
                 'statusColor' => match ($account->status) {

@@ -308,6 +308,7 @@ Findings of the read-only security review before S4.25, each fixed in its own co
 - `partners.checks.dojah.base_url` let anyone who can edit settings send the Dojah secret key and the numbers being checked to any host. Fixed: `partners.checks.dojah.environment` (live or sandbox) mapped to Dojah's hosts in code, with a data migration. Termii's `messaging.sms.termii.base_url` has the same shape: Q20.
 - A partner could pass the apply form's duplicate and restricted-word checks with one name and then change its trading or legal name on the business details task. Fixed: `SaveBusinessField` re-runs both checks on a name change and sets the flags for the reviewer (never blocks).
 - The apply duplicate check named the business (and its state) behind any contact phone, confirmed or not, so a stranger could learn which business holds a number. Fixed: only confirmed contact phones match, and a match by phone alone is shown without a name or state ("This phone is already linked to a business on :brand. We'll ask its owner."); name and CAC matches are unchanged.
+- Identity checks could be used to look up other people's numbers (NIN re-run with new numbers, the bank's account name shown for any number, only a per-partner cap). Fixed: one answered NIN check per task (staff reset), owner name fixed after it, `partners.checks.per_user_per_day` (5), flag `checks_not_found` after `partners.checks.not_found_flag_after` (3), account name shown only once verified.
 <!-- end M4 close review -->
 
 ---

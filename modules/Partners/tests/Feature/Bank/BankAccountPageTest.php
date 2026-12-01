@@ -230,3 +230,18 @@ it('sends a person without an authenticator app to set one up instead of saving 
 
     expect(BankAccount::query()->count())->toBe(0);
 });
+
+it('shows the name the bank returned only when the account is verified', function () {
+    $partner = bankPagePartner();
+    $this->asPartnerUser($partner);
+    $this->checks->respond(CheckType::BankAccount, '0123456789', CheckResult::found(['account_name' => 'CHIOMA EZE NWANKWO']));
+
+    $this->post(route('filament.partner.partners.bank.store', ['tenant' => $partner->ulid]), [
+        'bank' => '058', 'number' => '0123456789', 'password' => 'password',
+    ])->assertRedirect(bankPageUrl($partner));
+
+    expect(BankAccount::query()->sole()->status)->not->toBe(BankAccountStatus::Verified);
+    $this->get(bankPageUrl($partner))->assertOk()
+        ->assertSee('GTBank ending 6789')
+        ->assertDontSee('CHIOMA EZE NWANKWO');
+});

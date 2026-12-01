@@ -64,6 +64,12 @@ final class Schema implements SettingsSchema
                 ->rules(['min:1', 'max:30']),
             self::make('partners.checks.per_partner_per_day', 'partners.checks')->type(SettingType::Integer)->default(10)
                 ->rules(['min:1', 'max:100']),
+            // Checks are not a lookup service (M4 close review): a cap per person (any partner) as well as per partner,
+            // and a review flag once a partner's checks have found nothing this many times.
+            self::make('partners.checks.per_user_per_day', 'partners.checks')->type(SettingType::Integer)->default(5)
+                ->rules(['min:1', 'max:100']),
+            self::make('partners.checks.not_found_flag_after', 'partners.checks')->type(SettingType::Integer)->default(3)
+                ->rules(['min:1', 'max:20']),
             self::make(NameScoreOrder::PASS, 'partners.checks')->type(SettingType::Integer)->default(85)
                 ->rules(['min:50', 'max:100', new NameScoreOrder(NameScoreOrder::REVIEW, true)]),
             self::make(NameScoreOrder::REVIEW, 'partners.checks')->type(SettingType::Integer)->default(60)

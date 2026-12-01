@@ -34,6 +34,7 @@ use Modules\Partners\Actions\SaveRequirementAnswer;
 use Modules\Partners\Actions\SwitchToUpload;
 use Modules\Partners\Actions\UploadPartnerDocument;
 use Modules\Partners\Checks\CheckStatus;
+use Modules\Partners\Checks\CheckTasks;
 use Modules\Partners\Data\CacCorrection;
 use Modules\Partners\Enums\CacType;
 use Modules\Partners\Enums\CheckType;
@@ -492,6 +493,10 @@ final class Task extends Page
                 PartnerField::TradingName => TextInput::make($field->value)->autocomplete('organization')->maxLength(150),
                 default => TextInput::make($field->value)->autocomplete('name')->maxLength(150),
             };
+            if ($field === PartnerField::OwnerName && CheckTasks::ninLocks($this->partner())) {
+                // Fixed once a NIN check has been answered (M4 close review); staff can reset it.
+                $input->disabled()->helperText(__('partners.task.errors.owner_name_locked'));
+            }
             $input->label(__('partners.task.fields.'.$field->value))
                 ->markAsRequired($required)
                 ->hint(fn (): ?string => in_array($field->value, $this->saved, true) ? (string) __('partners.task.saved') : null)

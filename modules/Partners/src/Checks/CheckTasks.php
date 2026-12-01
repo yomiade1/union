@@ -100,6 +100,30 @@ final readonly class CheckTasks
         }
     }
 
+    /**
+     * Whether a NIN check the provider answered (found or not found) is linked to the task: one per task until staff
+     * reset it (M4 close review), so a task cannot be used to look up other people's numbers.
+     */
+    public static function ninAnswered(PartnerRequirement $row): bool
+    {
+        return $row->check_id !== null && PartnerCheck::query()->withoutGlobalScope(PartnerScope::class)
+            ->whereKey($row->check_id)->where('type', CheckType::Nin)
+            ->whereIn('status', [CheckStatus::Found, CheckStatus::NotFound])->exists();
+    }
+
+    /**
+     * Whether any task of the partner holds an answered NIN check: the owner's name is then fixed until staff reset it.
+     */
+    public static function ninLocks(Partner $partner): bool
+    {
+        return PartnerRequirement::query()->withoutGlobalScope(PartnerScope::class)
+            ->where('partner_id', $partner->id)->where('applies', true)
+            ->whereIn('check_id', PartnerCheck::query()->withoutGlobalScope(PartnerScope::class)->select('id')
+                ->where('partner_id', $partner->id)->where('type', CheckType::Nin)
+                ->whereIn('status', [CheckStatus::Found, CheckStatus::NotFound]))
+            ->exists();
+    }
+
     public static function partnerOf(PartnerRequirement $row): Partner
     {
         return Partner::query()->withoutGlobalScope(PartnerScope::class)->findOrFail($row->partner_id);

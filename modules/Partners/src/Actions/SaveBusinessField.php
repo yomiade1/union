@@ -15,6 +15,7 @@ use Modules\Core\Audit\Audit;
 use Modules\Identity\Enums\UserType;
 use Modules\Identity\Models\User;
 use Modules\Partners\Audit\PartnersAuditAction;
+use Modules\Partners\Checks\CheckTasks;
 use Modules\Partners\Enums\PartnerField;
 use Modules\Partners\Enums\PartnerFlag;
 use Modules\Partners\Enums\PartnerStatus;
@@ -62,6 +63,10 @@ final readonly class SaveBusinessField
         }
         if (! self::editable($field)) {
             throw new InvalidArgumentException("The field [{$field->value}] is saved by its own task.");
+        }
+
+        if ($field === PartnerField::OwnerName && CheckTasks::ninLocks($partner)) {
+            throw ValidationException::withMessages([$field->value => __('partners.task.errors.owner_name_locked')]);
         }
 
         $value = self::clean($value);

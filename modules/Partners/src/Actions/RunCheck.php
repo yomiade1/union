@@ -20,8 +20,10 @@ use Modules\Partners\Checks\CheckResult;
 use Modules\Partners\Checks\CheckStatus;
 use Modules\Partners\Checks\NameMatch;
 use Modules\Partners\Enums\CheckType;
+use Modules\Partners\Enums\PartnerFlag;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerCheck;
+use Modules\Partners\Scopes\PartnerScope;
 use Modules\Partners\Support\PartnerAccess;
 use Modules\Partners\Support\WorkingDays;
 use Throwable;
@@ -30,8 +32,11 @@ use Throwable;
  * Runs one identity check for a partner and stores it (S4.14, ADR-040). The
  * actor holds partners.business.manage at the partner (or partners.bank.manage
  * for a bank account), is staff with partners.partners.manage, or is the
- * system. Past partners.checks.per_partner_per_day checks in the Lagos day the
- * driver is not called and an unavailable row with error `cap` is stored. A
+ * system. Past partners.checks.per_partner_per_day checks for the partner, or
+ * partners.checks.per_user_per_day by the person (any partner, M4 close
+ * review), in the Lagos day the driver is not called and an unavailable row
+ * with error `cap` is stored. After partners.checks.not_found_flag_after
+ * not-found answers the partner is flagged `checks_not_found`. A
  * tax, account or NIN name is scored against the partner's names; the cost
  * setting for the type is recorded when the provider answered. Audits and logs
  * hold no number and no name.
@@ -49,6 +54,7 @@ final readonly class RunCheck
         private CheckManager $checks,
         private Audit $audit,
         private Cache $cache,
+        private FlagPartner $flag,
     ) {}
 
     /**
@@ -62,7 +68,7 @@ final readonly class RunCheck
         $called = false;
         $started = hrtime(true);
 
-        if (! $this->withinCap($partner)) {
+        if (! $this->withinCap($partner, $actor)) {
             $result = CheckResult::unavailable('cap');
         } elseif (! $driver->supports($type)) {
             $result = CheckResult::unavailable('unsupported');
@@ -106,6 +112,10 @@ final readonly class RunCheck
             'result' => $result->status->value,
             'score' => $score,
         ]);
+        if ($result->status === CheckStatus::NotFound) {
+            $this->flagRepeatedNotFound($partner);
+        }
+
         Log::info('partners.check', [
             'driver' => $check->driver,
             'type' => $type->value,
@@ -141,19 +151,39 @@ final readonly class RunCheck
     }
 
     /**
-     * Counts a check against the partner's daily cap (Lagos day); false once it is passed.
+     * Counts a check against the partner's and the person's daily caps (Lagos day); false once either is passed.
+     * System checks count against the partner only.
      */
-    private function withinCap(Partner $partner): bool
+    private function withinCap(Partner $partner, User|string $actor): bool
     {
-        $cap = setting('partners.checks.per_partner_per_day');
-        $cap = is_int($cap) && $cap > 0 ? $cap : 10;
+        $partnerOk = $this->count('partners:checks:day:'.$partner->ulid, 'partners.checks.per_partner_per_day', 10);
+        $userOk = ! $actor instanceof User || $this->count('partners:checks:user:'.$actor->ulid, 'partners.checks.per_user_per_day', 5);
+
+        return $partnerOk && $userOk;
+    }
+
+    private function count(string $prefix, string $setting, int $default): bool
+    {
+        $cap = setting($setting);
+        $cap = is_int($cap) && $cap > 0 ? $cap : $default;
         $day = CarbonImmutable::now(WorkingDays::TIMEZONE);
-        $key = 'partners:checks:day:'.$partner->ulid.':'.$day->toDateString();
+        $key = $prefix.':'.$day->toDateString();
 
         $this->cache->add($key, 0, $day->endOfDay()->addHour());
         $count = $this->cache->increment($key);
 
         return is_int($count) && $count <= $cap;
+    }
+
+    private function flagRepeatedNotFound(Partner $partner): void
+    {
+        $after = setting('partners.checks.not_found_flag_after');
+        $after = is_int($after) && $after > 0 ? $after : 3;
+        $count = PartnerCheck::query()->withoutGlobalScope(PartnerScope::class)
+            ->where('partner_id', $partner->id)->where('status', CheckStatus::NotFound)->count();
+        if ($count >= $after) {
+            $this->flag->handle($partner, PartnerFlag::ChecksNotFound, ['count' => $count]);
+        }
     }
 
     /**

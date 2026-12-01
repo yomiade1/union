@@ -26,6 +26,8 @@ use Modules\Partners\Support\PartnerAccess;
  * that it was found). A name score at or above partners.checks.name_pass
  * passes (when the requirement auto-passes, else it is sent); a lower score is
  * sent for review with `name_mismatch`. Not found or unavailable: as LookUpCac.
+ * One answered check per task (M4 close review): another needs staff to reset
+ * the task (ResetCheckTask); an unavailable answer does not count.
  */
 final readonly class CheckIdentityNumber
 {
@@ -50,6 +52,9 @@ final readonly class CheckIdentityNumber
         }
         CheckTasks::ensureEditable($partner);
         $requirement = $this->tasks->requirementFor($row, CheckType::Nin);
+        if (CheckTasks::ninAnswered($row)) {
+            throw ValidationException::withMessages(['nin' => __('partners.nin.errors.used')]);
+        }
         $digits = (string) preg_replace('/\s+/', '', $nin);
         if (preg_match('/^\d{11}$/', $digits) !== 1) {
             throw ValidationException::withMessages(['nin' => __('partners.nin.errors.number')]);

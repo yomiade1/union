@@ -17,14 +17,18 @@ use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 use LogicException;
 use Modules\Core\Media\Media;
 use Modules\Identity\Models\User;
 use Modules\Orgs\Support\NigerianStates;
 use Modules\Partners\Actions\InviteToFinish;
 use Modules\Partners\Actions\PublishAgreement;
+use Modules\Partners\Actions\ResetCheckTask;
+use Modules\Partners\Actions\RunCheck;
 use Modules\Partners\Actions\WaiveRequirement;
 use Modules\Partners\Checklist\Checklist;
+use Modules\Partners\Checks\CheckTasks;
 use Modules\Partners\Enums\PartnerFlag;
 use Modules\Partners\Enums\PartnerUserStatus;
 use Modules\Partners\Enums\RequirementStatus;
@@ -145,6 +149,32 @@ final class ViewPartner extends ViewRecord
     }
 
     /**
+     * Lets the partner check a NIN again (M4 close review: one answered check per task).
+     */
+    public function resetCheckAction(): Action
+    {
+        return Action::make('resetCheck')->label(__('partners.waive.reset'))->color('gray')
+            ->requiresConfirmation()
+            ->modalHeading(fn (array $arguments): string => __('partners.waive.reset_title', ['task' => $this->taskLabel($arguments)]))
+            ->modalDescription(__('partners.waive.reset_hint'))
+            ->modalSubmitActionLabel(__('partners.waive.reset'))
+            ->action(function (array $arguments): void {
+                $key = is_string($arguments['key'] ?? null) ? $arguments['key'] : '';
+                $row = PartnerRequirement::query()->withoutGlobalScope(PartnerScope::class)
+                    ->where('partner_id', $this->partner()->id)->where('requirement_key', $key)->first();
+                abort_unless($row instanceof PartnerRequirement, 404);
+                try {
+                    app(ResetCheckTask::class)->handle(PartnerResource::actor(), $row);
+                } catch (AuthorizationException) {
+                    abort(403);
+                } catch (InvalidArgumentException) {
+                    abort(404);
+                }
+                Notification::make()->success()->title(__('partners.waive.reset_done'))->send();
+            });
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function viewData(): array
@@ -153,6 +183,7 @@ final class ViewPartner extends ViewRecord
         $user = PartnerResource::actor();
         $seesChecks = $user->can(PartnerDocumentController::PERMISSION);
         $mayWaive = $user->can(WaiveRequirement::PERMISSION);
+        $mayReset = $user->can(RunCheck::STAFF_PERMISSION);
         $checklist = Checklist::for($partner);
         $rows = PartnerRequirement::query()->withoutGlobalScope(PartnerScope::class)->where('partner_id', $partner->id)
             ->where('applies', true)->get()->keyBy('requirement_key');
@@ -172,6 +203,7 @@ final class ViewPartner extends ViewRecord
                 'partnersOwn' => $task->type === RequirementType::Agreement,
                 'waive' => $mayWaive && $row instanceof PartnerRequirement && $task->type !== RequirementType::Agreement
                     && WaiveRequirement::waivable($partner, $row),
+                'reset' => $mayReset && $row instanceof PartnerRequirement && CheckTasks::ninAnswered($row),
             ];
         }
 

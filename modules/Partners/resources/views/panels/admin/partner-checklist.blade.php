@@ -68,6 +68,9 @@
                         @if ($task['waive'])
                             <div class="shrink-0">{{ ($this->waiveAction)(['key' => $task['key']]) }}</div>
                         @endif
+                        @if ($task['reset'])
+                            <div class="shrink-0">{{ ($this->resetCheckAction)(['key' => $task['key']]) }}</div>
+                        @endif
                     </li>
                 @endforeach
             </ul>

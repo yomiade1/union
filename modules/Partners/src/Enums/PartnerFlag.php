@@ -16,6 +16,7 @@ enum PartnerFlag: string
     case NameMismatch = 'name_mismatch';
     case CacCorrected = 'cac_corrected';
     case NewBusiness = 'new_business';
+    case ChecksNotFound = 'checks_not_found';
 
     public function label(): string
     {

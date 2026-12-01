@@ -296,6 +296,8 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `partners.checks.driver` | `fake` (`fake`, `dojah`): the business identity-check driver; the fake answers every check as unavailable in production, so tasks fall back to an upload (S4.14, ADR-040) | platform |
 | `partners.checks.timeout_seconds` | 5 (1–30): seconds to wait for the check provider | platform |
 | `partners.checks.per_partner_per_day` | 10 (1–100): checks one partner can run in a Lagos day; past it a check is stored as unavailable (`cap`) without calling the provider | platform |
+| `partners.checks.per_user_per_day` | 5 (1–100): the most identity checks one person can run in a Lagos day, whichever partners they act for; past it the driver is not called and the row says `cap` (M4 close review) | platform |
+| `partners.checks.not_found_flag_after` | 3 (1–20): not-found answers for one partner before it is flagged `checks_not_found` for review (M4 close review) | platform |
 | `partners.checks.name_pass` | 85 (50–100): name match score that passes | platform |
 | `partners.checks.name_review` | 60 (0–99): name match score that goes to review; must be below `name_pass` (checked when either is saved) | platform |
 | `partners.checks.cost_kobo.cac`, `.tin`, `.bank_account`, `.nin` | 0 (money, up to ₦100,000): what one check of the type costs, recorded on each check the provider answered | platform |
