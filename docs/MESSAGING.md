@@ -121,6 +121,8 @@ As built (M4 S4.13), partner documents: `partners.document.expiring` (`Modules\P
 
 As built (M4 S4.17), partner bank accounts: `partners.bank_account.changed` (`Modules\Partners\Notifications\BankAccountChanged`, category security, THREAT-MODEL T12) on every save of a partner's bank account. Mail only, queued on `messages`, to active partner accounts holding `partners.bank.manage` at the partner (Partner owner, Partner finance) and to the partner's contact email (once, when it is not one of them). Holds the business name, the bank name and the last 4 digits only: subject "Security: the bank account for :business was changed", line "The bank account for :business was changed to :bank ending :last4. If you did not do this, contact us at once."
 
+As built (M4 S4.22), agreement updates: `partners.agreement.updated` (`Modules\Partners\Notifications\AgreementUpdated`), sent by `NotifyAgreementUpdate` (queue `bulk`, 200 partners at a time) after a partner agreement version is published, to the active Partner owner accounts of every partner that signed an earlier published version. Mail and database, queued on `messages`: subject "Our partner agreement is changing on :date", the version and date, the "what changed" text in the reader's language (English when not written), and "Sign the new version in the partner portal before :date to keep your deals running." when the version must be signed again; the database entry holds the partner, agreement ulid, version and start date only.
+
 ## 7. Preferences and consent
 
 - Preferences screen: categories × channels, with clear wording (ui-copy.md `messaging.prefs.*`). Non-optional categories are shown as "always on" with a reason.

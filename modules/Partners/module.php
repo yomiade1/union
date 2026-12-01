@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Partners\Events\PartnerSubmitted;
 use Modules\Partners\Jobs\RemindExpiringDocuments;
+use Modules\Partners\Panels\Admin\Resources\AgreementResource;
 use Modules\Partners\Panels\Admin\Resources\RequirementSetResource;
 use Modules\Partners\Panels\Partner\Pages\BankAccountPage;
 use Modules\Partners\Panels\Partner\Pages\Documents;
@@ -26,7 +27,7 @@ return [
     'providers' => [PartnersServiceProvider::class],
     'routes' => ['web' => 'routes/web.php', 'partner' => 'routes/partner.php', 'admin' => 'routes/admin.php'],
     'panels' => [
-        'admin' => [RequirementSetResource::class],
+        'admin' => [RequirementSetResource::class, AgreementResource::class],
         'partner' => [Home::class, Task::class, TeamRequests::class, Documents::class, BankAccountPage::class, BrandResource::class,
             LocationResource::class],
     ],
@@ -66,7 +67,9 @@ return [
     'notifications' => ['partners.application.received', 'partners.access.requested', 'partners.access.declined', 'partners.user.invited',
         'partners.requirement.added', 'partners.application.submitted', 'partners.document.expiring', 'partners.document.expired',
         // Category security (ADR-043, THREAT-MODEL T12): every change of a partner's bank account.
-        'partners.bank_account.changed'],
+        'partners.bank_account.changed',
+        // A new partner agreement version is coming (S4.22).
+        'partners.agreement.updated'],
     // Document expiry reminders and expiry (S4.13), before the working day starts in Lagos.
     'schedule' => [
         ['job' => RemindExpiringDocuments::class, 'cron' => '20 7 * * *', 'timezone' => 'Africa/Lagos'],
@@ -79,5 +82,6 @@ return [
         'partners.admin.requirements', 'partners.admin.requirements.edit', 'partners.admin.requirements.history',
         'partners.portal.checklist', 'partners.portal.task', 'partners.portal.documents', 'partners.portal.bank_account',
         'partners.portal.brands', 'partners.portal.brand_edit', 'partners.portal.locations', 'partners.portal.location_edit',
-        'partners.portal.locations.import', 'partners.portal.locations.map', 'partners.portal.locations.preview'],
+        'partners.portal.locations.import', 'partners.portal.locations.map', 'partners.portal.locations.preview',
+        'partners.admin.agreements', 'partners.admin.agreement_edit'],
 ];

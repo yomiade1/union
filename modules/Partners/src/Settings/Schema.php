@@ -92,6 +92,9 @@ final class Schema implements SettingsSchema
                 ->rules(['min:100', 'max:20000']),
             self::make('partners.locations.import_max_mb', 'partners.locations')->type(SettingType::Integer)->default(5)
                 ->rules(['min:1', 'max:10']),
+            // Agreements (S4.22, ADR-042): days of notice before a new version starts, when partners signed an earlier one.
+            self::make('partners.agreements.notice_days', 'partners.agreements')->type(SettingType::Integer)->default(30)
+                ->rules(['min:0', 'max:90']),
         ];
     }
 

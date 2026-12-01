@@ -426,6 +426,7 @@ return [
                 'partners_documents' => 'Partner documents',
                 'partners_checks' => 'Business checks',
                 'partners_locations' => 'Partner locations',
+                'partners_agreements' => 'Partner agreements',
                 'brand' => 'Brand',
                 'theme' => 'Theme',
                 'identity_security' => 'Sign-in and security',

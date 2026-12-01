@@ -223,3 +223,17 @@
 .fi-panel-partner .fi-main .fi-ta-cell > a, .fi-panel-partner .fi-main .fi-ta-col > a { min-height: 2.75rem; }
 /* Link-style actions (row actions such as "Mark as closed", the filters' Reset) reach 44 px too (S4.19). */
 .fi-panel-partner .fi-main .fi-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+/* Agreement text (S4.22): paragraphs, lists and headings rendered by AgreementText. */
+.fi-agreement-text p + p, .fi-agreement-text p + ul, .fi-agreement-text ul + p, .fi-agreement-text h3 + p, .fi-agreement-text h3 + ul { margin-top: .75rem; }
+.fi-agreement-text ul { list-style: disc; padding-inline-start: 1.25rem; }
+.fi-agreement-text li + li { margin-top: .25rem; }
+.fi-agreement-text div > h3 { margin-top: 1rem; font-weight: 600; color: var(--gray-950); }
+.dark .fi-agreement-text div > h3 { color: var(--color-white, #fff); }
+
+/* Admin → Partners → Agreements (S4.22): 44 px targets, as in the partner panel. */
+.fi-resource-partners-agreements .fi-btn { min-height: 2.75rem; }
+.fi-resource-partners-agreements .fi-input-wrp input.fi-input, .fi-resource-partners-agreements select.fi-select-input { min-height: 2.75rem; }
+.fi-resource-partners-agreements .fi-breadcrumbs a, .fi-resource-partners-agreements .fi-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.fi-resource-partners-agreements button.fi-toggle { position: relative; }
+.fi-resource-partners-agreements button.fi-toggle::after { content: ''; position: absolute; inset: -0.625rem; }
