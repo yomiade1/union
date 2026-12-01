@@ -46,6 +46,9 @@ return [
         'partners_checks_cost_kobo_tin' => 'Cost of a tax number check',
         'partners_checks_cost_kobo_bank_account' => 'Cost of a bank account check',
         'partners_checks_cost_kobo_nin' => 'Cost of a NIN check',
+        'partners_checks_dojah_base_url' => 'Dojah address (use https://sandbox.dojah.io to test)',
+        'partners_checks_dojah_app_id' => 'Dojah app ID',
+        'partners_checks_dojah_secret_key' => 'Dojah secret key',
         'errors' => [
             'review_below_pass' => 'Enter a score below the pass score (:score).',
             'pass_above_review' => 'Enter a score above the review score (:score).',
@@ -367,6 +370,10 @@ return [
         'checks' => [
             'not_set_up' => 'Business checks are not set up. Partners upload documents instead.',
             'fake' => 'The test driver is in use. Checks give made-up answers.',
+            'ok' => 'Business checks are working.',
+            'not_configured' => 'Business checks need the app ID and secret key. Partners upload documents until then.',
+            'unreachable' => 'We could not reach the business checks provider. Partners upload documents until it answers.',
+            'rejected' => 'The business checks provider refused the app ID or secret key. Check them in Settings.',
         ],
     ],
     'home' => [

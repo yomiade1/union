@@ -6,12 +6,13 @@ namespace Modules\Partners\Checks;
 
 use Illuminate\Support\Manager;
 use LogicException;
+use Modules\Partners\Checks\Drivers\DojahDriver;
 
 /**
  * Picks the identity-check driver named in partners.checks.driver (S4.14,
  * ADR-040). The fake driver is allowed in production, where it answers every
- * check as unavailable, so tasks fall back to an upload. The Dojah driver
- * arrives in S4.15.
+ * check as unavailable, so tasks fall back to an upload. `dojah` is the
+ * first real driver (S4.15).
  */
 final class CheckManager extends Manager
 {
@@ -40,5 +41,10 @@ final class CheckManager extends Manager
     protected function createFakeDriver(): CheckDriver
     {
         return $this->container->make(FakeCheckDriver::class);
+    }
+
+    protected function createDojahDriver(): CheckDriver
+    {
+        return $this->container->make(DojahDriver::class);
     }
 }

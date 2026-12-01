@@ -1,0 +1,22 @@
+{
+  "entity": {
+    "company_name": "ADEBAYO STORES LIMITED",
+    "rc_number": "1234567",
+    "address": "12 Allen Avenue",
+    "state": "Lagos",
+    "city": "Ikeja",
+    "lga": "Ikeja",
+    "email": "info@example.test",
+    "type_of_company": "COMPANY",
+    "date_of_registration": "2019-03-14T08:00:06.224+00:00",
+    "status": "ACTIVE",
+    "nature_of_business": null,
+    "share_capital": null,
+    "share_details": {},
+    "affiliates": [
+      {"first_name": "BOLA", "last_name": "ADEBAYO", "affiliate_type": "DIRECTOR", "gender": "FEMALE", "nationality": "Nigeria", "country": "NIGERIA"},
+      {"first_name": "TUNDE", "last_name": "ADEBAYO", "affiliate_type": "SHAREHOLDER", "gender": "MALE", "nationality": "Nigeria", "country": "NIGERIA"},
+      {"first_name": "KEMI", "last_name": "OKAFOR", "affiliate_type": "SECRETARY", "gender": "FEMALE", "nationality": "Nigeria", "country": "NIGERIA"}
+    ]
+  }
+}
