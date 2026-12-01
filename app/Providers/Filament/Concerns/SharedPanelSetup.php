@@ -158,16 +158,22 @@ trait SharedPanelSetup
      * Requires the `routes.{group}` file of each enabled module, each wrapped in
      * EnsureModuleEnabled for its module. Called inside a panel's route group (the
      * union panel's authenticated tenant routes), so the routes get the panel's
-     * middleware, name prefix and URL prefix (ADR-033).
+     * middleware, name prefix and URL prefix (ADR-033). Filament adds the
+     * "authenticator required" middleware to its own pages only, so module routes
+     * get it here (M4 close review: a password alone must not reach them).
      */
-    public static function moduleRoutes(string $group): void
+    public static function moduleRoutes(string $group, ?Panel $panel = null): void
     {
+        $mfa = $panel !== null && $panel->isMultiFactorAuthenticationRequired()
+            ? [$panel->getMultiFactorAuthenticationRequiredMiddleware()]
+            : [];
+
         foreach (app(ModuleRegistry::class)->enabled() as $manifest) {
             if (! isset($manifest->routes[$group])) {
                 continue;
             }
 
-            Route::middleware(EnsureModuleEnabled::class.':'.$manifest->name)
+            Route::middleware([...$mfa, EnsureModuleEnabled::class.':'.$manifest->name])
                 ->group($manifest->path($manifest->routes[$group]));
         }
     }

@@ -1,0 +1,8 @@
+{
+  "entity": [
+    {"name": "Access Bank", "code": "044"},
+    {"name": "First Bank of Nigeria", "code": "011"},
+    {"name": "Guaranty Trust Bank", "code": "058"},
+    {"name": "Kuda Microfinance Bank", "code": "50211"}
+  ]
+}

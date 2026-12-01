@@ -13,12 +13,14 @@ The platform owner configures the product from the admin panel. This file define
 | Messages | Content → Templates | Email, SMS, WhatsApp, in-app and push templates |
 | Help | Help → Articles, Guides, Help keys | Articles, tips, tours, banners |
 | Rules | Settings per module | Verification, limits, fees, pricing, SLAs, approvals, timings |
-| Partners | Partners → Requirements, Checklists, Commission models | What partners must provide, how they are reviewed and charged |
+| Partners | Partners → Partners, Requirements, Agreements (M4); Checklists, Commission models (M5, M7) | What partners must provide, the agreement they sign, partners staff set up on their behalf, how they are reviewed and charged |
 | People and access | People → Roles | Roles, permissions, staff |
 | Data shape | Settings → Custom fields, Taxonomies | Extra fields, categories, tags, partner types |
 | Integrations | Settings → Integrations | Providers and their credentials |
 | Features | Settings → Modules, Feature flags | Turn modules and features on or off |
 | System | System → Health, Backups, Maintenance, Upgrade tasks | Run backups, see health, maintenance mode |
+
+As built (M4 S4.09), Admin → Partners → Requirements (`/admin/partners/requirements`, permission `partners.requirements.manage`): a list of requirement sets (name, who it applies to in words such as "Regulated business · Lagos" or "Everyone", unretired requirement count, version, active badge, last change; 25 a page; filter by status). The set form has name, description, priority (1–1000, "Higher numbers win when two sets ask for the same thing."), an active toggle and four checkbox lists for partner types, tiers, categories and states (none ticked means everyone). The edit page lists the set's requirements: add, change (key and type read-only once saved) and retire with a confirmation; each has a checklist section, minutes, order (a number; no drag), help key, needed-to-go-live, waivable, pass-when-the-check-passes (checks) and has-an-expiry-date (documents), the settings for its type (details to ask for and which are required; kind of answer, choices and length; link to read; file types and size; check to run with the upload fallback; fewest locations; logo needed) and a label and reason for each language (English needed unless the key has a built-in line). Retired requirements stay in the list with a badge. The History page shows every version newest first with who changed it, when, and the set and its requirements as they were. Every change goes through `SaveRequirementSet`, `SaveRequirement` or `RetireRequirement`, so new applicants get it at once; live partners follow in S4.10.
 
 ## 2. Settings registry
 
@@ -79,7 +81,7 @@ How code uses it:
 | Message templates | `{{ brand.name }}`, `{{ brand.support_phone }}` and the other `brand.*` variables, available in every template |
 | Home screen app (PWA) | `/manifest.webmanifest` is a route that reads the brand and theme settings. Installed apps pick up a change the next time the phone checks the manifest. |
 | Emails and text messages | Sender name and the first word of each SMS come from `brand.name` at send time |
-| PDFs | Rendered at request time from brand settings. A PDF already made (a signed agreement, an issued invoice) keeps the name it was made with. |
+| PDFs | Rendered at request time from brand settings. A PDF already made (a signed agreement, an issued invoice) keeps the name it was made with. As built (M4 S4.23): the signed partner agreement copy is made once, right after signing, with `brand.name`, `brand.legal_name` and `brand.address` as they are then, and stored; it is never made again. |
 | Infrastructure | Database names, cache and cookie prefixes, queue names and image names are neutral (`app`). `APP_NAME` is a fallback that no person sees. |
 
 What a rename cannot do from inside the platform, and so the admin panel lists as a checklist when `brand.name` changes:
@@ -159,6 +161,10 @@ As built (M3 S3.07), member verification: `Modules\Members\Matching\MemberMatche
 
 As built (M3 S3.16), re-checks: `RecheckMember` (as `system`) runs the same matcher for a confirmed member who was confirmed from a list. Still matching: the re-check is approved at once with no text and `recheck_due_at` moves on by `members.recheck_months` (a row marked retired makes the member retired; a retired member stays retired). Otherwise an open review (method `recheck`, reason `not_on_new_list` when a new list does not hold them, the matcher's reason, or `recheck_due` when there is no list or they were confirmed by payslip) and a text; the member stays confirmed. `RecheckDueMembers` (daily 03:20 Lagos) re-checks members whose `recheck_due_at` has come (never when `members.recheck_months` is 0 at their organisation); `RematchAfterListChange` re-checks list-confirmed members of the list's tree when `members.recheck_on_list_upload` is on; `LapseOverdueRechecks` (daily 03:50 Lagos) lapses members whose re-check stayed open past `members.recheck_grace_days` (`LapseMember`: review rejected `recheck_expired`, audit `members.member.lapsed`, text). A union admin who approves the review in time keeps the member confirmed.
 
+As built (M4 S4.08), partner onboarding requirements (ADR-039): what a partner must provide is data in `requirement_sets` and `requirements`. `RequirementResolver::for($partner)` takes the unretired requirements of every active set whose non-empty `applies_to` lists all hold the partner's type slug, tier, category slug and state (one query), merges them by key (the highest-priority set, then the lowest set id, gives type, group, labels, rules and sort; blocking if any set's row blocks; `createdAt` is the earliest row) and orders them by group (business, proof, paid, brand, deal, team, agreement) then sort. Labels and reasons left empty use the lang lines `partners.requirements.defaults.{key}.label|why`. `SaveRequirementSet`, `SaveRequirement` and `RetireRequirement` (platform permission `partners.requirements.manage`) check names, `applies_to` values and the rules for each type (`RequirementRules`), keep a requirement's key and type fixed, bump the set's version and store a revision snapshot in the same transaction; audit entries name the changed columns, never their values. Default sets (data migration): Standard for everyone (business details, owner, tax number, CAC, brand, locations, agreement), Regulated businesses (licence document with expiry) and Group buy suppliers (bank account, supply capacity). `partners.requirements.grace_days` is read by the checklist from S4.10.
+
+As built (M4 S4.10), the setup checklist: each partner has one `partner_requirements` row per resolved key (`SyncPartnerRequirements`, run at apply and by `ResyncRequirementSet` on the `bulk` queue after every set, requirement or retire change, for partners the set matches or that hold one of its rows). Rows are never deleted and sync never changes a status; a row no set asks for any more has `applies` false. A row added for a live partner whose requirement was created after it went live gets a due date `partners.requirements.grace_days` ahead and does not block until then; its owners get `RequirementAdded` (mail and in-app). `Checklist::for($partner)` builds the groups, progress, minutes left and the blocking tasks (needed, not done, with a task page, not given extra time); a type with no task handler shows "Not available yet" and does not block. "Send for review" (`SubmitPartnerForReview`, partner permission `partners.business.manage`) needs no blocking task left and an editable partner; it sets status submitted and `review_due_at` = `partners.review_sla_days` working days ahead, emails the contact and dispatches `PartnerSubmitted`. One sent task can be asked for early review (`RequestEarlyReview`).
+
 Automation rules (helpdesk and partner onboarding) use a simple format: trigger, conditions (all or any), actions. Triggers and actions are registered by modules, so the list grows without core changes.
 
 ## 8. Custom fields and taxonomies
@@ -168,6 +174,7 @@ Automation rules (helpdesk and partner onboarding) use a simple format: trigger,
 - Visibility: who can see and edit (role based). Optional: show on member card, show to partner, required at onboarding.
 - Stored in `meta` jsonb. Filterable in admin tables and segments.
 - Taxonomies: offer categories, partner types, tags, programme types. Names per locale, icons from the sprite, sort order, nesting.
+- As built (M4 S4.01): until the taxonomy editor arrives (CFG-09, M10), terms are the defaults that module manifests declare (`terms`), added to the `terms` table by `terms:sync` (part of `platform:sync`). The sync only adds missing terms, so names an owner changes later are kept. Partners declares `partner_type` (6 terms) and `partner_category` (15 terms).
 
 ## 9. Roles and permissions
 
@@ -218,6 +225,7 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `identity.code.per_ip_range_per_day` | 100 (1–10000), per IPv4 /24 or IPv6 /48 | platform |
 | `identity.code.checks_per_ip_per_minute` | 10 (1–100) | platform |
 | `identity.code.allowed_regions` | `['NG']` (two-letter country codes) | platform |
+| `identity.email_code.daily_cap` | 10 (1–50) email confirmation codes one person may be sent in 24 hours (partner sign-up, S4.06) | platform |
 | `identity.code.whatsapp_enabled` | false (needs a WhatsApp sender, M8) | platform |
 | `identity.member.trusted_days` | 90 (1–365) days a code sign-in trusts the device | platform |
 | `identity.device.seen_every_minutes` | 5 (1–60) minutes between `devices.last_seen_at` updates | platform |
@@ -266,8 +274,37 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `orgs.union_search.min_similarity` | 30 (10–90): the `pg_trgm` word similarity, in hundredths, a union name or short name must reach to be listed in the member union search (a name that contains the search text is always listed) | platform |
 | `core.forms.min_fill_seconds`, `core.forms.per_ip_per_hour` | 3 (0–60); 5 (1–1000) posts per address an hour on public forms (`throttle:public-form`) | platform |
 | `core.hosts.union` | empty (the union portal is at `/union` on the main host) | platform |
+| `core.hosts.partner` | empty (the partner portal is at `/partner` on the main host) | platform |
+| `partners.apply.restricted_categories` | betting, lending, alcohol (partner category slugs): an application in one of these categories is refused kindly and nothing is stored. The settings form labels each slug with its category term name (`optionsFromTerms()`: current locale, English fallback) | platform |
+| `partners.apply.restricted_words` | bet, casino, loan shark (2–40 characters each): a business name holding one as a word of its own is flagged `restricted_words` for review, never refused | platform |
+| `partners.duplicates.min_similarity` | 60 (30–95): how close (pg_trgm similarity, in hundredths) a business name must be to an existing partner's in the same state for the apply flow to offer "Join your team's account" (S4.07) | platform |
+| `partners.access_requests.expire_days` | 14 (1–60): days a request to join a partner's team waits for an owner before it expires | platform |
+| `partners.requirements.grace_days` | 30 (7–180): days a live partner has to meet a requirement added after it went live; the requirement does not block until then (ADR-039, used from S4.10) | platform |
+| `partners.portal.mfa_required` | true: every partner portal user sets up an authenticator app before using the portal (read on each request) | platform |
+| `partners.brands.max` | 20 (1–200): the most brands one partner can have (S4.18) | platform |
+| `partners.brands.logo_max_mb` | 2 (1–10): the largest brand logo upload, in MB (S4.18) | platform |
+| `partners.brands.logo_cache_seconds` | 3600 (0–86400): how long browsers and proxies may keep a logo of a partner that is not live yet; a live partner's logo is cached a year as immutable (M4 close review) | platform |
+| `partners.locations.max` | 5000 (1–100000): the most open locations one partner can have; closed locations do not count (S4.19) | platform |
+| `partners.locations.import_max_rows` | 2000 (100–20000): the most rows (after the header) in one location import file (S4.21) | platform |
+| `partners.locations.import_max_mb` | 5 (1–10): the largest location import file, in MB; never more than PHP accepts (S4.21) | platform |
+| `partners.agreements.notice_days` | 30 (0–90): when partners signed an earlier version, a new agreement version must start at least this many days (Lagos dates) after it is published (S4.22) | platform |
 | `programmes.payouts_enabled` | false | platform |
-| `partners.review_sla_hours` | 48 (working) | platform |
+| `partners.review_sla_days` | 2 (1–20): working days (Monday to Friday, Lagos) promised for a review; the due date is 17:00 on the last day. Replaces the planned `partners.review_sla_hours` (never built). Public holidays are not skipped until business hours arrive in M9 (S4.10) | platform |
+| `partners.documents.max_mb` | 10 (1–10): the largest partner document upload in MB; a requirement's own `max_mb` can only be lower. PHP accepts 12 MB (S4.12) | platform |
+| `partners.documents.replaced_keep_days` | 90 (7–365): days a replaced partner document is kept before the daily purge removes it (S4.12) | platform |
+| `partners.documents.remind_days` | `[30, 14, 3]` (a list of whole numbers, each 1–120, at most 5): days before a partner document's expiry date when the people who manage the business are reminded by email and in the portal; the day after the date the task is marked expired (daily job `RemindExpiringDocuments`, 07:20 Lagos, S4.13). A list setting holds whole numbers when its definition calls `integerItems()` | platform |
+| `partners.checks.driver` | `fake` (`fake`, `dojah`): the business identity-check driver; the fake answers every check as unavailable in production, so tasks fall back to an upload (S4.14, ADR-040) | platform |
+| `partners.checks.timeout_seconds` | 5 (1–30): seconds to wait for the check provider | platform |
+| `partners.checks.per_partner_per_day` | 10 (1–100): checks one partner can run in a Lagos day; past it a check is stored as unavailable (`cap`) without calling the provider | platform |
+| `partners.checks.per_user_per_day` | 5 (1–100): the most identity checks one person can run in a Lagos day, whichever partners they act for; past it the driver is not called and the row says `cap` (M4 close review) | platform |
+| `partners.checks.not_found_flag_after` | 3 (1–20): not-found answers for one partner before it is flagged `checks_not_found` for review (M4 close review) | platform |
+| `partners.checks.name_pass` | 85 (50–100): name match score that passes | platform |
+| `partners.checks.name_review` | 60 (0–99): name match score that goes to review; must be below `name_pass` (checked when either is saved) | platform |
+| `partners.checks.cost_kobo.cac`, `.tin`, `.bank_account`, `.nin` | 0 (money, up to ₦100,000): what one check of the type costs, recorded on each check the provider answered | platform |
+| `partners.checks.dojah.environment` | `live` (select: live, sandbox): which Dojah service the driver calls, mapped in code to `https://api.dojah.io` and `https://sandbox.dojah.io`, so the secret key and the numbers can never be sent to another host. Replaced the free `partners.checks.dojah.base_url` in the M4 close review (a saved sandbox address was carried over) | platform |
+| `partners.checks.dojah.app_id` | empty (up to 100 characters): the App ID from the Dojah dashboard | platform |
+| `partners.checks.dojah.secret_key` | empty (secret: encrypted, masked, never exported or logged): the Dojah secret key. Without the app ID and the key every Dojah check answers unavailable (`not_configured`) and no request is sent | platform |
+| `partners.flags.new_business_months` | 6 (1–36): a CAC registration younger than this many months flags the partner `new_business` for review when the CAC lookup is confirmed (S4.16) | platform |
 | `partners.health.pause_below` | 40 | platform |
 | `messaging.sms.driver` | `fake` (`fake`, `termii`; the fake is refused in production) | platform |
 | `messaging.sms.sender_id` | empty (3–11 letters, numbers or spaces) | platform |

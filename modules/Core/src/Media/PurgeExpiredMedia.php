@@ -8,6 +8,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Daily (02:10 Lagos, one server): deletes every file whose expiry has passed,
@@ -39,6 +40,12 @@ final class PurgeExpiredMedia implements ShouldQueue
                 foreach ($chunk as $media) {
                     /** @var Media $media */
                     $media->deleteFile();
+                    // Public images keep one file per variant (S4.18); the largest is also the row's path.
+                    foreach ($media->variants as $variant) {
+                        if (is_string($variant) && $variant !== $media->path) {
+                            Storage::disk($media->disk)->delete($variant);
+                        }
+                    }
                     if ($media->delete() === true) {
                         $purposes[$media->purpose] = ($purposes[$media->purpose] ?? 0) + 1;
                     }

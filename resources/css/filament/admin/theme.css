@@ -57,6 +57,16 @@
     color: var(--app-on-panel);
 }
 
+/* Tenant menu on the rail (union and partner portals): Filament's grey-on-white text is unreadable here. */
+.fi-sidebar .fi-tenant-menu-trigger-tenant-name {
+    color: var(--app-on-panel);
+}
+
+.fi-sidebar .fi-tenant-menu-trigger-current-tenant-label,
+.fi-sidebar .fi-tenant-menu-trigger > .fi-icon {
+    color: var(--app-on-panel-2);
+}
+
 .fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover {
     background: rgb(255 255 255 / .08);
 }
@@ -159,3 +169,77 @@
 .tp-save { background: var(--color-accent-soft); color: var(--color-ink); padding: .0625rem .3em; border-radius: .25rem; font-weight: 700; }
 .tp-wrap { display: grid; gap: 1rem; align-content: start; }
 .tp-ratios { display: grid; gap: .25rem; font-size: .875rem; }
+
+/*
+ * Partner setup checklist and task pages (S4.11): the prototype's task rows
+ * (done dot, title, why, time and badges, action) and progress card, scoped to
+ * the partner portal pages that use them. Text sizes are in rem, so the rows
+ * reflow at 200% text.
+ */
+.fi-partner-checklist .pc-lead { margin-bottom: 1.5rem; font-size: 1.0625rem; color: var(--gray-700); }
+.dark .fi-partner-checklist .pc-lead { color: var(--gray-200); }
+.fi-partner-checklist .pc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+@media (min-width: 64rem) {
+    .fi-partner-checklist .pc-grid { grid-template-columns: minmax(0, 1fr) 20rem; }
+}
+.fi-partner-checklist .pc-progress { height: .625rem; border-radius: 999px; background: var(--gray-200); overflow: hidden; border: 1px solid var(--gray-400); }
+.dark .fi-partner-checklist .pc-progress { background: var(--gray-800); border-color: var(--gray-600); }
+.fi-partner-checklist .pc-progress > span { display: block; height: 100%; background: var(--success-600); }
+.fi-partner-checklist .pc-list { border: 1px solid var(--gray-200); border-radius: .75rem; background: #FFFFFF; }
+.dark .fi-partner-checklist .pc-list { border-color: var(--gray-700); background: var(--gray-900); }
+.fi-partner-checklist .task { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-start; padding: 1rem; }
+.fi-partner-checklist .task + .task { border-top: 1px solid var(--gray-200); }
+.dark .fi-partner-checklist .task + .task { border-top-color: var(--gray-700); }
+.fi-partner-checklist .task > .grow { flex: 1 1 min(100%, 14rem); min-width: 0; overflow-wrap: anywhere; }
+.fi-partner-checklist .dotm { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 2px solid var(--gray-500); flex: none; color: #FFFFFF; }
+.fi-partner-checklist .task.is-done .dotm { background: var(--success-600); border-color: var(--success-600); }
+.fi-partner-checklist .pc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.fi-partner-checklist .pc-link { color: var(--primary-700); font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
+.dark .fi-partner-checklist .pc-link { color: var(--primary-300); }
+.fi-partner-checklist .pc-action { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .25rem; }
+.fi-partner-checklist .pc-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.fi-partner-checklist .pc-button-off { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .5rem 1rem; border-radius: .5rem; border: 1px solid var(--gray-300); background: var(--gray-100); color: var(--gray-600); font-weight: 600; cursor: not-allowed; }
+.dark .fi-partner-checklist .pc-button-off { border-color: var(--gray-600); background: var(--gray-800); color: var(--gray-300); }
+.fi-partner-checklist :focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
+
+/*
+ * Partner brands (S4.18, DESIGN §3): a logo or the brand's initials in a round
+ * tile with an ink edge; 44 px in lists, 128 px on the brand page.
+ */
+.fi-partner-brand-tile { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 2px solid var(--app-ink); background: var(--gray-100); color: var(--app-ink); font-weight: 700; overflow: hidden; flex: none; }
+.dark .fi-partner-brand-tile { background: var(--gray-800); }
+.fi-partner-brand-tile img { width: 100%; height: 100%; object-fit: cover; }
+.fi-partner-brand-tile-lg { width: 8rem; height: 8rem; font-size: 2.25rem; }
+.fi-partner-brand-logo { width: 8rem; height: 8rem; border-radius: 50%; border: 2px solid var(--app-ink); object-fit: cover; }
+
+/* Agreement text (S4.22): paragraphs, lists and headings rendered by AgreementText. */
+.fi-agreement-text p + p, .fi-agreement-text p + ul, .fi-agreement-text ul + p, .fi-agreement-text h3 + p, .fi-agreement-text h3 + ul { margin-top: .75rem; }
+.fi-agreement-text ul { list-style: disc; padding-inline-start: 1.25rem; }
+.fi-agreement-text li + li { margin-top: .25rem; }
+.fi-agreement-text div > h3 { margin-top: 1rem; font-weight: 600; color: var(--gray-950); }
+.dark .fi-agreement-text div > h3 { color: var(--color-white, #fff); }
+
+/*
+ * 44 px targets (DESIGN.md §9) for the stock Filament controls in every panel (admin, union portal, partner portal):
+ * side nav links and group toggles, top bar buttons and the brand link, buttons, inputs, native selects, breadcrumbs,
+ * link-style actions, table row links, pagination, tabs and dropdown items. Toggles and checkboxes keep their drawn
+ * size and get a 44 px hit area around them; a checkbox inside its label row uses the label.
+ */
+.fi-sidebar .fi-sidebar-item-btn, .fi-sidebar .fi-sidebar-group-btn { min-height: 2.75rem; }
+.fi-sidebar-header a, .fi-topbar-start a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.fi-icon-btn, .fi-user-menu-trigger, .fi-tenant-menu-trigger { min-width: 2.75rem; min-height: 2.75rem; justify-content: center; }
+.fi-btn { min-height: 2.75rem; }
+.fi-input-wrp input.fi-input, select.fi-select-input, .fi-ta-search-field input { min-height: 2.75rem; }
+.fi-breadcrumbs a, .fi-link { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 2.75rem; }
+.fi-ta-cell > a, .fi-ta-col > a, .fi-ta-cell > button.fi-ta-col { min-height: 2.75rem; min-width: 2.75rem; }
+.fi-ta-header-cell-sort-btn { min-height: 2.75rem; }
+.fi-skip-link:focus { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.fi-fo-checkbox-list-option, label:has(> input.fi-checkbox-input) { min-height: 2.75rem; align-items: center; }
+.filepond--label-action { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.fi-pagination-item-btn, .fi-tabs-item, .fi-dropdown-list-item, .fi-theme-switcher-btn { min-height: 2.75rem; }
+.fi-pagination-item-btn { min-width: 2.75rem; justify-content: center; }
+button.fi-toggle, .fi-badge-delete-btn { position: relative; }
+button.fi-toggle::after { content: ''; position: absolute; inset: -0.625rem; }
+.fi-badge-delete-btn::after { content: ''; position: absolute; inset: -0.75rem; }
+input.fi-ta-record-checkbox, input.fi-ta-page-checkbox, input.fi-ta-group-checkbox { position: relative; }
+input.fi-ta-record-checkbox::after, input.fi-ta-page-checkbox::after, input.fi-ta-group-checkbox::after { content: ''; position: absolute; inset: -0.875rem; }

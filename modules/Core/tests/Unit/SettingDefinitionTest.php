@@ -79,3 +79,15 @@ it('adds the options rule for a select', function () {
     expect(Validator::make(['value' => 'info'], $definition->validationRules())->passes())->toBeTrue()
         ->and(Validator::make(['value' => 'other'], $definition->validationRules())->fails())->toBeTrue();
 });
+
+it('validates a whole-number list as integers', function () {
+    $definition = SettingDefinition::make('core.days')->type(SettingType::List)->integerItems()
+        ->itemRules(['min:1', 'max:120'])->rules(['max:5'])->default([30, 14, 3]);
+
+    expect(Validator::make(['value' => [30, 14, 3]], $definition->validationRules())->passes())->toBeTrue()
+        ->and(Validator::make(['value' => ['7']], $definition->validationRules())->passes())->toBeTrue()
+        ->and(Validator::make(['value' => ['soon']], $definition->validationRules())->fails())->toBeTrue()
+        ->and(Validator::make(['value' => [0]], $definition->validationRules())->fails())->toBeTrue()
+        ->and(Validator::make(['value' => [121]], $definition->validationRules())->fails())->toBeTrue()
+        ->and(Validator::make(['value' => [1, 2, 3, 4, 5, 6]], $definition->validationRules())->fails())->toBeTrue();
+});

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Orgs\Panels\Admin\Resources\OrganisationApplicationResource\Pages;
 
+use App\Support\Filament\KeepsRecordOutOfSnapshot;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -21,6 +22,8 @@ use Modules\Orgs\Panels\Admin\Resources\OrganisationApplicationResource;
  */
 final class ViewOrganisationApplication extends ViewRecord
 {
+    use KeepsRecordOutOfSnapshot;
+
     protected static string $resource = OrganisationApplicationResource::class;
 
     public function getTitle(): string

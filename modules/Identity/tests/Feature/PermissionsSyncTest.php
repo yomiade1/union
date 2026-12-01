@@ -63,10 +63,11 @@ it('seeds the default roles', function () {
         ->and($admin->hasPermissionTo('identity.roles.manage'))->toBeFalse()
         ->and($admin->hasPermissionTo('core.system.manage'))->toBeFalse()
         ->and($admin->hasPermissionTo('core.modules.manage'))->toBeFalse()
-        // S3.02 adds members.data_requests.manage to Compliance (M3 plan, names table).
-        ->and($compliance->permissions->pluck('name')->sort()->values()->all())->toBe(['core.admin.access', 'core.audit.view', 'members.data_requests.manage'])
+        // S3.02 adds members.data_requests.manage to Compliance (M3 plan, names table); S4.03 adds partners.checks.view.
+        ->and($compliance->permissions->pluck('name')->sort()->values()->all())->toBe(['core.admin.access', 'core.audit.view', 'members.data_requests.manage', 'partners.checks.view'])
+        // S4.03 adds the platform role Partner manager (M4 plan, names table).
         ->and(Role::query()->where('context', 'platform')->pluck('name')->sort()->values()->all())
-        ->toBe(['Admin', 'Compliance', 'Content editor', 'Finance', 'Owner', 'Support advisor', 'Support lead'])
+        ->toBe(['Admin', 'Compliance', 'Content editor', 'Finance', 'Owner', 'Partner manager', 'Support advisor', 'Support lead'])
         // S2.09: the organisation roles (ADR-028).
         ->and(Role::query()->where('context', 'organisation')->pluck('name')->sort()->values()->all())
         ->toBe(['Branch admin', 'Union admin']);

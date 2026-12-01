@@ -11,6 +11,7 @@ use App\Support\Phone\PhoneNumber;
 use App\Support\Settings\SettingsRegistry;
 use App\Support\Settings\SettingsRepository;
 use Closure;
+use Database\Seeders\RolesSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
@@ -24,6 +25,7 @@ use Illuminate\Support\Str;
 use Modules\Core\Install\InstallState;
 use Modules\Identity\Actions\SignInMember;
 use Modules\Identity\Enums\RoleContext;
+use Modules\Identity\Enums\UserType;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\Reauthentication;
 use Modules\Members\Enums\MemberStatus;
@@ -39,12 +41,28 @@ use Modules\Orgs\Enums\OrganisationStatus;
 use Modules\Orgs\Enums\OrganisationType;
 use Modules\Orgs\Models\Organisation;
 use Modules\Orgs\Models\OrgUser;
+use Modules\Partners\Checklist\TaskHandler;
+use Modules\Partners\Checklist\TaskHandlers;
+use Modules\Partners\Checks\CheckManager;
+use Modules\Partners\Checks\FakeCheckDriver;
+use Modules\Partners\Database\Factories\PartnerFactory;
+use Modules\Partners\Enums\RequirementType;
+use Modules\Partners\Models\Partner;
+use Modules\Partners\Models\PartnerBrand;
+use Modules\Partners\Models\PartnerRequirement;
+use Modules\Partners\Models\PartnerUser;
+use Modules\Partners\Models\Requirement;
+use Modules\Partners\Models\RequirementSet;
+use Modules\Partners\Requirements\ResolvedRequirement;
+use Modules\Partners\Support\PartnerRoles;
 use Spatie\Permission\Models\Role;
 use Tests\Concerns\OrgScopeAssertions;
+use Tests\Concerns\PartnerScopeAssertions;
 
 abstract class TestCase extends BaseTestCase
 {
     use OrgScopeAssertions;
+    use PartnerScopeAssertions;
 
     /** The tree joinedMember() uses when no organisation is given (made once per test). */
     private ?Organisation $joinBranch = null;
@@ -239,6 +257,117 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
+     * A partner made straight in the database (S4.02): type local_business,
+     * category pharmacy, state LA, with a primary brand named after it.
+     * $attributes may name `type` and `category` by slug.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function partner(array $attributes = [], string $status = 'draft'): Partner
+    {
+        $type = $attributes['type'] ?? 'local_business';
+        $category = $attributes['category'] ?? 'pharmacy';
+        unset($attributes['type'], $attributes['category']);
+        assert(is_string($type) && is_string($category));
+
+        $partner = Partner::factory()->create([
+            'type_term_id' => PartnerFactory::term('partner_type', $type)->id,
+            'category_term_id' => PartnerFactory::term('partner_category', $category)->id,
+            'status' => $status,
+            ...$attributes,
+        ]);
+
+        PartnerBrand::factory()->primary()->create([
+            'partner_id' => $partner->id,
+            'name' => $partner->trading_name,
+            'slug' => Str::limit(Str::slug($partner->trading_name), 80, ''),
+        ]);
+
+        return $partner->refresh();
+    }
+
+    /**
+     * An active partner account with an authenticator app, holding the partner role
+     * $role (a name from PartnerRoles) at $partner through an active partner_user
+     * row (S4.03). Seeds the default roles when the role is missing.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function partnerUser(Partner $partner, string $role = PartnerRoles::OWNER, array $attributes = []): User
+    {
+        if (! Role::query()->where('name', $role)->where('context', RoleContext::Partner->value)->exists()) {
+            $this->seed(RolesSeeder::class);
+        }
+
+        $user = User::factory()->withMfa()->create(['type' => UserType::Partner, ...$attributes]);
+        (new PartnerUser)->forceFill([
+            'partner_id' => $partner->id,
+            'user_id' => $user->id,
+            'role_id' => PartnerRoles::find($role)->id,
+        ])->save();
+
+        return $user;
+    }
+
+    /**
+     * Signs in as a partner account holding $role at $partner (partnerUser()), and
+     * makes the partner panel current with $partner as the tenant (S4.04).
+     */
+    protected function asPartnerUser(Partner $partner, string $role = PartnerRoles::OWNER): User
+    {
+        $user = $this->partnerUser($partner, $role);
+        $this->actingAs($user);
+        Filament::setCurrentPanel(Filament::getPanel('partner'));
+        Filament::setTenant($partner);
+
+        return $user;
+    }
+
+    /**
+     * A requirement set made straight in the database (S4.08), with one requirement
+     * per entry of $requirements (Requirement attributes; a blocking text question
+     * in the business group unless they say otherwise; sort follows the list when
+     * not given). $appliesTo lists may be partial: missing lists are empty (any).
+     *
+     * @param  list<array<string, mixed>>  $requirements
+     * @param  array<string, list<string>>  $appliesTo
+     */
+    protected function requirementSet(array $requirements, array $appliesTo = [], int $priority = 100): RequirementSet
+    {
+        $set = RequirementSet::factory()->create([
+            'applies_to' => [...['types' => [], 'tiers' => [], 'categories' => [], 'states' => []], ...$appliesTo],
+            'priority' => $priority,
+        ]);
+        foreach ($requirements as $i => $attributes) {
+            Requirement::factory()->create(['requirement_set_id' => $set->id, 'sort' => $i, ...$attributes]);
+        }
+
+        return $set->refresh();
+    }
+
+    /**
+     * Registers a checklist task handler for each of $types (every type when null) whose URL is
+     * /tasks/{key}, so tasks get a URL and can block before the real handlers exist (S4.10).
+     *
+     * @param  list<RequirementType>|null  $types
+     */
+    protected function handleEveryTask(?array $types = null): void
+    {
+        $handler = new class implements TaskHandler
+        {
+            public function url(Partner $partner, ResolvedRequirement $requirement): string
+            {
+                return '/tasks/'.$requirement->key;
+            }
+
+            public function refresh(Partner $partner, PartnerRequirement $row): void {}
+        };
+        foreach ($types ?? RequirementType::cases() as $type) {
+            $this->app->make(TaskHandlers::class)->register($type, $handler);
+        }
+    }
+
+    /**
      * An active organisation tree, made through CreateOrganisation: federation → union → council → branch,
      * plus a sibling union with its own branch. All in Lagos (LA).
      *
@@ -351,6 +480,39 @@ abstract class TestCase extends BaseTestCase
     /**
      * A real image made with gd (black, the given size) as an upload: jpeg, png, webp or gif.
      */
+    /**
+     * A fresh fake identity-check driver (S4.14), bound so the check manager returns it; tests set
+     * answers with respond() and read calls(). The default driver setting is already `fake`.
+     */
+    protected function fakeChecks(): FakeCheckDriver
+    {
+        $fake = new FakeCheckDriver;
+        $this->app->instance(FakeCheckDriver::class, $fake);
+        $this->app->make(CheckManager::class)->forgetDrivers();
+
+        return $fake;
+    }
+
+    /**
+     * A partner document upload (S4.12): a minimal valid PDF padded with comment lines to
+     * about $kb kilobytes, or a 1200 × 1600 photo made with gd (`jpeg`, `png` or `webp`).
+     * The client name is a fixed made-up one that tests check is never stored.
+     */
+    protected function documentUpload(string $type = 'pdf', int $kb = 200): UploadedFile
+    {
+        if ($type !== 'pdf') {
+            return UploadedFile::fake()->image('Ngozi licence scan.'.($type === 'jpeg' ? 'jpg' : $type), 1200, 1600);
+        }
+
+        $pdf = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\n";
+        while (strlen($pdf) < $kb * 1024 - 64) {
+            $pdf .= '% '.str_repeat('0', 60)."\n";
+        }
+        $pdf .= "trailer\n<< /Root 1 0 R >>\n%%EOF\n";
+
+        return UploadedFile::fake()->createWithContent('Ngozi licence scan.pdf', $pdf);
+    }
+
     protected function payslipUpload(string $type = 'jpeg', int $width = 1200, int $height = 1600): UploadedFile
     {
         $extension = $type === 'jpeg' ? 'jpg' : $type;

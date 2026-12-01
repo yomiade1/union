@@ -20,12 +20,12 @@ use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Storage;
 use LogicException;
 use Modules\Core\Media\Media;
+use Modules\Core\Tabular\UnreadableTable;
 use Modules\Members\Actions\MapMemberList as MapMemberListAction;
 use Modules\Members\Enums\ListField;
 use Modules\Members\Enums\MemberListStatus;
 use Modules\Members\Lists\ColumnGuesser;
 use Modules\Members\Lists\ListMapping;
-use Modules\Members\Lists\UnreadableList;
 use Modules\Members\Models\MemberList;
 use Modules\Members\Panels\Union\Resources\MemberListResource;
 
@@ -231,11 +231,11 @@ final class MapMemberList extends Page
 
         try {
             if (! $media instanceof Media) {
-                throw new UnreadableList('No file.');
+                throw new UnreadableTable('No file.');
             }
 
             return $this->preview = $list->format->reader()->preview(Storage::disk($media->disk)->path($media->path), self::PREVIEW_ROWS);
-        } catch (UnreadableList) {
+        } catch (UnreadableTable) {
             return $this->preview = ['headers' => [], 'rows' => []];
         }
     }

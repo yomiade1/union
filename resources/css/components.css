@@ -33,7 +33,7 @@ svg{flex:none}
 .measure{max-width:68ch}
 .l-auth{min-height:100dvh;display:grid;place-items:center;padding:1.5rem var(--pad)}
 .l-auth>main{width:100%;max-width:28rem}
-.auth-card{background:var(--color-surface);border:1.5px solid var(--color-ink);border-radius:var(--radius-lg);padding:1.5rem}
+.auth-card{background:var(--color-surface);border:1.5px solid var(--color-ink);border-radius:var(--radius-lg);padding:1.5rem;overflow-wrap:anywhere}
 .announcement{padding:.625rem var(--pad);font-weight:600;font-size:.9375rem;background:var(--color-info-soft);color:var(--color-ink);border-left:.25rem solid var(--color-info)}
 .announcement--warning{background:var(--color-warning-soft);border-left-color:var(--color-warning)}
 .announcement--danger{background:var(--color-danger-soft);border-left-color:var(--color-danger)}

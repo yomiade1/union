@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Auth\Events\Login;
+use Modules\Partners\Events\PartnerSubmitted;
+use Modules\Partners\Jobs\RemindExpiringDocuments;
+use Modules\Partners\Jobs\ResyncAgreementTasks;
+use Modules\Partners\Listeners\MarkPartnerHandedOver;
+use Modules\Partners\Panels\Admin\Resources\AgreementResource;
+use Modules\Partners\Panels\Admin\Resources\PartnerResource;
+use Modules\Partners\Panels\Admin\Resources\RequirementSetResource;
+use Modules\Partners\Panels\Partner\Pages\AgreementPage;
+use Modules\Partners\Panels\Partner\Pages\BankAccountPage;
+use Modules\Partners\Panels\Partner\Pages\Documents;
+use Modules\Partners\Panels\Partner\Pages\Home;
+use Modules\Partners\Panels\Partner\Pages\Task;
+use Modules\Partners\Panels\Partner\Pages\TeamRequests;
+use Modules\Partners\Panels\Partner\Resources\BrandResource;
+use Modules\Partners\Panels\Partner\Resources\LocationResource;
+use Modules\Partners\PartnersServiceProvider;
+use Modules\Partners\Settings\Schema;
+use Modules\Partners\Support\PartnerTerms;
+
+return [
+    'name' => 'Partners',
+    'label' => 'partners.module.label',
+    'version' => '0.1.0',
+    'requires' => ['Core', 'Identity', 'Messaging'],
+    // Partners hold offers, checks and agreements that later modules build on.
+    'can_disable' => false,
+    'providers' => [PartnersServiceProvider::class],
+    'routes' => ['web' => 'routes/web.php', 'partner' => 'routes/partner.php', 'admin' => 'routes/admin.php'],
+    'panels' => [
+        // PartnerResource last: its /partners/{record} route must not catch /partners/requirements and /partners/agreements.
+        'admin' => [RequirementSetResource::class, AgreementResource::class, PartnerResource::class],
+        'partner' => [Home::class, Task::class, TeamRequests::class, Documents::class, BankAccountPage::class, BrandResource::class,
+            LocationResource::class, AgreementPage::class],
+    ],
+    'settings' => Schema::class,
+    // Partner types and categories (PARTNERS §4, ADR-037): added by terms:sync, edited by owners in M10.
+    'terms' => [
+        'partner_type' => array_map(fn (string $slug): array => ['slug' => $slug, 'name' => "partners.terms.partner_type.{$slug}"], PartnerTerms::TYPES),
+        'partner_category' => array_map(fn (string $slug): array => ['slug' => $slug, 'name' => "partners.terms.partner_category.{$slug}"], PartnerTerms::CATEGORIES),
+    ],
+    'permissions' => [
+        'partners.partners.view',
+        'partners.partners.manage',
+        'partners.applications.review',
+        'partners.requirements.manage',
+        'partners.requirements.waive',
+        'partners.checks.view',
+        'partners.agreements.manage',
+        'partners.settings.manage',
+        'partners.portal.access',
+        'partners.business.manage',
+        'partners.brands.manage',
+        'partners.locations.manage',
+        'partners.agreements.sign',
+        'partners.bank.manage',
+        'partners.team.manage',
+    ],
+    // Permissions a partner role (Partner owner, Business manager, ...) may hold (ADR-038).
+    'partner_permissions' => [
+        'partners.portal.access',
+        'partners.business.manage',
+        'partners.brands.manage',
+        'partners.locations.manage',
+        'partners.agreements.sign',
+        'partners.bank.manage',
+        'partners.team.manage',
+    ],
+    'notifications' => ['partners.application.received',
+        // The apply form answers a taken email like a new one and emails the address instead (M4 close review).
+        'partners.apply.email_in_use',
+        'partners.access.requested', 'partners.access.declined', 'partners.user.invited',
+        'partners.requirement.added', 'partners.application.submitted', 'partners.document.expiring', 'partners.document.expired',
+        // Category security (ADR-043, THREAT-MODEL T12): every change of a partner's bank account.
+        'partners.bank_account.changed',
+        // A new partner agreement version is coming (S4.22).
+        'partners.agreement.updated',
+        // The PDF copy of a signed partner agreement (S4.23).
+        'partners.agreement.signed',
+        // Staff set up a partner and ask its owner to finish (S4.24).
+        'partners.invited_to_finish'],
+    // Document expiry reminders and expiry (S4.13), before the working day starts in Lagos; agreement tasks (S4.23) just after midnight.
+    'schedule' => [
+        ['job' => RemindExpiringDocuments::class, 'cron' => '20 7 * * *', 'timezone' => 'Africa/Lagos'],
+        // Agreement tasks on the day a new version comes into force (S4.23).
+        ['job' => ResyncAgreementTasks::class, 'cron' => '20 0 * * *', 'timezone' => 'Africa/Lagos'],
+    ],
+    // A partner sent itself for review (S4.10); the review queue listens in M5.
+    'events' => [
+        PartnerSubmitted::class => [],
+        // The first sign-in of the owner of a partner our team set up hands it over (S4.24).
+        Login::class => [MarkPartnerHandedOver::class],
+    ],
+    'help_keys' => ['partners.portal.home', 'partners.apply.form', 'partners.apply.not_eligible', 'partners.apply.confirm', 'partners.apply.duplicates', 'partners.portal.team_requests',
+        'partners.admin.requirements', 'partners.admin.requirements.edit', 'partners.admin.requirements.history',
+        'partners.portal.checklist', 'partners.portal.task', 'partners.portal.documents', 'partners.portal.bank_account',
+        'partners.portal.brands', 'partners.portal.brand_edit', 'partners.portal.locations', 'partners.portal.location_edit',
+        'partners.portal.locations.import', 'partners.portal.locations.map', 'partners.portal.locations.preview',
+        'partners.admin.agreements', 'partners.admin.agreement_edit', 'partners.portal.agreement',
+        'partners.admin.partners', 'partners.admin.partner_view', 'partners.admin.partner_create'],
+];

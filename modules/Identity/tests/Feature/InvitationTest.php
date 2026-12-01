@@ -112,3 +112,12 @@ it('rejects a weak password', function () {
 
     expect($invited->refresh()->status)->toBe(UserStatus::Invited);
 });
+
+it('sends a partner account that sets its password to the partner sign-in', function () {
+    $invited = User::factory()->invited()->create(['type' => Modules\Identity\Enums\UserType::Partner]);
+
+    $this->post(InviteStaff::url($invited), ['password' => 'river stone 2026', 'password_confirmation' => 'river stone 2026'])
+        ->assertRedirect('/partner/login');
+
+    expect($invited->refresh()->status)->toBe(UserStatus::Active);
+});

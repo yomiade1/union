@@ -8,12 +8,13 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
 use Modules\Identity\Enums\RoleContext;
 use Modules\Identity\Support\Roles;
+use Modules\Partners\Support\PartnerRoles;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
- * The default platform and organisation roles (docs/SECURITY.md §3). Owner is
+ * The default platform, organisation and partner roles (docs/SECURITY.md §3). Owner is
  * kept in step by permissions:sync. Later modules add their permissions to these
  * roles in their own seeders. Safe to run again: existing roles get these
  * permissions added. Organisation roles are templates (no organisation); a
@@ -30,7 +31,12 @@ final class RolesSeeder extends Seeder
         'Support lead' => ['core.admin.access'],
         'Support advisor' => ['core.admin.access'],
         'Finance' => ['core.admin.access'],
-        'Compliance' => ['core.admin.access', 'core.audit.view', 'members.data_requests.manage'],
+        'Compliance' => ['core.admin.access', 'core.audit.view', 'members.data_requests.manage', 'partners.checks.view'],
+        // Platform staff who look after partners (SECURITY §3); not the partner role Business manager.
+        'Partner manager' => [
+            'core.admin.access', 'partners.partners.view', 'partners.partners.manage', 'partners.applications.review',
+            'partners.requirements.waive', 'partners.checks.view',
+        ],
     ];
 
     /** @var array<string, list<string>> */
@@ -56,6 +62,11 @@ final class RolesSeeder extends Seeder
 
         foreach (self::ORGANISATION_ROLES as $name => $permissions) {
             $this->role($name, RoleContext::Organisation)->givePermissionTo($permissions);
+        }
+
+        // Partner role templates, held through partner_user.role_id, never assigned (ADR-038).
+        foreach (PartnerRoles::TEMPLATES as $name => $permissions) {
+            $this->role($name, RoleContext::Partner)->givePermissionTo($permissions);
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

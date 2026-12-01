@@ -13,10 +13,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Modules\Core\Media\Media;
+use Modules\Core\Tabular\UnreadableTable;
 use Modules\Members\Enums\ListProblem;
 use Modules\Members\Enums\MemberListStatus;
 use Modules\Members\Lists\ListMapping;
-use Modules\Members\Lists\UnreadableList;
 use Modules\Members\Models\MemberList;
 use Modules\Members\Models\MemberListRow;
 use Modules\Members\Notifications\MemberListProcessed;
@@ -89,7 +89,7 @@ final class ProcessMemberList implements ShouldBeUnique, ShouldQueue
         $media = $list->media;
         $union = $list->organisation?->union();
         if ($mapping === null || ! $media instanceof Media || ! $union instanceof Organisation) {
-            throw new UnreadableList('The list has no mapping, file or union.');
+            throw new UnreadableTable('The list has no mapping, file or union.');
         }
 
         $path = Storage::disk($media->disk)->path($media->path);

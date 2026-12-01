@@ -228,7 +228,7 @@ jobs:
           keys="-e APP_KEY=base64:$(openssl rand -base64 32) -e HASH_KEY=base64:$(openssl rand -base64 32)"
           docker run --rm ${keys} app:test php artisan --version | grep -E '^Laravel Framework 13\.'
           docker run --rm app:test php -m > modules.txt
-          for ext in pdo_pgsql redis intl bcmath gd exif pcntl zip xmlreader iconv; do
+          for ext in pdo_pgsql redis intl bcmath gd exif pcntl zip xmlreader iconv fileinfo dom mbstring; do
             grep -qx "${ext}" modules.txt || { echo "Missing PHP extension: ${ext}" >&2; exit 1; }
           done
           docker run --rm app:test php -r 'exit(function_exists("imagewebp") ? 0 : 1);' || { echo "gd has no WebP" >&2; exit 1; }

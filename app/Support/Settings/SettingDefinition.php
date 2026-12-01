@@ -24,8 +24,14 @@ final class SettingDefinition
     /** @var list<mixed> */
     public private(set) array $itemRules = [];
 
+    /** A list of whole numbers instead of strings (validated as integers, saved as integers). */
+    public private(set) bool $integerItems = false;
+
     /** @var list<string> */
     public private(set) array $options = [];
+
+    /** The taxonomy whose term names label the options (slugs), in the current locale with English as fallback. */
+    public private(set) ?string $optionsTaxonomy = null;
 
     public private(set) ?string $group = null;
 
@@ -93,11 +99,32 @@ final class SettingDefinition
     }
 
     /**
+     * Makes a list setting hold whole numbers: each item is validated as an integer instead of a string.
+     */
+    public function integerItems(bool $integerItems = true): self
+    {
+        $this->integerItems = $integerItems;
+
+        return $this;
+    }
+
+    /**
      * @param  list<string>  $options  allowed values of a select or multiselect
      */
     public function options(array $options): self
     {
         $this->options = $options;
+
+        return $this;
+    }
+
+    /**
+     * Labels the options with the names of the taxonomy's terms (Core terms, slug = option). The options themselves
+     * stay the declared list, so validation never depends on the database.
+     */
+    public function optionsFromTerms(string $taxonomy): self
+    {
+        $this->optionsTaxonomy = $taxonomy;
 
         return $this;
     }
@@ -218,7 +245,7 @@ final class SettingDefinition
         };
 
         $value = [$presence, ...$this->type->baseRules(), ...$this->rules];
-        $items = [...$this->type->itemRules(), ...$this->itemRules];
+        $items = [...($this->integerItems ? ['integer'] : $this->type->itemRules()), ...$this->itemRules];
 
         if ($this->options !== []) {
             if ($this->type === SettingType::MultiSelect) {

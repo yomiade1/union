@@ -28,6 +28,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
 use JsonException;
+use Modules\Core\Taxonomy\Terms;
 use Modules\Identity\Models\User;
 
 /**
@@ -108,7 +109,7 @@ final class SettingsFormBuilder
             SettingType::Secret => TextInput::make($name)->password()->revealable(false)
                 ->placeholder($secretSet ? (string) __('core.panels.settings.secret_saved') : null)
                 ->helperText(__('core.panels.settings.secret_help')),
-            SettingType::List => Repeater::make($name)->simple(TextInput::make('item')->required())->defaultItems(0),
+            SettingType::List => Repeater::make($name)->simple($definition->integerItems ? TextInput::make('item')->integer()->required() : TextInput::make('item')->required())->defaultItems(0),
             SettingType::KeyValue => KeyValue::make($name),
             SettingType::Json => Textarea::make($name)->rows(6)->rules(['json']),
             SettingType::Media => FileUpload::make($name)->disk('public')->directory('settings')->image(),
@@ -214,10 +215,14 @@ final class SettingsFormBuilder
         return match ($definition->type) {
             SettingType::Money, SettingType::Percent => is_string($state) || is_int($state) ? self::toMinorUnits((string) $state) : $state,
             SettingType::Json => is_string($state) ? self::decodeJson($state) : $state,
-            SettingType::List => is_array($state) ? array_values(array_filter(array_map(
-                fn (mixed $item): mixed => is_array($item) ? ($item['item'] ?? null) : $item,
-                $state,
-            ), fn (mixed $item): bool => $item !== null && $item !== '')) : $state,
+            SettingType::List => is_array($state) ? array_values(array_map(
+                // Whole-number lists save integers; anything else is left for the rules to refuse.
+                fn (mixed $item): mixed => $definition->integerItems && is_string($item) && preg_match('/^-?\d+$/', trim($item)) === 1 ? (int) trim($item) : $item,
+                array_filter(array_map(
+                    fn (mixed $item): mixed => is_array($item) ? ($item['item'] ?? null) : $item,
+                    $state,
+                ), fn (mixed $item): bool => $item !== null && $item !== ''),
+            )) : $state,
             SettingType::KeyValue, SettingType::MultiSelect => is_array($state) ? $state : [],
             // Browsers give colours in lower case.
             SettingType::Colour => is_string($state) ? strtoupper($state) : $state,
@@ -278,7 +283,11 @@ final class SettingsFormBuilder
     private function options(SettingDefinition $definition): array
     {
         $options = [];
-        foreach ($definition->options as $option) {
+        if ($definition->optionsTaxonomy !== null) {
+            // Term names in the term order; an option without an active term falls back below.
+            $options = array_intersect_key(app(Terms::class)->options($definition->optionsTaxonomy), array_flip($definition->options));
+        }
+        foreach (array_diff($definition->options, array_keys($options)) as $option) {
             $key = 'core.panels.settings.options.'.$option;
             $options[$option] = trans()->has($key) ? (string) __($key) : $option;
         }

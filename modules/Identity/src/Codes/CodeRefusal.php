@@ -7,7 +7,7 @@ namespace Modules\Identity\Codes;
 use Illuminate\Support\Str;
 
 /**
- * Why a sign-in code was not sent (RequestSignInCode), in the order they are checked.
+ * Why a code was not sent (RequestSignInCode, in the order they are checked; SendEmailCode).
  */
 enum CodeRefusal: string
 {
@@ -15,6 +15,7 @@ enum CodeRefusal: string
     case NotMobile = 'not_mobile';
     case ResendTooSoon = 'resend_too_soon';
     case DailyCapPhone = 'daily_cap_phone';
+    case DailyCapEmail = 'daily_cap_email';
     case IpLimited = 'ip_limited';
     case RangeLimited = 'range_limited';
     case SmsUnavailable = 'sms_unavailable';

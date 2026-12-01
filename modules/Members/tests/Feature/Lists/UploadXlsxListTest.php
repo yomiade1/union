@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Modules\Core\Media\Media;
+use Modules\Core\Tabular\TableFormat;
 use Modules\Members\Enums\MemberListStatus;
 use Modules\Members\Jobs\ProcessMemberList;
-use Modules\Members\Lists\ListFormat;
 use Modules\Members\Models\MemberList;
 use Modules\Members\Models\MemberListRow;
 use Modules\Members\Panels\Union\Resources\MemberListResource\Pages\MapMemberList;
@@ -55,7 +55,7 @@ it('uploads, maps and processes an xlsx list end to end', function () {
 
     $list = MemberList::query()->sole();
     $response->assertRedirect(MapMemberList::getUrl(['record' => $list], tenant: $this->tree['union']));
-    expect($list->format)->toBe(ListFormat::Xlsx)
+    expect($list->format)->toBe(TableFormat::Xlsx)
         ->and($list->file_name)->toBe('March members.xlsx')
         ->and(Media::query()->sole()->path)->toEndWith('.xlsx');
 
@@ -90,7 +90,7 @@ it('reads a CSV renamed .xlsx as CSV', function () {
         'has_header' => '1',
     ])->assertRedirect();
 
-    expect(MemberList::query()->sole()->format)->toBe(ListFormat::Csv);
+    expect(MemberList::query()->sole()->format)->toBe(TableFormat::Csv);
 });
 
 it('refuses a zip that is not a workbook', function () {

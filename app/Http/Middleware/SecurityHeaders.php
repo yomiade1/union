@@ -40,7 +40,10 @@ final readonly class SecurityHeaders
         $production = $this->app->isProduction();
         $reportOnly = setting('core.security.csp_report_only') === true;
 
-        $response->headers->set($reportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', $this->policy($nonce, $production));
+        // A response that sets its own policy keeps it: private files carry a stricter sandbox policy (ADR-033).
+        if (! $response->headers->has('Content-Security-Policy')) {
+            $response->headers->set($reportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', $this->policy($nonce, $production));
+        }
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');

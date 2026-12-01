@@ -85,3 +85,17 @@ it('gives panel nav badges the accent pair on the rail and on the active item', 
     preg_match('/--app-on-accent:\s*(#[0-9A-Fa-f]{6});/', $css, $onAccent);
     expect(Contrast::ratio($onAccent[1], $accent[1]))->toBeGreaterThanOrEqual(4.5);
 });
+
+/**
+ * The tenant menu sits on the rail in the union and partner portals (S4.04 walk: Filament's
+ * near-black name was unreadable on the navy rail in the light theme).
+ */
+it('gives the tenant menu on the rail the panel text colours', function () {
+    $css = (string) file_get_contents(dirname(__DIR__, 4).'/resources/css/filament/admin/theme.css');
+
+    preg_match('/^\.fi-sidebar \.fi-tenant-menu-trigger-tenant-name\s*\{(.*?)\}/ms', $css, $name);
+    preg_match('/^\.fi-sidebar \.fi-tenant-menu-trigger-current-tenant-label,\s*\.fi-sidebar \.fi-tenant-menu-trigger > \.fi-icon\s*\{(.*?)\}/ms', $css, $label);
+
+    expect($name[1] ?? '')->toContain('color: var(--app-on-panel)')
+        ->and($label[1] ?? '')->toContain('color: var(--app-on-panel-2)');
+});

@@ -1,2 +1,3 @@
 # Findings in pushed history that are test fixtures, not secrets. History is never rewritten.
 8bdf29542ffc8770401acbe7ecd345fe1e174d71:modules/Core/tests/Feature/InstallSmsStepTest.php:generic-api-key:53
+38c253e27bb249b940363f89b351cb2547462851:tests/Concerns/PartnerApplications.php:generic-api-key:40

@@ -43,6 +43,8 @@ final class Schema implements SettingsSchema
             self::code('identity.code.checks_per_ip_per_minute')->default(10)->rules(['min:1', 'max:100']),
             self::code('identity.code.allowed_regions')->type(SettingType::List)->default(['NG'])
                 ->itemRules(['regex:/^[A-Z]{2}$/'])->help('identity.settings.help.code_allowed_regions'),
+            // Email confirmation codes (S4.06, partner sign-up): codes one person may be sent in 24 hours.
+            self::code('identity.email_code.daily_cap')->default(10)->rules(['min:1', 'max:50']),
             self::code('identity.code.whatsapp_enabled')->type(SettingType::Boolean)->default(false)
                 ->help('identity.settings.help.code_whatsapp_enabled'),
         ];

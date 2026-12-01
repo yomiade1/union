@@ -88,6 +88,19 @@ it('edits the name but shows type and parent read-only', function () {
         ->and(AuditEntry::query()->where('action', 'orgs.organisation.updated')->exists())->toBeTrue();
 });
 
+it('keeps attributes the edit form does not show out of the page snapshot', function () {
+    $tree = $this->organisationTree();
+    $tree['union']->forceFill(['agreement_signed_name' => 'Probe Signer Adaeze', 'revenue_share_bps' => 1234])->save();
+    $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'orgs.organisations.manage']);
+
+    $this->get(OrganisationResource::getUrl('edit', ['record' => $tree['union']]))->assertOk()
+        ->assertSee($tree['union']->name)
+        ->assertDontSee('Probe Signer Adaeze')
+        ->assertDontSee('revenue_share_bps');
+    expect(array_keys(Livewire::test(EditOrganisation::class, ['record' => $tree['union']->ulid])->get('data')))
+        ->toEqualCanonicalizing(['type', 'parent_id', 'name', 'short_name', 'slug', 'state', 'lga']);
+});
+
 it('asks for a reason to suspend, then audits it', function () {
     $tree = $this->organisationTree();
     $this->asStaff(['orgs.organisations.view', 'orgs.scope.all', 'orgs.organisations.manage']);

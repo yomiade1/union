@@ -62,6 +62,16 @@ final class SecurityServiceProvider extends ServiceProvider
             ];
         });
 
+        // Partner bank account forms (S4.17): each save checks the person's password again, so tries are counted per person.
+        RateLimiter::for('bank-account', function (Request $request): array {
+            $key = 'user:'.(string) ($request->user()?->getAuthIdentifier() ?? $request->ip());
+
+            return [
+                $this->limit(Limit::perMinute(5)->by('bank-account:'.$key)),
+                $this->limit(Limit::perHour(20)->by('bank-account-hour:'.$key)),
+            ];
+        });
+
         RateLimiter::for('install', fn (Request $request): Limit => $this->limit(Limit::perMinute(10)->by('ip:'.$request->ip())));
 
         RateLimiter::for('api', function (Request $request): Limit {

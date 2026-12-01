@@ -138,9 +138,10 @@ scripts/run.sh composer dev         # serve, queue worker, vite together (logs s
 scripts/run.sh composer check       # the gate: validate, terms, pint --test, phpstan, pest --parallel, asset build and budgets
 scripts/run.sh composer fix         # pint
 scripts/run.sh php artisan module:make Name     # scaffold a module (see §7)
-scripts/run.sh php artisan platform:sync        # modules, help keys, settings, permissions (safe to repeat)
+scripts/run.sh php artisan platform:sync        # modules, help keys, settings, permissions, terms (safe to repeat)
 scripts/run.sh php artisan settings:sync        # setting definitions only
 scripts/run.sh php artisan permissions:sync     # permissions from manifests, Owner gets all
+scripts/run.sh php artisan terms:sync           # default taxonomy terms from manifests (adds only)
 scripts/run.sh php artisan audit:verify         # check the audit hash chain
 scripts/run.sh php artisan modules:cache        # cache module manifests (part of optimize)
 scripts/run.sh php artisan lang:missing         # list untranslated keys per locale (--locale=pcm, --fail)

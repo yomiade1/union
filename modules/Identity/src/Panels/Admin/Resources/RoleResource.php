@@ -30,8 +30,9 @@ use Spatie\Permission\Models\Role;
 /**
  * Roles and their permissions, as a matrix grouped by module
  * (identity.roles.manage). The Owner role always holds every permission. A role
- * is for platform staff or for unions and branches (chosen when it is made); the
- * matrix of an organisation role lists only the manifests' org_permissions.
+ * is for platform staff, for unions and branches or for partners (chosen when it
+ * is made); the matrix of an organisation role lists only the manifests'
+ * org_permissions, and that of a partner role only their partner_permissions.
  */
 final class RoleResource extends Resource
 {
@@ -93,6 +94,7 @@ final class RoleResource extends Resource
                     ->options([
                         RoleContext::Platform->value => __('identity.roles.contexts.platform'),
                         RoleContext::Organisation->value => __('identity.roles.contexts.organisation'),
+                        RoleContext::Partner->value => __('identity.roles.contexts.partner'),
                     ])
                     ->default(RoleContext::Platform->value)
                     ->selectablePlaceholder(false)

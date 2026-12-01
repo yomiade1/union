@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Members\Panels\Admin\Resources\DataRequestResource\Pages;
 
+use App\Support\Filament\KeepsRecordOutOfSnapshot;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -21,6 +22,8 @@ use Modules\Members\Panels\Admin\Resources\DataRequestResource;
  */
 final class ViewDataRequest extends ViewRecord
 {
+    use KeepsRecordOutOfSnapshot;
+
     protected static string $resource = DataRequestResource::class;
 
     public function getTitle(): string

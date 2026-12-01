@@ -26,7 +26,8 @@ final readonly class PermissionLabels
     /**
      * Declared permissions by module label, each permission => its label. A role
      * for a context other than the platform may only hold that context's
-     * permissions (organisation: the manifests' org_permissions; partner: none yet).
+     * permissions (organisation: the manifests' org_permissions; partner: their
+     * partner_permissions).
      *
      * @return array<string, array<string, string>>
      */
@@ -37,7 +38,7 @@ final readonly class PermissionLabels
             $permissions = match ($context) {
                 RoleContext::Platform => $manifest->permissions,
                 RoleContext::Organisation => $manifest->orgPermissions,
-                RoleContext::Partner => [],
+                RoleContext::Partner => $manifest->partnerPermissions,
             };
             if ($permissions === []) {
                 continue;

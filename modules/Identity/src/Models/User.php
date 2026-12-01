@@ -10,6 +10,7 @@ use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecovery;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
+use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
 use Filament\Models\Contracts\HasTenants;
@@ -30,6 +31,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Modules\Identity\Enums\UserStatus;
 use Modules\Identity\Enums\UserType;
+use Modules\Identity\Support\PanelTenants;
 use Modules\Orgs\Models\Organisation;
 use Modules\Orgs\Support\OrgAccess;
 use Spatie\Permission\Traits\HasRoles;
@@ -89,28 +91,40 @@ final class User extends Authenticatable implements FilamentUser, HasAppAuthenti
         return match ($panel->getId()) {
             'admin' => $this->isActiveStaff() && $this->can('core.admin.access'),
             'union' => $this->type === UserType::Union && $this->status === UserStatus::Active,
+            'partner' => $this->type === UserType::Partner && $this->status === UserStatus::Active,
             default => false,
         };
     }
 
     /**
      * Union portal organisations: those the person belongs to and can use (OrgAccess).
+     * Any other panel asks the TenantDirectory its module registered (PanelTenants).
      *
-     * @return Collection<int, Organisation>
+     * @return Collection<int, covariant Model>
      */
     public function getTenants(Panel $panel): Collection
     {
-        return $panel->getId() === 'union' && $this->type === UserType::Union
-            ? OrgAccess::organisationsFor($this)
-            : new Collection;
+        if ($panel->getId() === 'union') {
+            return $this->type === UserType::Union ? OrgAccess::organisationsFor($this) : new Collection;
+        }
+
+        return PanelTenants::for($panel->getId())?->tenantsFor($this) ?? new Collection;
     }
 
     /**
-     * Checked on every portal request: membership, usable and orgs.portal.access there.
+     * Checked on every portal request. Union portal: membership, usable and
+     * orgs.portal.access there. Other panels: their TenantDirectory.
      */
     public function canAccessTenant(Model $tenant): bool
     {
-        return $tenant instanceof Organisation && OrgAccess::canEnter($this, $tenant);
+        if ($tenant instanceof Organisation) {
+            return OrgAccess::canEnter($this, $tenant);
+        }
+
+        $panelId = Filament::getCurrentPanel()?->getId();
+
+        return $panelId !== null && $panelId !== 'union'
+            && (PanelTenants::for($panelId)?->canEnter($this, $tenant) ?? false);
     }
 
     public function isActiveStaff(): bool
