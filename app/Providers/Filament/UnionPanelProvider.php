@@ -43,7 +43,7 @@ final class UnionPanelProvider extends PanelProvider
             ->authMiddleware([Authenticate::class], isPersistent: true)
             ->tenantMiddleware([ApplyTenantOrgContext::class], isPersistent: true)
             ->tenantMiddleware([EnsureUnionAgreementAccepted::class])
-            ->authenticatedTenantRoutes(fn () => self::moduleRoutes('union'));
+            ->authenticatedTenantRoutes(fn (Panel $panel) => self::moduleRoutes('union', $panel));
 
         return $host === null ? $panel : $panel->domain($host);
     }

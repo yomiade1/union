@@ -53,7 +53,7 @@ final class PartnerPanelProvider extends PanelProvider
             ->globalSearch(false)
             ->authMiddleware([Authenticate::class], isPersistent: true)
             ->tenantMiddleware([ApplyTenantPartnerContext::class, EnsurePartnerContactConfirmed::class], isPersistent: true)
-            ->authenticatedTenantRoutes(fn () => self::moduleRoutes('partner'));
+            ->authenticatedTenantRoutes(fn (Panel $panel) => self::moduleRoutes('partner', $panel));
 
         return $host === null ? $panel : $panel->domain($host);
     }

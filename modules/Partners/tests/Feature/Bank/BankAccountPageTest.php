@@ -218,3 +218,15 @@ it('limits password tries per person', function () {
     $this->post($url, ['bank' => '058', 'number' => '0123456789', 'password' => 'password'])->assertStatus(429);
     expect(BankAccount::query()->count())->toBe(0);
 });
+
+it('sends a person without an authenticator app to set one up instead of saving the bank account', function () {
+    $partner = bankPagePartner();
+    $user = $this->asPartnerUser($partner);
+    $user->forceFill(['app_authentication_secret' => null])->save();
+
+    $this->post(route('filament.partner.partners.bank.store', ['tenant' => $partner->ulid]), [
+        'bank' => '058', 'number' => '0123456789', 'password' => 'password',
+    ])->assertRedirect(route('filament.partner.auth.multi-factor-authentication.set-up-required'));
+
+    expect(BankAccount::query()->count())->toBe(0);
+});

@@ -43,7 +43,7 @@ final class AdminPanelProvider extends PanelProvider
                 ApplyPlatformOrgContext::class,
             ], isPersistent: true)
             // Module controller routes (routes.admin, S4.12): behind the panel's sign-in, MFA and IP allowlist.
-            ->authenticatedRoutes(fn () => self::moduleRoutes('admin'));
+            ->authenticatedRoutes(fn (Panel $panel) => self::moduleRoutes('admin', $panel));
 
         return $host === null ? $panel : $panel->domain($host);
     }
