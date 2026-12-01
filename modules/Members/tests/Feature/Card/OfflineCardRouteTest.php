@@ -35,6 +35,8 @@ it('gives a confirmed member the card with both headers and the saved line', fun
 });
 
 it('sets the expiry from members.card.offline_days', function () {
+    // Frozen clock: the expiry header and the expectation must read the same second.
+    $this->travelTo(CarbonImmutable::parse('2026-12-16 09:30:00', 'Africa/Lagos'));
     app(UpdateSetting::class)->handle('system', 'members.card.offline_days', 7);
     offlineMember($this);
 

@@ -335,6 +335,9 @@ M4 pre-close fixes (before S4.25):
     (outside the panel, S4.06), then the panel asks for the authenticator app (S4.25 smoke order: confirm email and phone,
     then set up the app). An assisted owner signs in at /partner/login, so the panel's MFA set-up comes first and the
     tenant middleware then asks for the phone (S4.24: "signs in (MFA), confirms the phone").
+M4 pre-close batch 2 (security review findings and two follow-ups):
+  OfflineCardRouteTest "sets the expiry from members.card.offline_days" travels to a fixed time first, so the header and the
+    expectation read the same second (it failed once on a one-second boundary). No logic change.
 M4 notes (plan):
   Must-have S4.01–S4.16, S4.18, S4.19, S4.22–S4.25; can-follow S4.17 (bank account), S4.20 and S4.21 (readers to Core,
     bulk location import). The partner portal shell moved up to S4.04 (apply lands people in it).
