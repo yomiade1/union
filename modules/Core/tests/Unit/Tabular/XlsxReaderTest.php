@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\Members\Lists\UnreadableList;
-use Modules\Members\Lists\XlsxReader;
+use Modules\Core\Tabular\UnreadableTable;
+use Modules\Core\Tabular\XlsxReader;
 use Tests\Support\Xlsx;
 
 beforeEach(function () {
@@ -93,14 +93,14 @@ it('previews the first row and five more, then stops', function () {
 
     expect($preview['headers'])->toBe(['row 1'])
         ->and($preview['rows'])->toBe([['row 2'], ['row 3'], ['row 4'], ['row 5'], ['row 6']]);
-    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableList::class);
+    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableTable::class);
 });
 
 it('refuses a sheet with a DOCTYPE', function () {
     Xlsx::workbook($this->path, [Xlsx::row(1, Xlsx::inline('A1', '&xxe;'))],
         sheetPrefix: '<!DOCTYPE worksheet [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>');
 
-    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableList::class);
+    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableTable::class);
 });
 
 it('refuses a DOCTYPE in the shared strings', function () {
@@ -108,7 +108,7 @@ it('refuses a DOCTYPE in the shared strings', function () {
         'xl/sharedStrings.xml' => '<?xml version="1.0"?><!DOCTYPE sst [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">]><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>&b;</t></si></sst>',
     ]);
 
-    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableList::class);
+    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableTable::class);
 });
 
 it('refuses too many entries', function () {
@@ -118,14 +118,14 @@ it('refuses too many entries', function () {
     }
     Xlsx::workbook($this->path, [Xlsx::row(1, Xlsx::inline('A1', 'a'))], null, $extra);
 
-    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableList::class);
+    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableTable::class);
 });
 
 it('refuses an entry that declares more than the size limit', function () {
     Xlsx::workbook($this->path, [Xlsx::row(1, Xlsx::inline('A1', 'a'))]);
     Xlsx::declareSize($this->path, XlsxReader::MAX_ENTRY_BYTES + 1);
 
-    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableList::class);
+    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableTable::class);
 });
 
 it('refuses entries that together declare more than the total limit', function () {
@@ -134,7 +134,7 @@ it('refuses entries that together declare more than the total limit', function (
     Xlsx::declareSize($this->path, intdiv(XlsxReader::MAX_TOTAL_BYTES, 4));
 
     expect(XlsxReader::MAX_TOTAL_BYTES / 4)->toBeLessThan(XlsxReader::MAX_ENTRY_BYTES)
-        ->and(fn () => xlsxRows($this->path))->toThrow(UnreadableList::class);
+        ->and(fn () => xlsxRows($this->path))->toThrow(UnreadableTable::class);
 });
 
 it('refuses a part that unpacks to more than it declares', function () {
@@ -145,19 +145,19 @@ it('refuses a part that unpacks to more than it declares', function () {
     Xlsx::workbook($this->path, [$rows]);
     Xlsx::declareSize($this->path, 600);
 
-    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableList::class);
+    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableTable::class);
 });
 
 it('refuses a file that is not a zip', function () {
     file_put_contents($this->path, "Staff no,Surname\n1,Okafor\n");
 
-    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableList::class);
+    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableTable::class);
 });
 
 it('refuses a zip that is not a workbook', function () {
     Xlsx::zip($this->path, ['readme.txt' => 'hello']);
 
-    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableList::class);
+    expect(fn () => xlsxRows($this->path))->toThrow(UnreadableTable::class);
 });
 
 it('cuts long cells, drops control characters and keeps at most 50 columns', function () {

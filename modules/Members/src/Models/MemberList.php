@@ -12,11 +12,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Modules\Core\Media\Media;
+use Modules\Core\Tabular\TableFormat;
 use Modules\Identity\Models\User;
 use Modules\Members\Database\Factories\MemberListFactory;
 use Modules\Members\Enums\ListProblem;
 use Modules\Members\Enums\MemberListStatus;
-use Modules\Members\Lists\ListFormat;
 use Modules\Members\Lists\ListMapping;
 use Modules\Orgs\Concerns\BelongsToOrganisation;
 use Modules\Orgs\Models\Organisation;
@@ -34,7 +34,7 @@ use Modules\Orgs\Scopes\OrgScope;
  * @property int|null $uploaded_by
  * @property int|null $media_id
  * @property string $file_name
- * @property ListFormat $format
+ * @property TableFormat $format
  * @property bool $has_header
  * @property array<string, mixed>|null $mapping
  * @property int $row_count
@@ -136,7 +136,7 @@ final class MemberList extends Model
     protected function casts(): array
     {
         return [
-            'format' => ListFormat::class,
+            'format' => TableFormat::class,
             'status' => MemberListStatus::class,
             'failure' => ListProblem::class,
             'has_header' => 'boolean',

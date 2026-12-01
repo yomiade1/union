@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\Members\Lists;
+namespace Modules\Core\Tabular;
 
 /**
- * One list cell as every reader returns it: UTF-8, CRLF made LF, control,
+ * One table cell as every reader returns it: UTF-8, CRLF made LF, control,
  * format and private-use characters (zero-width, bidi overrides) removed, line
  * breaks kept, trimmed, at most MAX characters.
  */

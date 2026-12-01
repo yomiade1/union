@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Members\Lists;
+namespace Modules\Core\Tabular;
 
 use Generator;
 use ValueError;
@@ -25,7 +25,7 @@ use ZipArchive;
  * never evaluated), dates left as their serial number. Cell references place
  * values; missing cells are empty. Same column and cell limits as CsvReader.
  */
-final class XlsxReader implements ListReader
+final class XlsxReader implements TableReader
 {
     public const int MAX_ENTRIES = 200;
 
@@ -84,18 +84,18 @@ final class XlsxReader implements ListReader
     private function open(string $path): ZipArchive
     {
         if (! is_file($path) || ! is_readable($path)) {
-            throw new UnreadableList('The list file is missing.');
+            throw new UnreadableTable('The list file is missing.');
         }
 
         $zip = new ZipArchive;
         if ($zip->open($path, ZipArchive::RDONLY) !== true) {
-            throw new UnreadableList('The list file is not a zip.');
+            throw new UnreadableTable('The list file is not a zip.');
         }
 
         if ($zip->numFiles > self::MAX_ENTRIES) {
             $zip->close();
 
-            throw new UnreadableList('The workbook has too many parts.');
+            throw new UnreadableTable('The workbook has too many parts.');
         }
 
         $total = 0;
@@ -106,7 +106,7 @@ final class XlsxReader implements ListReader
             if ($size > self::MAX_ENTRY_BYTES || $total > self::MAX_TOTAL_BYTES) {
                 $zip->close();
 
-                throw new UnreadableList('The workbook is too large when unpacked.');
+                throw new UnreadableTable('The workbook is too large when unpacked.');
             }
         }
 
@@ -128,7 +128,7 @@ final class XlsxReader implements ListReader
         }
         $xml->close();
         if ($id === null || $id === '') {
-            throw new UnreadableList('The workbook has no sheet.');
+            throw new UnreadableTable('The workbook has no sheet.');
         }
 
         $target = null;
@@ -142,13 +142,13 @@ final class XlsxReader implements ListReader
         }
         $xml->close();
         if ($target === null || $target === '') {
-            throw new UnreadableList('The first sheet cannot be found.');
+            throw new UnreadableTable('The first sheet cannot be found.');
         }
 
         $path = str_starts_with($target, '/') ? ltrim($target, '/') : 'xl/'.$target;
         $path = (string) preg_replace('#(^|/)\./#', '$1', $path);
         if (str_contains($path, '..') || $zip->locateName($path) === false) {
-            throw new UnreadableList('The first sheet cannot be found.');
+            throw new UnreadableTable('The first sheet cannot be found.');
         }
 
         return $path;
@@ -168,7 +168,7 @@ final class XlsxReader implements ListReader
         while ($this->read($xml)) {
             if ($this->isElement($xml, 'si')) {
                 if (count($strings) >= self::MAX_SHARED_STRINGS) {
-                    throw new UnreadableList('The workbook has too many strings.');
+                    throw new UnreadableTable('The workbook has too many strings.');
                 }
                 $strings[] = Cell::clean($this->text($xml, 'si'));
             }
@@ -348,18 +348,18 @@ final class XlsxReader implements ListReader
         $stat = $zip->statName($name);
         $stream = $zip->getStream($name);
         if ($stream === false || $stat === false) {
-            throw new UnreadableList('A workbook part is missing.');
+            throw new UnreadableTable('A workbook part is missing.');
         }
         // Never more out of the part than it declared (checked against the limits in open()).
         ZipEntryLimit::register();
         if (stream_filter_append($stream, ZipEntryLimit::NAME, STREAM_FILTER_READ, $stat['size']) === false) {
-            throw new UnreadableList('A workbook part cannot be read.');
+            throw new UnreadableTable('A workbook part cannot be read.');
         }
 
         try {
             $xml = XMLReader::fromStream($stream, null, self::FLAGS);
         } catch (ValueError) {
-            throw new UnreadableList('A workbook part cannot be read.');
+            throw new UnreadableTable('A workbook part cannot be read.');
         }
         $xml->setParserProperty(XMLReader::LOADDTD, false);
         $xml->setParserProperty(XMLReader::SUBST_ENTITIES, false);
@@ -374,12 +374,12 @@ final class XlsxReader implements ListReader
     {
         $read = @$xml->read();
         if ($read && $xml->nodeType === XMLReader::DOC_TYPE) {
-            throw new UnreadableList('The workbook declares a document type.');
+            throw new UnreadableTable('The workbook declares a document type.');
         }
         if (! $read && libxml_get_last_error() !== false) {
             libxml_clear_errors();
 
-            throw new UnreadableList('The workbook is not well formed.');
+            throw new UnreadableTable('The workbook is not well formed.');
         }
 
         return $read;

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\Members\Lists\CsvReader;
-use Modules\Members\Lists\UnreadableList;
+use Modules\Core\Tabular\CsvReader;
+use Modules\Core\Tabular\UnreadableTable;
 
 function csvFile(string $contents): string
 {
@@ -81,6 +81,6 @@ it('previews the headers and 5 rows', function () {
 });
 
 it('refuses a binary file or a missing one', function () {
-    expect(fn () => csvRows("\x89PNG\r\n\x1A\n\x00\x00\x00\rIHDR"))->toThrow(UnreadableList::class)
-        ->and(fn () => iterator_to_array((new CsvReader)->rows('/nowhere/list.csv')))->toThrow(UnreadableList::class);
+    expect(fn () => csvRows("\x89PNG\r\n\x1A\n\x00\x00\x00\rIHDR"))->toThrow(UnreadableTable::class)
+        ->and(fn () => iterator_to_array((new CsvReader)->rows('/nowhere/list.csv')))->toThrow(UnreadableTable::class);
 });

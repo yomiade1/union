@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Members\Lists;
 
 use InvalidArgumentException;
+use Modules\Core\Tabular\CsvReader;
 
 /**
  * Which column (0-based) holds each list field, and the status value that marks

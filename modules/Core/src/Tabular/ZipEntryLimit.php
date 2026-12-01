@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Members\Lists;
+namespace Modules\Core\Tabular;
 
 use php_user_filter;
 
@@ -13,7 +13,7 @@ use php_user_filter;
  */
 final class ZipEntryLimit extends php_user_filter
 {
-    public const string NAME = 'members.zip_entry_limit';
+    public const string NAME = 'core.zip_entry_limit';
 
     private int $seen = 0;
 

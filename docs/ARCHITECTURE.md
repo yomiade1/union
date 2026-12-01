@@ -42,7 +42,7 @@ No surface has a brand name in code. Names, logos, colours, hosts and contact de
 ## 3. Modules
 
 ```
-Core        settings, brand, theme, modules, audit, media, locale, help keys, flags, health, installer
+Core        settings, brand, theme, modules, audit, media, locale, help keys, flags, health, installer, taxonomy terms, tabular readers
 Identity    users, sign-in, codes, 2FA, roles, permissions, impersonation, sessions
 Orgs        organisation tree, union onboarding, union portal
 Members     verification, member lists, matching rules, member card, family members, referrals, privacy tools
@@ -96,6 +96,8 @@ Route groups (as built, M3 S3.03): `web` and `api` files are loaded by `ModulesS
 A `partner` file (as built, M4 S4.04) is loaded the same way by the partner panel (`PartnerPanelProvider`, `SharedPanelSetup::moduleRoutes('partner')`): panel middleware, `Authenticate`, `ApplyTenantPartnerContext`, the name prefix `filament.partner.` and the URL prefix `/partner/{tenant}` (partner ulid; another partner's ulid is 404).
 
 An `admin` file (as built, M4 S4.12) is loaded by the admin panel (`AdminPanelProvider`, `->authenticatedRoutes(fn () => self::moduleRoutes('admin'))`): panel middleware, the IP allowlist, `Authenticate` (staff with `core.admin.access` and MFA), the name prefix `filament.admin.` and the URL prefix `/admin`. Use it for plain controller routes staff need, such as signed file downloads (Partners: `partners.documents.staff`).
+
+Tabular readers (as built, M4 S4.20): `Modules\Core\Tabular` holds the CSV and XLSX readers that began in Members (S3.03, S3.06): `TableFormat::detect($path)` (sniffed CSV or XLSX, else null) and `->reader()`, the `TableReader` contract (`preview($path, $rows)`, `rows($path)`), `CsvReader`, `XlsxReader` (with the `ZipEntryLimit` stream filter), `Cell::clean()` and `UnreadableTable`. Members keeps its list rules (`ColumnGuesser`, `ListMapping`, `ListProblem`); Partners reads location files with the same readers (S4.21). `tests/Arch/ModuleBoundariesTest.php` checks that Partners uses nothing from Members.
 
 Default taxonomy terms (as built, M4 S4.01): `terms` maps a taxonomy name (`a-z` and `_`) to a list of `{slug, name, sort?, icon?}`, where `slug` is `a-z`, `0-9` and `_`, and `name` is a lang key. A slug may appear once per taxonomy across all manifests (`ModuleLoader` refuses a second one). `terms:sync` (run by `platform:sync`) adds each missing term to the Core `terms` table with its name resolved in every configured locale and `sort` as declared (else its position × 10); it never changes or deletes a stored term. Read them with `Modules\Core\Taxonomy\Terms::options($taxonomy)`.
 

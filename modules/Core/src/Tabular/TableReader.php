@@ -2,23 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Modules\Members\Lists;
+namespace Modules\Core\Tabular;
 
 use Generator;
 
 /**
- * Reads a member list file row by row without loading it into memory. Cells are
+ * Reads a CSV or XLSX table row by row without loading it into memory (moved
+ * from Members in S4.20; member lists and partner location files). Cells are
  * UTF-8, trimmed, free of control characters and cut to the reader's limits.
- * A file that cannot be read throws UnreadableList.
+ * A file that cannot be read throws UnreadableTable.
  */
-interface ListReader
+interface TableReader
 {
     /**
      * The first row and up to $rows rows after it (blank rows skipped).
      *
      * @return array{headers: list<string>, rows: list<list<string>>}
      *
-     * @throws UnreadableList
+     * @throws UnreadableTable
      */
     public function preview(string $path, int $rows = 5): array;
 
@@ -27,7 +28,7 @@ interface ListReader
      *
      * @return Generator<int, list<string>>
      *
-     * @throws UnreadableList
+     * @throws UnreadableTable
      */
     public function rows(string $path): Generator;
 }

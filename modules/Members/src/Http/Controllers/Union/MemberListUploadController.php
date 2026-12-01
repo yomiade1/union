@@ -10,9 +10,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Validator as ValidationValidator;
+use Modules\Core\Tabular\TableFormat;
 use Modules\Identity\Models\User;
 use Modules\Members\Actions\UploadMemberList;
-use Modules\Members\Lists\ListFormat;
 use Modules\Members\Panels\Union\Resources\MemberListResource\Pages\MapMemberList;
 use Modules\Members\Panels\Union\Resources\MemberListResource\Pages\UploadMemberList as UploadPage;
 use Modules\Members\Policies\MemberListPolicy;
@@ -51,7 +51,7 @@ final class MemberListUploadController
             }
             if ($file->getSize() === 0) {
                 $validator->errors()->add('file', __('members.lists.errors.empty'));
-            } elseif (ListFormat::detect((string) $file->getRealPath()) === null) {
+            } elseif (TableFormat::detect((string) $file->getRealPath()) === null) {
                 // Sniffed from the contents with finfo: the name and the browser's type are not trusted.
                 $validator->errors()->add('file', __('members.lists.errors.not_csv'));
             }

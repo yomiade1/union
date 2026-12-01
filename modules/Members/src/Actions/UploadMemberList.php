@@ -12,10 +12,10 @@ use Modules\Core\Audit\Audit;
 use Modules\Core\Media\Media;
 use Modules\Core\Media\MediaPurpose;
 use Modules\Core\Media\StorePrivateFile;
+use Modules\Core\Tabular\TableFormat;
 use Modules\Identity\Models\User;
 use Modules\Members\Audit\MembersAuditAction;
 use Modules\Members\Enums\MemberListStatus;
-use Modules\Members\Lists\ListFormat;
 use Modules\Members\Models\MemberList;
 use Modules\Members\Policies\MemberListPolicy;
 use Modules\Orgs\Models\Organisation;
@@ -45,7 +45,7 @@ final readonly class UploadMemberList
             throw new AuthorizationException(__('core.errors.not_allowed'));
         }
 
-        $format = ListFormat::detect((string) $file->getRealPath());
+        $format = TableFormat::detect((string) $file->getRealPath());
         if ($format === null) {
             throw new InvalidArgumentException('The file is not a member list format.');
         }
@@ -91,7 +91,7 @@ final readonly class UploadMemberList
     /**
      * The client's file name, trimmed, without control characters, at most 150 characters.
      */
-    public static function fileName(string $name, ListFormat $format): string
+    public static function fileName(string $name, TableFormat $format): string
     {
         $name = (string) preg_replace('/[^\P{C}]+/u', '', mb_convert_encoding($name, 'UTF-8', 'UTF-8'));
         $name = trim((string) preg_replace('/\s+/u', ' ', $name));

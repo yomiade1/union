@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Members\Lists;
+namespace Modules\Core\Tabular;
 
 use Generator;
 use RuntimeException;
@@ -16,7 +16,7 @@ use SplFileObject;
  * reads physical lines of at most MAX_LINE_BYTES (a longer line is split, so one
  * huge line cannot exhaust memory). A NUL byte means the file is not text.
  */
-final class CsvReader implements ListReader
+final class CsvReader implements TableReader
 {
     public const int MAX_COLUMNS = 50;
 
@@ -73,13 +73,13 @@ final class CsvReader implements ListReader
     private function open(string $path): SplFileObject
     {
         if (! is_file($path) || ! is_readable($path)) {
-            throw new UnreadableList('The list file is missing.');
+            throw new UnreadableTable('The list file is missing.');
         }
 
         try {
             return new SplFileObject($path, 'r');
         } catch (RuntimeException) {
-            throw new UnreadableList('The list file cannot be opened.');
+            throw new UnreadableTable('The list file cannot be opened.');
         }
     }
 
@@ -118,7 +118,7 @@ final class CsvReader implements ListReader
 
         $joined = implode('', $cells);
         if (str_contains($joined, "\0")) {
-            throw new UnreadableList('The list file is not text.');
+            throw new UnreadableTable('The list file is not text.');
         }
         $convert = ! mb_check_encoding($joined, 'UTF-8');
 

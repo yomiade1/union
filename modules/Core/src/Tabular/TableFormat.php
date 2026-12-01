@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\Members\Lists;
+namespace Modules\Core\Tabular;
 
 use finfo;
 use ZipArchive;
 
 /**
- * File formats a member list can be in: CSV, and Excel .xlsx (S3.06, ADR-032).
+ * File formats a table can be in: CSV, and Excel .xlsx (S3.06, ADR-032; Core since S4.20).
  */
-enum ListFormat: string
+enum TableFormat: string
 {
     case Csv = 'csv';
     case Xlsx = 'xlsx';
@@ -76,7 +76,7 @@ enum ListFormat: string
         return $this->value;
     }
 
-    public function reader(): ListReader
+    public function reader(): TableReader
     {
         return match ($this) {
             self::Csv => new CsvReader,
