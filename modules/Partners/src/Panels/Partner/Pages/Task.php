@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Partners\Panels\Partner\Pages;
 
+use Carbon\CarbonImmutable;
 use Closure;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Checkbox;
@@ -16,26 +17,33 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Schema;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use LogicException;
+use Modules\Core\Media\Media;
 use Modules\Identity\Models\User;
 use Modules\Partners\Actions\AcknowledgeTraining;
 use Modules\Partners\Actions\SaveBusinessField;
 use Modules\Partners\Actions\SaveRequirementAnswer;
+use Modules\Partners\Actions\UploadPartnerDocument;
 use Modules\Partners\Enums\PartnerField;
 use Modules\Partners\Enums\RequirementType;
+use Modules\Partners\Http\Controllers\Partner\DocumentController;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerRequirement;
 use Modules\Partners\Requirements\RequirementResolver;
 use Modules\Partners\Requirements\ResolvedRequirement;
+use Modules\Partners\Support\DocumentFile;
 use Modules\Partners\Support\PartnerAccess;
 
 /**
  * One setup checklist task (S4.11, PTR-01) at /partner/{ulid}/tasks/{key}:
- * field, question and training tasks. Every input saves when the person leaves
- * it (live on blur), and Save saves them all, so a partner can stop and carry
- * on from any device. 404 unless the key is an applying task of the current
+ * field, question and training tasks, where every input saves when the person
+ * leaves it (live on blur) and Save saves them all, so a partner can stop and
+ * carry on from any device; and document tasks (S4.12), a native multipart
+ * form posted to DocumentController (no Livewire upload, ADR-033). 404 unless the key is an applying task of the current
  * partner with a page here; read-only once the partner is not editable. Needs
  * partners.business.manage at the partner.
  *
@@ -47,7 +55,7 @@ final class Task extends Page
     public const string HELP_KEY = 'partners.portal.task';
 
     /** Task types with a page here; documents, checks and the rest add theirs in later slices. */
-    public const array TYPES = [RequirementType::Field, RequirementType::Question, RequirementType::Training];
+    public const array TYPES = [RequirementType::Field, RequirementType::Question, RequirementType::Training, RequirementType::Document];
 
     protected static ?string $slug = 'tasks/{key}';
 
@@ -89,7 +97,10 @@ final class Task extends Page
     public function mount(string $key): void
     {
         $this->key = $key;
-        $this->form->fill($this->initialState());
+        // A document task has no Livewire form: filling one would clear the upload errors flashed by DocumentController.
+        if ($this->requirement()->type !== RequirementType::Document) {
+            $this->form->fill($this->initialState());
+        }
     }
 
     public function getTitle(): string
@@ -112,7 +123,8 @@ final class Task extends Page
             ->components(match ($requirement->type) {
                 RequirementType::Field => $this->fieldInputs($requirement),
                 RequirementType::Question => [$this->questionInput($requirement)],
-                default => [$this->trainingInput()],
+                RequirementType::Training => [$this->trainingInput()],
+                default => [],
             })
             ->statePath('data');
     }
@@ -134,7 +146,8 @@ final class Task extends Page
                 true,
             ),
             RequirementType::Question => $this->saveAnswer($this->data['answer'] ?? null),
-            default => ($this->data['read'] ?? false) !== true || $this->acknowledge(),
+            RequirementType::Training => ($this->data['read'] ?? false) !== true || $this->acknowledge(),
+            default => false,
         };
 
         if ($ok) {
@@ -171,7 +184,37 @@ final class Task extends Page
             'editable' => $this->editable(),
             'fixed' => $fixed,
             'trainingUrl' => $requirement->type === RequirementType::Training && is_string($url) ? $url : null,
+            'document' => $requirement->type === RequirementType::Document ? $this->documentData($requirement, $partner) : null,
             'backUrl' => Home::getUrl(panel: 'partner', tenant: $partner),
+        ];
+    }
+
+    /**
+     * What the document form and the file on file need (S4.12).
+     *
+     * @return array<string, mixed>
+     */
+    private function documentData(ResolvedRequirement $requirement, Partner $partner): array
+    {
+        $row = $this->row();
+        [$formats, $maxMb] = UploadPartnerDocument::limits($requirement, $row);
+        $media = $row->media_id === null ? null : Media::query()->find($row->media_id);
+        $bag = session('errors');
+        $lagos = 'Africa/Lagos';
+
+        return [
+            'action' => route('filament.partner.partners.documents.store', ['tenant' => $partner->ulid, 'key' => $row->requirement_key]),
+            'accept' => DocumentFile::accept($formats),
+            'hint' => __('partners.documents.hint', ['types' => DocumentFile::typeNames($formats), 'mb' => $maxMb]),
+            'expires' => $requirement->expires,
+            // Uploads stay open for live partners, who replace expiring documents.
+            'open' => $partner->isEditable() || $partner->isLive(),
+            'uploadedOn' => $media?->created_at?->setTimezone($lagos)->format('j M Y'),
+            'expiresOn' => $media === null ? null : $row->expires_at?->format('j M Y'),
+            'downloadUrl' => $media === null ? null : DocumentController::url($partner, $row),
+            'problems' => $bag instanceof ViewErrorBag ? $bag->getBag('default') : new MessageBag,
+            'old' => old('expires_on'),
+            'min' => CarbonImmutable::today($lagos)->addDay()->toDateString(),
         ];
     }
 
@@ -315,7 +358,8 @@ final class Task extends Page
                 array_map(fn (PartnerField $field): mixed => $this->partner()->getAttribute($field->value), $this->editableFields($requirement)),
             ),
             RequirementType::Question => ['answer' => $this->row()->value['answer'] ?? null],
-            default => ['read' => $this->row()->status->isDone()],
+            RequirementType::Training => ['read' => $this->row()->status->isDone()],
+            default => [],
         };
     }
 

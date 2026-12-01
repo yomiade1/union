@@ -478,6 +478,26 @@ abstract class TestCase extends BaseTestCase
     /**
      * A real image made with gd (black, the given size) as an upload: jpeg, png, webp or gif.
      */
+    /**
+     * A partner document upload (S4.12): a minimal valid PDF padded with comment lines to
+     * about $kb kilobytes, or a 1200 × 1600 photo made with gd (`jpeg`, `png` or `webp`).
+     * The client name is a fixed made-up one that tests check is never stored.
+     */
+    protected function documentUpload(string $type = 'pdf', int $kb = 200): UploadedFile
+    {
+        if ($type !== 'pdf') {
+            return UploadedFile::fake()->image('Ngozi licence scan.'.($type === 'jpeg' ? 'jpg' : $type), 1200, 1600);
+        }
+
+        $pdf = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\n";
+        while (strlen($pdf) < $kb * 1024 - 64) {
+            $pdf .= '% '.str_repeat('0', 60)."\n";
+        }
+        $pdf .= "trailer\n<< /Root 1 0 R >>\n%%EOF\n";
+
+        return UploadedFile::fake()->createWithContent('Ngozi licence scan.pdf', $pdf);
+    }
+
     protected function payslipUpload(string $type = 'jpeg', int $width = 1200, int $height = 1600): UploadedFile
     {
         $extension = $type === 'jpeg' ? 'jpg' : $type;

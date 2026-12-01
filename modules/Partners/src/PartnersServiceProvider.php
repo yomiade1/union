@@ -8,6 +8,7 @@ use ArrayObject;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Identity\Support\PanelTenants;
+use Modules\Partners\Checklist\Handlers\DocumentTask;
 use Modules\Partners\Checklist\Handlers\FieldTask;
 use Modules\Partners\Checklist\Handlers\QuestionTask;
 use Modules\Partners\Checklist\Handlers\TrainingTask;
@@ -49,10 +50,11 @@ final class PartnersServiceProvider extends ServiceProvider
         // The partner portal's tenants (ADR-038): Identity asks through PanelTenants.
         PanelTenants::register('partner', new PartnerTenantDirectory);
 
-        // Checklist task pages (S4.11); later slices register the other types.
+        // Checklist task pages (S4.11, documents S4.12); later slices register the other types.
         $handlers = $this->app->make(TaskHandlers::class);
         $handlers->register(RequirementType::Field, new FieldTask);
         $handlers->register(RequirementType::Question, new QuestionTask);
         $handlers->register(RequirementType::Training, new TrainingTask);
+        $handlers->register(RequirementType::Document, new DocumentTask);
     }
 }

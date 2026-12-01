@@ -15,4 +15,6 @@ interface MediaPurpose
     public const string MEMBER_LIST = 'member_list';
 
     public const string DATA_EXPORT = 'data_export';
+
+    public const string PARTNER_DOCUMENT = 'partner_document';
 }

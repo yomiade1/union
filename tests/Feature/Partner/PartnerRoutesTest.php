@@ -60,11 +60,13 @@ it('does not load partner route files on the main site', function () {
         ->and(collect(app('router')->getRoutes()->getRoutes())->contains(fn (RoutingRoute $route): bool => $route->uri() === 'fixture-till'))->toBeFalse();
 });
 
-it('holds no module routes in the partner panel yet', function () {
+it('holds only the partner document routes as module routes in the partner panel', function () {
     $moduleRoutes = collect(app('router')->getRoutes()->getRoutes())
         ->filter(fn (RoutingRoute $route): bool => str_starts_with((string) $route->getName(), 'filament.partner.'))
         ->filter(fn (RoutingRoute $route): bool => collect($route->gatherMiddleware())->contains(fn ($m): bool => is_string($m) && str_starts_with($m, EnsureModuleEnabled::class)))
+        ->map(fn (RoutingRoute $route): string => (string) $route->getName())
+        ->values()
         ->all();
 
-    expect($moduleRoutes)->toBe([]);
+    expect($moduleRoutes)->toEqualCanonicalizing(['filament.partner.partners.documents.store', 'filament.partner.partners.documents.show']);
 });

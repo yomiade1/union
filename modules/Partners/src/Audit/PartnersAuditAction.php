@@ -43,4 +43,8 @@ interface PartnersAuditAction extends AuditAction
     public const string REQUIREMENT_ANSWERED = 'partners.requirement.answered';
 
     public const string REQUIREMENT_ACKNOWLEDGED = 'partners.requirement.acknowledged';
+
+    public const string DOCUMENT_UPLOADED = 'partners.document.uploaded';
+
+    public const string DOCUMENT_DOWNLOADED = 'partners.document.downloaded';
 }

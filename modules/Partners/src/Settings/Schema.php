@@ -44,6 +44,12 @@ final class Schema implements SettingsSchema
             // until business hours arrive with the helpdesk (M9).
             self::make('partners.review_sla_days', 'partners.requirements')->type(SettingType::Integer)->default(2)
                 ->rules(['min:1', 'max:20']),
+            // Partner documents (S4.12, ADR-041): the largest upload (PHP accepts 12 MB since S3.05) and how long a
+            // replaced file is kept before the purge removes it.
+            self::make('partners.documents.max_mb', 'partners.documents')->type(SettingType::Integer)->default(10)
+                ->rules(['min:1', 'max:10']),
+            self::make('partners.documents.replaced_keep_days', 'partners.documents')->type(SettingType::Integer)->default(90)
+                ->rules(['min:7', 'max:365']),
             // Every partner portal user sets up an authenticator app before using the portal (S4.04, ADR-038).
             self::make('partners.portal.mfa_required', 'partners.portal')->type(SettingType::Boolean)->default(true),
         ];

@@ -422,6 +422,7 @@ return [
                 'partners_apply' => 'Partner applications',
                 'partners_portal' => 'Partner portal',
                 'partners_requirements' => 'Partner requirements',
+                'partners_documents' => 'Partner documents',
                 'brand' => 'Brand',
                 'theme' => 'Theme',
                 'identity_security' => 'Sign-in and security',

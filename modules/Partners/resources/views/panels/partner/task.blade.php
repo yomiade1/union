@@ -8,7 +8,7 @@
 
         <p class="sr-only" role="status" aria-live="polite">{{ $announcement }}</p>
 
-        @unless ($editable)
+        @unless ($editable || ($document['open'] ?? false))
             <x-filament::callout color="info" :heading="__('partners.task.read_only')" />
         @endunless
 
@@ -36,15 +36,19 @@
             </p>
         @endif
 
-        <form wire:submit="save" class="grid gap-6">
-            {{ $this->form }}
+        @if ($document !== null)
+            @include('partners::panels.partner.tasks.document', ['document' => $document])
+        @else
+            <form wire:submit="save" class="grid gap-6">
+                {{ $this->form }}
 
-            @if ($editable)
-                <div>
-                    <x-filament::button type="submit">{{ __('partners.task.save') }}</x-filament::button>
-                </div>
-            @endif
-        </form>
+                @if ($editable)
+                    <div>
+                        <x-filament::button type="submit">{{ __('partners.task.save') }}</x-filament::button>
+                    </div>
+                @endif
+            </form>
+        @endif
 
         <p><a href="{{ $backUrl }}" class="pc-link">{{ __('partners.task.back') }}</a></p>
     </div>

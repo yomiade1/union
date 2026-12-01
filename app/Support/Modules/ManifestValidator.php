@@ -22,7 +22,7 @@ final class ManifestValidator
      * web and api load in ModulesServiceProvider; union and partner load inside their panel's
      * tenant group (UnionPanelProvider, PartnerPanelProvider).
      */
-    private const array ROUTE_GROUPS = ['web', 'api', 'union', 'partner'];
+    private const array ROUTE_GROUPS = ['web', 'api', 'union', 'partner', 'admin'];
 
     private const array NAV_FIELDS = ['panel', 'group', 'label', 'icon', 'permission'];
 

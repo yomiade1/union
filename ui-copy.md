@@ -541,6 +541,8 @@ The rest of the form labels, hints and errors, and the review screen copy, are i
 | `partners.task.fields.*` | Legal name · Business name members see · Website (optional) · Full name of the owner or director · Their role · CAC number · Tax number (TIN) |
 | `partners.task.roles.*` | Owner · Director · Partner · Manager |
 | `partners.task.errors.*` | Enter the legal name, from 2 to 200 characters · Enter the name members see, from 2 to 150 characters · Enter a web address that starts with https:// · Enter their full name, from 2 to 150 characters · Choose their role from the list · Enter an answer of up to :max characters · Choose an answer from the list |
+| `partners.documents.*` | Choose a file · :types, up to :mb MB. (for example "PDF, JPG or PNG, up to 10 MB.") · Expiry date ("The date printed on the document.") · Upload · Upload a new file · On file · Uploaded :date · Expires :date · Download · Document uploaded. We'll check it when we review your application. |
+| `partners.documents.errors.*` | This file type cannot be used. Upload a :types. · The file is too large. Upload a file under :mb MB. · The photo is too small to read. Take it closer. · We could not read this file. Try another one. · Enter an expiry date after today. · Enter an expiry date within 10 years. · Choose a file to upload. |
 | `partners.checklist.title` | Get ready to go live |
 | `partners.checklist.progress` | :done of :total done |
 | `partners.checklist.save_note` | Your progress is saved. You can come back at any time. |

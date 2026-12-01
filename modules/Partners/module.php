@@ -19,7 +19,7 @@ return [
     // Partners hold offers, checks and agreements that later modules build on.
     'can_disable' => false,
     'providers' => [PartnersServiceProvider::class],
-    'routes' => ['web' => 'routes/web.php', 'partner' => 'routes/partner.php'],
+    'routes' => ['web' => 'routes/web.php', 'partner' => 'routes/partner.php', 'admin' => 'routes/admin.php'],
     'panels' => [
         'admin' => [RequirementSetResource::class],
         'partner' => [Home::class, Task::class, TeamRequests::class],

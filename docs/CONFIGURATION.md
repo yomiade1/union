@@ -283,6 +283,8 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `partners.portal.mfa_required` | true: every partner portal user sets up an authenticator app before using the portal (read on each request) | platform |
 | `programmes.payouts_enabled` | false | platform |
 | `partners.review_sla_days` | 2 (1–20): working days (Monday to Friday, Lagos) promised for a review; the due date is 17:00 on the last day. Replaces the planned `partners.review_sla_hours` (never built). Public holidays are not skipped until business hours arrive in M9 (S4.10) | platform |
+| `partners.documents.max_mb` | 10 (1–10): the largest partner document upload in MB; a requirement's own `max_mb` can only be lower. PHP accepts 12 MB (S4.12) | platform |
+| `partners.documents.replaced_keep_days` | 90 (7–365): days a replaced partner document is kept before the daily purge removes it (S4.12) | platform |
 | `partners.health.pause_below` | 40 | platform |
 | `messaging.sms.driver` | `fake` (`fake`, `termii`; the fake is refused in production) | platform |
 | `messaging.sms.sender_id` | empty (3–11 letters, numbers or spaces) | platform |
