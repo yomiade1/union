@@ -12,6 +12,8 @@ State: clean, gate green (2143 tests). M4 in progress: S4.01 to S4.24 done, pre-
   S4.25 in progress: the fresh clone failed in setup-env (no .env when composer install ran package:discover, so the app
     booted as production and refused the empty APP_KEY; the M3 close had copied .env by hand first). setup-env now copies
     .env before composer install and generates APP_KEY whenever it is empty.
+  S4.25 sweep: the confirm page scrolled sideways at 360 px with 200% text (a masked email is one unbreakable word wider
+    than the card); .auth-card now has overflow-wrap:anywhere (staff and partner sign-in, invitation, confirm pages).
   M3 merged 2026-12-01 (hosted CI green at 269ddfd). M4 plan approved 2026-12-01 (ADR-037 to ADR-043 accepted).
   a732f9a fixed a month-end date bug in WarnAndRemoveInactiveAccounts (InactiveAccountsTest failed on the 1st of a month).
   Tags: none pushed (m1, m2, m3 not tagged); the owner asked to leave tagging for now.
