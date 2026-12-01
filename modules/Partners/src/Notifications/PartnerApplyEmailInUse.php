@@ -11,11 +11,11 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * To the owner of an email someone used on the partner application (M4 close
- * review): the applicant is shown the same page as a new applicant, so the
- * account holder learns it here instead. A partner account gets a sign-in
- * link; any other kind of account a neutral note that the email cannot be
- * used to apply. Sent on demand to the address.
+ * partners.apply.email_in_use: to the owner of an email someone used on the
+ * partner application (M4 close review): the applicant is shown the same page
+ * as a new applicant, so the account holder learns it here instead. A partner
+ * account gets a sign-in link; any other kind of account a neutral note that
+ * the email cannot be used to apply. Sent on demand to the address.
  */
 final class PartnerApplyEmailInUse extends Notification implements ShouldQueue
 {

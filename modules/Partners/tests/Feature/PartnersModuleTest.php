@@ -15,6 +15,15 @@ it('registers the Partners module, which cannot be disabled', function () {
         ->and($registry->get('Partners')->requires)->toBe(['Core', 'Identity', 'Messaging']);
 });
 
+it('declares every message type the module sends, the apply email-in-use notice included', function () {
+    expect(app(ModuleRegistry::class)->get('Partners')->notifications)->toEqual([
+        'partners.application.received', 'partners.apply.email_in_use', 'partners.access.requested', 'partners.access.declined',
+        'partners.user.invited', 'partners.requirement.added', 'partners.application.submitted', 'partners.document.expiring',
+        'partners.document.expired', 'partners.bank_account.changed', 'partners.agreement.updated', 'partners.agreement.signed',
+        'partners.invited_to_finish',
+    ]);
+});
+
 it('has partner types and categories after platform:sync', function () {
     $this->artisan('platform:sync')->assertSuccessful();
 

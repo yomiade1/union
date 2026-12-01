@@ -70,7 +70,10 @@ return [
         'partners.bank.manage',
         'partners.team.manage',
     ],
-    'notifications' => ['partners.application.received', 'partners.access.requested', 'partners.access.declined', 'partners.user.invited',
+    'notifications' => ['partners.application.received',
+        // The apply form answers a taken email like a new one and emails the address instead (M4 close review).
+        'partners.apply.email_in_use',
+        'partners.access.requested', 'partners.access.declined', 'partners.user.invited',
         'partners.requirement.added', 'partners.application.submitted', 'partners.document.expiring', 'partners.document.expired',
         // Category security (ADR-043, THREAT-MODEL T12): every change of a partner's bank account.
         'partners.bank_account.changed',

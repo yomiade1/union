@@ -16,6 +16,8 @@ State: clean, gate green (2143 tests). M4 in progress: S4.01 to S4.24 done, pre-
     than the card); .auth-card now has overflow-wrap:anywhere (staff and partner sign-in, invitation, confirm pages).
   S4.25 sweep: a table cell that opens the row's action (a button.fi-ta-col, here an empty Retired cell on the requirement
     set page) was 32 px tall; theme.css gives it the 44 px of row links.
+  S4.25 docs check: the M4 close review's PartnerApplyEmailInUse mail had no type in the manifest; it is now declared as
+    partners.apply.email_in_use (PartnersModuleTest lists every Partners type).
   M3 merged 2026-12-01 (hosted CI green at 269ddfd). M4 plan approved 2026-12-01 (ADR-037 to ADR-043 accepted).
   a732f9a fixed a month-end date bug in WarnAndRemoveInactiveAccounts (InactiveAccountsTest failed on the 1st of a month).
   Tags: none pushed (m1, m2, m3 not tagged); the owner asked to leave tagging for now.
