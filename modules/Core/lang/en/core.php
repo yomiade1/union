@@ -451,6 +451,8 @@ return [
                 'fake' => 'Test driver (nothing is sent)',
                 'termii' => 'Termii',
                 'dojah' => 'Dojah',
+                'live' => 'Live',
+                'sandbox' => 'Sandbox (test answers)',
                 'list_match' => 'Yes, when they match',
                 'never' => 'No, a person checks everyone',
                 'surname' => 'Surname',

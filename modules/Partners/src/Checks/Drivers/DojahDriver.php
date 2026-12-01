@@ -25,13 +25,17 @@ use Throwable;
  * docs.dojah.io on 2026-12-01. Every request sends the AppId header and the
  * secret key as-is in Authorization, waits partners.checks.timeout_seconds,
  * and is tried once more after a connection failure, a 5xx or a 424 (lookups
- * are safe to repeat). Settings: partners.checks.dojah.base_url, .app_id and
- * .secret_key. Response bodies, numbers and names are never stored here or
+ * are safe to repeat). Settings: partners.checks.dojah.environment (live or
+ * sandbox, mapped to Dojah's own hosts in BASE_URLS, never a free address),
+ * .app_id and .secret_key. Response bodies, numbers and names are never stored here or
  * logged; check() never throws.
  */
 final class DojahDriver implements CheckDriver
 {
     public const string BANKS_CACHE_KEY = 'partners:checks:dojah:banks';
+
+    /** The only hosts the secret key and the numbers are sent to (M4 close review). */
+    public const array BASE_URLS = ['live' => 'https://api.dojah.io', 'sandbox' => 'https://sandbox.dojah.io'];
 
     public const int BANKS_CACHE_SECONDS = 86400;
 
@@ -330,7 +334,7 @@ final class DojahDriver implements CheckDriver
         $timeout = setting('partners.checks.timeout_seconds');
         $timeout = is_int($timeout) ? $timeout : 5;
 
-        return Http::baseUrl(rtrim($this->setting('partners.checks.dojah.base_url') ?? 'https://api.dojah.io', '/'))
+        return Http::baseUrl(self::BASE_URLS[$this->setting('partners.checks.dojah.environment') ?? 'live'] ?? self::BASE_URLS['live'])
             ->timeout($timeout)
             ->connectTimeout($timeout)
             ->acceptJson()

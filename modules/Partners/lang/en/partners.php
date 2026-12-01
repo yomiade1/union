@@ -46,7 +46,7 @@ return [
         'partners_checks_cost_kobo_tin' => 'Cost of a tax number check',
         'partners_checks_cost_kobo_bank_account' => 'Cost of a bank account check',
         'partners_checks_cost_kobo_nin' => 'Cost of a NIN check',
-        'partners_checks_dojah_base_url' => 'Dojah address (use https://sandbox.dojah.io to test)',
+        'partners_checks_dojah_environment' => 'Dojah service (use Sandbox to test)',
         'partners_checks_dojah_app_id' => 'Dojah app ID',
         'partners_checks_dojah_secret_key' => 'Dojah secret key',
         'partners_brands_max' => 'Most brands one business can have (1 to 200)',

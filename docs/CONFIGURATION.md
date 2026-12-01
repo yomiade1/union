@@ -299,7 +299,7 @@ Selected settings. Full list is generated at `/admin/settings/catalogue`.
 | `partners.checks.name_pass` | 85 (50–100): name match score that passes | platform |
 | `partners.checks.name_review` | 60 (0–99): name match score that goes to review; must be below `name_pass` (checked when either is saved) | platform |
 | `partners.checks.cost_kobo.cac`, `.tin`, `.bank_account`, `.nin` | 0 (money, up to ₦100,000): what one check of the type costs, recorded on each check the provider answered | platform |
-| `partners.checks.dojah.base_url` | `https://api.dojah.io` (url): the Dojah API address; `https://sandbox.dojah.io` for test answers (S4.15) | platform |
+| `partners.checks.dojah.environment` | `live` (select: live, sandbox): which Dojah service the driver calls, mapped in code to `https://api.dojah.io` and `https://sandbox.dojah.io`, so the secret key and the numbers can never be sent to another host. Replaced the free `partners.checks.dojah.base_url` in the M4 close review (a saved sandbox address was carried over) | platform |
 | `partners.checks.dojah.app_id` | empty (up to 100 characters): the App ID from the Dojah dashboard | platform |
 | `partners.checks.dojah.secret_key` | empty (secret: encrypted, masked, never exported or logged): the Dojah secret key. Without the app ID and the key every Dojah check answers unavailable (`not_configured`) and no request is sent | platform |
 | `partners.flags.new_business_months` | 6 (1–36): a CAC registration younger than this many months flags the partner `new_business` for review when the CAC lookup is confirmed (S4.16) | platform |

@@ -70,9 +70,11 @@ final class Schema implements SettingsSchema
                 ->rules(['min:0', 'max:99', new NameScoreOrder(NameScoreOrder::PASS, false)]),
             ...array_map(fn (CheckType $type): SettingDefinition => self::make('partners.checks.cost_kobo.'.$type->value, 'partners.checks')
                 ->type(SettingType::Money)->default(0)->rules(['max:10000000']), CheckType::cases()),
-            // Dojah, the first real check driver (S4.15): the API address (the sandbox is https://sandbox.dojah.io), the
-            // app ID and the secret key (encrypted, masked, never exported or logged). Without both, checks are unavailable.
-            self::make('partners.checks.dojah.base_url', 'partners.checks')->type(SettingType::Url)->default('https://api.dojah.io'),
+            // Dojah, the first real check driver (S4.15): live or sandbox (mapped to Dojah's own hosts in DojahDriver, so
+            // the key and numbers can never be sent elsewhere: M4 close review), the app ID and the secret key (encrypted,
+            // masked, never exported or logged). Without both, checks are unavailable.
+            self::make('partners.checks.dojah.environment', 'partners.checks')->type(SettingType::Select)->options(['live', 'sandbox'])
+                ->default('live'),
             self::make('partners.checks.dojah.app_id', 'partners.checks')->type(SettingType::String)->rules(['max:100']),
             self::make('partners.checks.dojah.secret_key', 'partners.checks')->type(SettingType::Secret),
             // A CAC registration younger than this many months flags the partner `new_business` for review (S4.16).

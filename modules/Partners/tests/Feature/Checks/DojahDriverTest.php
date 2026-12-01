@@ -225,8 +225,8 @@ it('sends no request without an app id or a secret key', function (string $missi
     Http::assertNothingSent();
 })->with(['app_id', 'secret_key']);
 
-it('uses the base URL setting, such as the sandbox', function () {
-    app(UpdateSetting::class)->handle('system', 'partners.checks.dojah.base_url', 'https://sandbox.dojah.io/');
+it('uses the sandbox address when the environment setting says sandbox', function () {
+    app(UpdateSetting::class)->handle('system', 'partners.checks.dojah.environment', 'sandbox');
     Http::fake(['sandbox.dojah.io/*' => Http::response(dojahFixture('account'))]);
 
     (new DojahDriver)->check(CheckType::BankAccount, new CheckInput('0123456789', bankCode: '058'));
@@ -313,4 +313,11 @@ it('writes no number, name or key to the logs', function () {
 
 it('keeps stray requests refused', function () {
     expect(fn () => Http::get('https://api.dojah.io/api/v1/balance'))->toThrow(RuntimeException::class);
+});
+
+it('only ever sends to Dojah\'s own two addresses', function () {
+    expect(DojahDriver::BASE_URLS)->toBe(['live' => 'https://api.dojah.io', 'sandbox' => 'https://sandbox.dojah.io'])
+        ->and(fn () => app(UpdateSetting::class)->handle('system', 'partners.checks.dojah.environment', 'https://attacker.example'))
+        ->toThrow(App\Support\Settings\InvalidSettingValue::class)
+        ->and(app(App\Support\Settings\SettingsRegistry::class)->has('partners.checks.dojah.base_url'))->toBeFalse();
 });
