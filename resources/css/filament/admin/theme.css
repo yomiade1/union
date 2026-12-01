@@ -231,7 +231,7 @@
 .fi-btn { min-height: 2.75rem; }
 .fi-input-wrp input.fi-input, select.fi-select-input, .fi-ta-search-field input { min-height: 2.75rem; }
 .fi-breadcrumbs a, .fi-link { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 2.75rem; }
-.fi-ta-cell > a, .fi-ta-col > a { min-height: 2.75rem; min-width: 2.75rem; }
+.fi-ta-cell > a, .fi-ta-col > a, .fi-ta-cell > button.fi-ta-col { min-height: 2.75rem; min-width: 2.75rem; }
 .fi-ta-header-cell-sort-btn { min-height: 2.75rem; }
 .fi-skip-link:focus { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .fi-fo-checkbox-list-option, label:has(> input.fi-checkbox-input) { min-height: 2.75rem; align-items: center; }
