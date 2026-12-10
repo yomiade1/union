@@ -39,6 +39,9 @@ final class Schema implements SettingsSchema
                 ->options(self::CATEGORIES)->optionsFromTerms('offer_category')->default(['medicine', 'health']),
             self::make('offers.guardrails.review_words', 'offers.guardrails')->type(SettingType::List)
                 ->default(['guaranteed', 'free money', 'no questions asked'])->itemRules(['min:2', 'max:40']),
+            // Review (S5.14): a trusted partner's deal with no warnings goes live without review; working days promised.
+            self::make('offers.auto_approve_trusted', 'offers.deals')->type(SettingType::Boolean)->default(true),
+            self::make('offers.review_sla_days', 'offers.deals')->type(SettingType::Integer)->default(1)->rules(['min:1', 'max:10']),
             // The cost estimator (S5.11, PTR-05): members per month and the average bill it assumes, and the fee per use.
             self::make('offers.estimator.members', 'offers.estimator')->type(SettingType::Integer)->default(200)->rules(['min:1', 'max:100000']),
             self::make('offers.estimator.avg_spend_kobo', 'offers.estimator')->type(SettingType::Money)->default(800000)->rules(['min:100', 'max:100000000']),

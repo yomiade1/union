@@ -17,6 +17,7 @@ use Modules\Offers\Enums\OfferStatus;
 use Modules\Offers\Models\Offer;
 use Modules\Offers\Rules\Guardrail;
 use Modules\Offers\Rules\Guardrails;
+use Modules\Partners\Enums\PartnerTier;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Policies\PartnerPolicy;
 
@@ -35,6 +36,7 @@ final readonly class SendOfferForReview
         private Audit $audit,
         private Guardrails $guardrails,
         private OfferTask $task,
+        private PublishOffer $publish,
     ) {}
 
     /**
@@ -71,6 +73,17 @@ final readonly class SendOfferForReview
                 'status' => OfferStatus::InReview->value,
             ]);
         });
+
+        // A trusted partner's deal with no warnings goes live without review (S5.14).
+        if (! $withApplication && $partner->isLive() && $partner->tier === PartnerTier::Trusted && $result->warnings === []
+            && setting('offers.auto_approve_trusted') !== false) {
+            $this->publish->handle($offer, 'system');
+            $this->audit->by('system')->record(OffersAuditAction::OFFER_APPROVED, $offer, after: ['status' => $offer->status->value], meta: [
+                'partner' => $partner->ulid,
+                'offer' => $offer->ulid,
+                'method' => 'auto',
+            ]);
+        }
 
         $this->task->refreshPartner($partner);
     }

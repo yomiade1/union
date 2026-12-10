@@ -31,4 +31,14 @@ interface OffersAuditAction extends AuditAction
     public const string OFFER_ENDED = 'offers.offer.ended';
 
     public const string OFFER_DUPLICATED = 'offers.offer.duplicated';
+
+    /** Staff approved a deal (S5.14); `auto` for a trusted partner's deal within the guardrails. */
+    public const string OFFER_APPROVED = 'offers.offer.approved';
+
+    public const string OFFER_RETURNED = 'offers.offer.returned';
+
+    public const string OFFER_REJECTED = 'offers.offer.rejected';
+
+    /** A scheduled deal started, or a deal reached its end date (S5.14). */
+    public const string OFFER_STARTED = 'offers.offer.started';
 }

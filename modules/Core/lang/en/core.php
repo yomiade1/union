@@ -428,6 +428,7 @@ return [
                 'partners_team' => 'Partner teams',
                 'offers_guardrails' => 'Deal guardrails',
                 'offers_estimator' => 'Deal cost estimator',
+                'offers_deals' => 'Deals',
                 'partners_documents' => 'Partner documents',
                 'partners_checks' => 'Business checks',
                 'partners_locations' => 'Partner locations',

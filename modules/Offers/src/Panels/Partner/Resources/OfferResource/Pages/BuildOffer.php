@@ -221,6 +221,9 @@ final class BuildOffer extends Page
             'warnings' => $result->warnings,
             'estimate' => $estimator->estimate($draft, max(1, $this->estimateMembers), $estimator->averageSpend($draft))->text(),
             'saving' => SavingText::of($offer),
+            // The reviewer's note when the deal came back (S5.14).
+            'note' => in_array($offer->status->value, ['changes_requested', 'rejected'], true) ? $offer->review_note : null,
+            'rejected' => $offer->status->value === 'rejected',
             'previewPage' => PreviewController::url(OfferResource::tenant(), $offer),
             'previewRow' => PreviewController::url(OfferResource::tenant(), $offer, 'row'),
         ];

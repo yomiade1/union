@@ -4,6 +4,11 @@
 --}}
 <x-filament-panels::page>
     <p class="sr-only" role="status" aria-live="polite">{{ $announcement }}</p>
+    @if ($note !== null)
+        <div role="status">
+            <x-filament::callout :color="$rejected ? 'danger' : 'warning'" :heading="__($rejected ? 'offers.builder.rejected' : 'offers.builder.returned')" :description="__('offers.builder.review_note', ['note' => $note])" />
+        </div>
+    @endif
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="grid gap-6 lg:col-span-2">
             {{ $this->form }}
