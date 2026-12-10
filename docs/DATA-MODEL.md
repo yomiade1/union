@@ -100,6 +100,8 @@ PostgreSQL 17. This is the launch schema at table level. Migrations are the fina
 | `service_enquiries` | organisation_id, offer_id, requested_by, message, status (new, contacted, won, lost), conversation_id. For union services. |
 | `featured_slots` | surface, position, offer_id, starts_at, ends_at, paid_kobo |
 
+As built (M5 S5.10, ADR-044): `offers` also has `category_term_id` (taxonomy `offer_category`), `exclusions` (locale jsonb), `normal_price_kobo` (fixed_price), status `changes_requested` and `rejected`, `review_note`, `all_locations`, `estimate_spend_kobo`, `code_salt` (encrypted, random per deal; rotating codes are derived from it, never stored, ADR-045), `static_code` (encrypted), `link_url`, `sent_at`, `approved_at`, `went_live_at`, `ended_at`, `approved_by`, `created_by`; targeting is `{unions, branches, states}` (organisation ulids and state codes, GIN index). Checks: English title, discount fields per discount type, `ends_at > starts_at`. `offer_locations` (primary key offer and location) is used when `all_locations` is false; a deal runs only at open locations (`Offer::locations()`), never pending or closed ones. `offer_versions` (offer_id, partner_id, version unique per offer, snapshot jsonb, status current/pending/applied/declined, change better/worse/review/neutral, applies_at, created_by, decided_by). `Offer` and `OfferVersion` use `BelongsToPartner`.
+
 ## Commerce and bills
 
 | Table | Key columns |

@@ -34,10 +34,15 @@ final class PartnerRoles
         self::OWNER => [
             'partners.portal.access', 'partners.business.manage', 'partners.brands.manage', 'partners.locations.manage',
             'partners.agreements.sign', 'partners.bank.manage', 'partners.team.manage',
+            // Deals (M5 S5.10, ADR-044).
+            'offers.deals.manage', 'offers.codes.check', 'offers.redemptions.view', 'offers.redemptions.reverse',
+            'offers.reviews.reply', 'offers.enquiries.answer',
         ],
-        self::MANAGER => ['partners.portal.access', 'partners.business.manage', 'partners.brands.manage', 'partners.locations.manage'],
-        self::FINANCE => ['partners.portal.access', 'partners.bank.manage'],
-        self::CASHIER => ['partners.portal.access'],
+        self::MANAGER => ['partners.portal.access', 'partners.business.manage', 'partners.brands.manage', 'partners.locations.manage',
+            'offers.deals.manage', 'offers.codes.check', 'offers.redemptions.view', 'offers.redemptions.reverse',
+            'offers.reviews.reply', 'offers.enquiries.answer'],
+        self::FINANCE => ['partners.portal.access', 'partners.bank.manage', 'offers.redemptions.view'],
+        self::CASHIER => ['partners.portal.access', 'offers.codes.check'],
         self::DEVELOPER => ['partners.portal.access'],
     ];
 

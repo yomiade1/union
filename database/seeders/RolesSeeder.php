@@ -27,16 +27,16 @@ final class RolesSeeder extends Seeder
 
     /** @var array<string, list<string>> */
     private const array ROLES = [
-        'Content editor' => ['core.admin.access', 'core.translations.manage', 'core.ui.view'],
+        'Content editor' => ['core.admin.access', 'core.translations.manage', 'core.ui.view', 'offers.reviews.moderate', 'offers.featured.manage'],
         'Support lead' => ['core.admin.access'],
-        'Support advisor' => ['core.admin.access'],
+        'Support advisor' => ['core.admin.access', 'offers.reports.manage'],
         'Finance' => ['core.admin.access'],
         'Compliance' => ['core.admin.access', 'core.audit.view', 'members.data_requests.manage', 'partners.checks.view'],
         // Platform staff who look after partners (SECURITY §3); not the partner role Business manager.
         'Partner manager' => [
             'core.admin.access', 'partners.partners.view', 'partners.partners.manage', 'partners.applications.review',
             'partners.requirements.waive', 'partners.checks.view', 'partners.reviews.assign', 'partners.reviews.decide',
-            'partners.changes.review',
+            'partners.changes.review', 'offers.offers.view', 'offers.offers.review', 'offers.offers.manage', 'offers.reports.manage',
         ],
     ];
 
@@ -45,8 +45,9 @@ final class RolesSeeder extends Seeder
         'Union admin' => [
             'orgs.portal.access', 'orgs.dashboard.view', 'orgs.team.manage', 'orgs.agreement.accept',
             'members.members.view', 'members.approvals.manage', 'members.lists.manage', 'members.settings.manage',
+            'offers.union_rules.manage', 'offers.services.view', 'offers.services.enquire',
         ],
-        'Branch admin' => ['orgs.portal.access', 'orgs.dashboard.view', 'members.members.view', 'members.approvals.manage'],
+        'Branch admin' => ['orgs.portal.access', 'orgs.dashboard.view', 'members.members.view', 'members.approvals.manage', 'offers.services.view'],
     ];
 
     public function run(): void

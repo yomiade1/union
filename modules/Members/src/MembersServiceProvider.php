@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Modules\Members\Contracts\DealsSurface;
 use Modules\Members\Http\Middleware\EnsureJoined;
 use Modules\Members\Http\Middleware\EnsureVerified;
 use Modules\Members\Matching\DatabaseMatchSource;
@@ -25,6 +26,7 @@ use Modules\Members\Policies\MemberListPolicy;
 use Modules\Members\Policies\MemberPolicy;
 use Modules\Members\Savings\NoSavingsYet;
 use Modules\Members\Savings\SavingsSource;
+use Modules\Members\Support\NoDealsYet;
 
 /**
  * Bindings, middleware aliases and the x-members component path for the Members
@@ -38,6 +40,8 @@ final class MembersServiceProvider extends ServiceProvider
         $this->app->bind(MatchSource::class, DatabaseMatchSource::class);
         // Zero figures until M6 binds a source that reads orders and redemptions.
         $this->app->bind(SavingsSource::class, NoSavingsYet::class);
+        // The M3 placeholders until Offers binds its deals (S5.10, ADR-044).
+        $this->app->bindIf(DealsSurface::class, NoDealsYet::class);
     }
 
     public function boot(): void

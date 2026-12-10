@@ -9,6 +9,9 @@
 @section('content')
     <h1 class="h1" tabindex="-1">{{ __('members.card.title') }}</h1>
     @include('members::card.partials.body')
+    @if ($codes !== null)
+        {{ $codes }}
+    @endif
     <p class="small muted">{{ __('members.card.saved_at', ['date' => $savedAt]) }}</p>
     @if ($card->hasEnd)
         <p class="small muted">{{ __('members.card.recheck', ['date' => $card->validUntil]) }}</p>

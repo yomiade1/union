@@ -15,7 +15,8 @@ function syncTerms(): int
 it('inserts declared terms with names in every locale', function () {
     $added = syncTerms();
 
-    expect($added)->toBe(21);
+    // 6 partner types, 15 partner categories and, since M5 S5.10, 11 deal categories.
+    expect($added)->toBe(32);
     $pharmacy = Term::query()->where('taxonomy', 'partner_category')->where('slug', 'pharmacy')->sole();
     $locales = setting('core.locales');
     expect($locales)->toBeArray();
@@ -60,10 +61,10 @@ it('keeps a term that no manifest declares', function () {
 
 it('runs from platform:sync', function () {
     $this->artisan('platform:sync')
-        ->expectsOutputToContain('Terms synced (21 added).')
+        ->expectsOutputToContain('Terms synced (32 added).')
         ->assertSuccessful();
 
-    expect(DB::table('terms')->count())->toBe(21);
+    expect(DB::table('terms')->count())->toBe(32);
 
     $this->artisan('platform:sync')
         ->expectsOutputToContain('Terms synced (0 added).')

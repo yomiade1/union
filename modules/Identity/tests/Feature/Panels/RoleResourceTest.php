@@ -32,12 +32,13 @@ it('creates a role with permissions from the matrix and audits it', function () 
 });
 
 it('changes a role and audits before and after', function () {
-    $this->asStaff(['identity.roles.manage', 'core.audit.view', 'core.translations.manage']);
+    // Content editor holds two deal permissions since M5 S5.10: the editor holds them too, and the form clears them.
+    $this->asStaff(['identity.roles.manage', 'core.audit.view', 'core.translations.manage', 'offers.reviews.moderate', 'offers.featured.manage']);
     $this->reauthenticated();
     $role = Role::findByName('Content editor', 'web');
 
     Livewire::test(EditRole::class, ['record' => $role->getKey()])
-        ->fillForm(['permissions_core' => ['core.admin.access', 'core.audit.view']])
+        ->fillForm(['permissions_core' => ['core.admin.access', 'core.audit.view'], 'permissions_deals' => []])
         ->call('save')
         ->assertHasNoFormErrors();
 

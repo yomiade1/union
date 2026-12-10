@@ -29,4 +29,7 @@
             <a class="linkrow" href="{{ route('members.wallet') }}">{{ __('members.home.history') }}<x-ui.icon name="chev-r" size="sm" /></a>
         </div>
     </section>
+    @if ($deals !== null)
+        {{ $deals }}
+    @endif
 @endsection

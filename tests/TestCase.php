@@ -56,12 +56,14 @@ use Modules\Partners\Models\RequirementSet;
 use Modules\Partners\Requirements\ResolvedRequirement;
 use Modules\Partners\Support\PartnerRoles;
 use Spatie\Permission\Models\Role;
+use Tests\Concerns\OfferHelpers;
 use Tests\Concerns\OrgScopeAssertions;
 use Tests\Concerns\PartnerScopeAssertions;
 use Tests\Concerns\ReviewHelpers;
 
 abstract class TestCase extends BaseTestCase
 {
+    use OfferHelpers;
     use OrgScopeAssertions;
     use PartnerScopeAssertions;
     use ReviewHelpers;

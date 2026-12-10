@@ -62,6 +62,8 @@ Analytics   events, roll-ups, dashboards, exports
 Api         tokens, webhooks out, API docs
 ```
 
+Offers as built (M5 S5.10, ADR-044): `modules/Offers`, `requires` Core, Identity, Messaging, Orgs, Members and Partners, `can_disable` false, terms `offer_category` (11 categories). Members and Partners never use Offers: Members declares `Modules\Members\Contracts\DealsSurface` (the Deals tab, a Home section, codes on the Card tab and in the saved card page, Me rows; bound to `NoDealsYet`, the M3 placeholders) and Partners declares `Modules\Partners\Contracts\PartnerDeals` (bound to `NoDealsYet`); Offers binds its own implementations in later slices. `tests/Arch/ModuleBoundariesTest.php` keeps Partners, Members and Orgs free of `Modules\Offers`.
+
 ### Manifest
 
 Every module has `modules/<Name>/module.php`. The kernel reads all manifests at boot (cached in production) and wires everything. Nothing is registered anywhere else.

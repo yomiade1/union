@@ -45,7 +45,9 @@
             "Modules\\Members\\": "modules/Members/src/",
             "Modules\\Members\\Database\\Factories\\": "modules/Members/database/factories/",
             "Modules\\Partners\\": "modules/Partners/src/",
-            "Modules\\Partners\\Database\\Factories\\": "modules/Partners/database/factories/"
+            "Modules\\Partners\\Database\\Factories\\": "modules/Partners/database/factories/",
+            "Modules\\Offers\\": "modules/Offers/src/",
+            "Modules\\Offers\\Database\\Factories\\": "modules/Offers/database/factories/"
         },
         "files": [
             "app/helpers.php"

@@ -19,11 +19,8 @@
             <x-ui.banner variant="info">{{ __('members.card.rechecking') }}</x-ui.banner>
         @endif
         @include('members::card.partials.body')
-        <section class="stack s-sm" aria-labelledby="card-ready">
-            <h2 class="h2" id="card-ready">{{ __('members.card.ready') }}</h2>
-            <p class="small muted">{{ __('members.card.ready_body') }}</p>
-            <x-ui.empty-state icon="bookmark">{{ __('members.card.ready_empty') }}</x-ui.empty-state>
-        </section>
+        {{-- Codes ready to show (DealsSurface, S5.10). --}}
+        {{ $codes }}
         @if ($card->hasEnd)
             <p class="small muted">{{ __('members.card.recheck', ['date' => $card->validUntil]) }}</p>
         @endif

@@ -22,6 +22,9 @@ it('lists only partner permissions in the matrix of a partner role', function ()
     expect(app(PermissionLabels::class)->allowed(RoleContext::Partner))->toEqualCanonicalizing([
         'partners.portal.access', 'partners.business.manage', 'partners.brands.manage', 'partners.locations.manage',
         'partners.agreements.sign', 'partners.bank.manage', 'partners.team.manage',
+        // Deal permissions a partner role may hold (M5 S5.10).
+        'offers.deals.manage', 'offers.codes.check', 'offers.redemptions.view', 'offers.redemptions.reverse', 'offers.reviews.reply',
+        'offers.enquiries.answer',
     ]);
 
     Livewire::test(CreateRole::class)

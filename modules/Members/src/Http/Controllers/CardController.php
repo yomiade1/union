@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 use Modules\Identity\Models\User;
+use Modules\Members\Contracts\DealsSurface;
 use Modules\Members\Data\CardView;
 use Modules\Members\Enums\MemberStanding;
 use Modules\Members\Enums\VerificationMethod;
@@ -37,7 +38,8 @@ final class CardController
         $member = MemberAccess::member($user);
 
         if ($standing === MemberStanding::Verified && $member instanceof Member) {
-            return view('members::card.show', [...self::card($member, $user), 'empty' => null, 'rechecking' => self::rechecking($member)]);
+            return view('members::card.show', [...self::card($member, $user), 'empty' => null, 'rechecking' => self::rechecking($member),
+                'codes' => app(DealsSurface::class)->cardCodes($user)]);
         }
 
         if ($standing === MemberStanding::Family) {
@@ -77,7 +79,8 @@ final class CardController
         $days = setting('members.card.offline_days');
         $days = is_int($days) && $days > 0 ? $days : 30;
 
-        return response()->view('members::card.offline', [...self::card($member, $user), 'savedAt' => CardView::date($now)])
+        return response()->view('members::card.offline', [...self::card($member, $user), 'savedAt' => CardView::date($now),
+            'codes' => app(DealsSurface::class)->offlineCardCodes($user)])
             ->header('X-Card-Cacheable', '1')
             ->header('X-Card-Expires', (string) $now->addDays($days)->getTimestamp());
     }

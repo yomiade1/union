@@ -9,6 +9,7 @@ use Modules\Identity\Models\Device;
 use Modules\Identity\Models\User;
 use Modules\Members\Actions\AddFamilyMember;
 use Modules\Members\Actions\AttachReferral;
+use Modules\Members\Contracts\DealsSurface;
 use Modules\Members\Enums\MemberStanding;
 use Modules\Members\Models\Dependant;
 
@@ -41,6 +42,9 @@ final class MeMenu
                     (string) __('members.invite.meta', ['amount' => money(AttachReferral::reward())->format()]), route('members.invite'));
             }
         }
+
+        // Saved deals and the rest (DealsSurface, S5.10).
+        array_push($account, ...app(DealsSurface::class)->meRows($user));
 
         $devices = Device::query()->where('user_id', $user->id)->whereNull('signed_out_at')->count();
 

@@ -19,13 +19,17 @@ it('seeds the five partner role templates with their permissions', function () {
     $this->seed(RolesSeeder::class);
 
     $expected = [
+        // Deal permissions since M5 S5.10.
         'Partner owner' => [
-            'partners.agreements.sign', 'partners.bank.manage', 'partners.brands.manage', 'partners.business.manage',
+            'offers.codes.check', 'offers.deals.manage', 'offers.enquiries.answer', 'offers.redemptions.reverse', 'offers.redemptions.view',
+            'offers.reviews.reply', 'partners.agreements.sign', 'partners.bank.manage', 'partners.brands.manage', 'partners.business.manage',
             'partners.locations.manage', 'partners.portal.access', 'partners.team.manage',
         ],
-        'Business manager' => ['partners.brands.manage', 'partners.business.manage', 'partners.locations.manage', 'partners.portal.access'],
-        'Partner finance' => ['partners.bank.manage', 'partners.portal.access'],
-        'Cashier' => ['partners.portal.access'],
+        'Business manager' => ['offers.codes.check', 'offers.deals.manage', 'offers.enquiries.answer', 'offers.redemptions.reverse',
+            'offers.redemptions.view', 'offers.reviews.reply', 'partners.brands.manage', 'partners.business.manage', 'partners.locations.manage',
+            'partners.portal.access'],
+        'Partner finance' => ['offers.redemptions.view', 'partners.bank.manage', 'partners.portal.access'],
+        'Cashier' => ['offers.codes.check', 'partners.portal.access'],
         'Developer' => ['partners.portal.access'],
     ];
 
@@ -43,7 +47,8 @@ it('seeds the Partner manager platform role', function () {
 
     expect(Role::findByName('Partner manager', 'web')->getAttribute('context'))->toBe('platform')
         ->and(rolePermissionNames('Partner manager'))->toBe([
-            'core.admin.access', 'partners.applications.review', 'partners.changes.review', 'partners.checks.view', 'partners.partners.manage',
+            'core.admin.access', 'offers.offers.manage', 'offers.offers.review', 'offers.offers.view', 'offers.reports.manage',
+            'partners.applications.review', 'partners.changes.review', 'partners.checks.view', 'partners.partners.manage',
             'partners.partners.view', 'partners.requirements.waive', 'partners.reviews.assign', 'partners.reviews.decide',
         ]);
 });

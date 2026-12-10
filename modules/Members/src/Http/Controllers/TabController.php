@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Modules\Core\Theme\ThemeCss;
 use Modules\Identity\Models\User;
+use Modules\Members\Contracts\DealsSurface;
 use Modules\Members\Data\CardView;
 use Modules\Members\Enums\MemberStanding;
 use Modules\Members\Enums\MemberStatus;
@@ -17,10 +18,11 @@ use Modules\Members\Savings\SavingsSource;
 use Modules\Members\Support\FirstName;
 use Modules\Members\Support\MemberAccess;
 use Modules\Members\Support\MeMenu;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The member app's tabs: Home with the savings record and Me (S3.17); Deals and
- * Wallet stay placeholders until M5 and M6. The Card tab is CardController (S3.14).
+ * The member app's tabs: Home with the savings record and Me (S3.17); Deals
+ * comes from DealsSurface (S5.10) and Wallet stays a placeholder until M6. The Card tab is CardController (S3.14).
  */
 final class TabController
 {
@@ -44,12 +46,14 @@ final class TabController
             ], $summary->months),
             // The wallet arrives in M6.
             'wallet' => money(0),
+            // Deals on Home (DealsSurface, S5.10).
+            'deals' => app(DealsSurface::class)->homeSection($user),
         ]);
     }
 
-    public function deals(): View
+    public function deals(Request $request, DealsSurface $deals): Response
     {
-        return view('members::tabs.deals');
+        return $deals->tab($request);
     }
 
     public function wallet(): View
