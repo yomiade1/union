@@ -7,6 +7,7 @@ namespace Modules\Partners\Http\Middleware;
 use Closure;
 use Filament\Auth\MultiFactor\Http\Middleware\EnsureMultiFactorAuthenticationIsEnabled;
 use Illuminate\Http\Request;
+use Modules\Partners\Support\PhoneSignIn;
 
 /**
  * Partner portal pages: a person without an authenticator app is sent to set
@@ -19,7 +20,8 @@ final class RequirePartnerMfa extends EnsureMultiFactorAuthenticationIsEnabled
 
     public function handle(Request $request, Closure $next): mixed
     {
-        if (! (bool) setting(self::SETTING)) {
+        // A cashier's phone-code session (S5.09, ADR-048) has no authenticator; LimitPhoneSessions keeps it to the cashier routes.
+        if (! (bool) setting(self::SETTING) || PhoneSignIn::isPhoneSession($request)) {
             return $next($request);
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Partners\Panels\Partner\Pages;
 
+use App\Support\Phone\PhoneNumber;
 use App\Support\Security\Mask;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -34,6 +35,7 @@ use Modules\Partners\Actions\ChangePartnerUser;
 use Modules\Partners\Actions\InvitePartnerUser;
 use Modules\Partners\Actions\RemovePartnerUser;
 use Modules\Partners\Actions\SetPartnerUserLocations;
+use Modules\Partners\Actions\SetStaffPhone;
 use Modules\Partners\Enums\LocationStatus;
 use Modules\Partners\Enums\PartnerUserStatus;
 use Modules\Partners\Models\Partner;
@@ -43,6 +45,7 @@ use Modules\Partners\Models\PartnerUser;
 use Modules\Partners\Scopes\PartnerScope;
 use Modules\Partners\Support\PartnerAccess;
 use Modules\Partners\Support\PartnerRoles;
+use Modules\Partners\Support\PhoneSignIn;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -134,14 +137,24 @@ final class Team extends Page implements HasTable
                 ->modalSubmitActionLabel(__('partners.team.send_invite'))
                 ->schema([
                     TextInput::make('name')->label(__('partners.team.name'))->required()->minLength(2)->maxLength(150)->autocomplete('off'),
-                    TextInput::make('email')->label(__('partners.team.email'))->email()->required()->maxLength(255)->autocomplete('off'),
+                    TextInput::make('email')->label(__('partners.team.email'))->email()->maxLength(255)->autocomplete('off')
+                        ->requiredWithout('phone')->helperText(__('partners.team.email_hint')),
+                    // Cashier roles may be invited by phone instead and sign in with a text code (S5.09).
+                    TextInput::make('phone')->label(__('partners.team.phone'))->tel()->maxLength(20)->autocomplete('off')
+                        ->helperText(__('partners.team.phone_hint'))->visible(PhoneSignIn::enabled()),
                     ...$this->roleAndShops(),
                 ])
                 ->action(function (array $data): void {
                     $role = $this->role($data);
+                    $email = is_string($data['email'] ?? null) ? trim($data['email']) : '';
                     try {
-                        app(InvitePartnerUser::class)->handle($this->actor(), $this->tenant(), (string) $data['name'], (string) $data['email'], $role,
-                            allLocations: ($data['all_locations'] ?? true) === true, locationIds: self::ids($data));
+                        if ($email === '') {
+                            app(InvitePartnerUser::class)->byPhone($this->actor(), $this->tenant(), (string) $data['name'], self::phone($data['phone'] ?? null), $role,
+                                allLocations: ($data['all_locations'] ?? true) === true, locationIds: self::ids($data));
+                        } else {
+                            app(InvitePartnerUser::class)->handle($this->actor(), $this->tenant(), (string) $data['name'], $email, $role,
+                                allLocations: ($data['all_locations'] ?? true) === true, locationIds: self::ids($data));
+                        }
                     } catch (AuthorizationException) {
                         abort(403);
                     } catch (ValidationException $e) {
@@ -159,7 +172,7 @@ final class Team extends Page implements HasTable
                 ->where('partner_user.partner_id', $this->tenant()->id)
                 ->join('users', 'users.id', '=', 'partner_user.user_id')
                 ->select('partner_user.*')
-                ->with(['user', 'role', 'locations' => fn ($q) => $q->where('partner_locations.status', LocationStatus::Active->value)->orderBy('partner_locations.name')])
+                ->with(['user', 'partner', 'role.permissions', 'locations' => fn ($q) => $q->where('partner_locations.status', LocationStatus::Active->value)->orderBy('partner_locations.name')])
                 ->orderByRaw("case when partner_user.status = 'active' then 0 else 1 end")
                 ->orderBy('users.name')
                 ->orderBy('partner_user.id'))
@@ -167,7 +180,8 @@ final class Team extends Page implements HasTable
                 TextColumn::make('name')->label(__('partners.team.name'))->weight('semibold')->wrap()
                     ->state(fn (PartnerUser $record): string => $record->user->name ?? ''),
                 TextColumn::make('email')->label(__('partners.team.email'))
-                    ->state(fn (PartnerUser $record): string => $record->user?->email === null ? '' : Mask::email($record->user->email)),
+                    ->state(fn (PartnerUser $record): string => $record->user?->email !== null ? Mask::email($record->user->email)
+                        : ($record->phone_e164 === null ? '' : Mask::phone($record->phone_e164))),
                 TextColumn::make('role_name')->label(__('partners.team.role'))
                     ->state(fn (PartnerUser $record): string => $record->role->name ?? ''),
                 TextColumn::make('shops')->label(__('partners.team.shops'))->wrap()
@@ -194,6 +208,25 @@ final class Team extends Page implements HasTable
                         try {
                             app(ChangePartnerUser::class)->handle($this->actor(), $record, $this->role($data),
                                 ($data['all_locations'] ?? true) === true, self::ids($data));
+                        } catch (AuthorizationException) {
+                            abort(403);
+                        } catch (ValidationException $e) {
+                            throw self::onForm($e);
+                        }
+                        Notification::make()->success()->title(__('partners.team.changed', ['name' => $record->user->name ?? '']))->send();
+                    }),
+                Action::make('phone')->label(__('partners.team.phone_action'))->color('gray')
+                    ->visible(fn (PartnerUser $record): bool => PhoneSignIn::enabled() && PhoneSignIn::eligible($record))
+                    ->modalHeading(fn (PartnerUser $record): string => __('partners.team.phone_heading', ['name' => $record->user->name ?? '']))
+                    ->fillForm(fn (PartnerUser $record): array => ['phone' => $record->phone_e164 === null ? '' : PhoneNumber::fromE164($record->phone_e164)->national()])
+                    ->schema([
+                        TextInput::make('phone')->label(__('partners.team.phone'))->tel()->maxLength(20)->autocomplete('off')
+                            ->helperText(__('partners.team.phone_clear_hint')),
+                    ])
+                    ->action(function (PartnerUser $record, array $data): void {
+                        $typed = is_string($data['phone'] ?? null) ? trim($data['phone']) : '';
+                        try {
+                            app(SetStaffPhone::class)->handle($this->actor(), $record, $typed === '' ? null : self::phone($typed));
                         } catch (AuthorizationException) {
                             abort(403);
                         } catch (ValidationException $e) {
@@ -292,6 +325,19 @@ final class Team extends Page implements HasTable
         $ids = is_array($data['locations'] ?? null) ? $data['locations'] : [];
 
         return array_values(array_map(fn (mixed $id): int => (int) $id, array_filter($ids, 'is_numeric')));
+    }
+
+    /**
+     * @throws ValidationException `phone` when the number cannot be read
+     */
+    private static function phone(mixed $typed): PhoneNumber
+    {
+        $phone = is_string($typed) ? PhoneNumber::tryParse($typed) : null;
+        if ($phone === null) {
+            throw ValidationException::withMessages(['phone' => __('partners.team.errors.phone')]);
+        }
+
+        return $phone;
     }
 
     private static function onForm(ValidationException $e): ValidationException

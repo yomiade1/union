@@ -31,6 +31,7 @@ return [
         'partners_apply_restricted_categories' => 'Categories we do not list (applications are refused)',
         'partners_apply_restricted_words' => 'Words in a business name that need a check',
         'partners_portal_mfa_required' => 'Partner portal users must set up an authenticator app',
+        'partners_portal_phone_sign_in' => 'Cashiers can sign in with their phone and a text code (they can only check codes)',
         'partners_duplicates_min_similarity' => 'How close a business name must be to an existing partner to ask if it is the same business (30 to 95)',
         'partners_access_requests_expire_days' => 'Days a request to join a team waits for an answer',
         'partners_requirements_grace_days' => 'Days a live partner has to meet a new requirement',
@@ -599,6 +600,21 @@ return [
             'other' => 'Another reason',
         ],
     ],
+    // Cashier sign-in with a phone and a text code (S5.09).
+    'staff_sign_in' => [
+        'title' => 'Sign in to check codes',
+        'lead' => 'For cashiers. Enter the phone your manager added, and we will text you a code.',
+        'phone' => 'Your phone number',
+        'send' => 'Send code',
+        'sent' => 'If this phone belongs to a cashier, we sent a code.',
+        'code_title' => 'Enter the code',
+        'code_lead' => 'We sent it to :phone if it belongs to a cashier.',
+        'email_instead' => 'Sign in with email instead',
+        'link' => 'Sign in with your phone (cashiers)',
+    ],
+    'sms' => [
+        'staff_invited' => ':brand: :business added you to check member codes. Sign in at :host with this phone.',
+    ],
     // The Team page (S5.08, PARTNERS §8).
     'team' => [
         'title' => 'Team',
@@ -628,7 +644,16 @@ return [
         'remove_heading' => 'Remove :name? They can no longer sign in to :business.',
         'removed' => ':name was removed.',
         'empty' => 'Nobody else is on your team yet.',
+        'email_hint' => 'Leave empty to invite a cashier by phone.',
+        'phone' => 'Phone for code sign-in',
+        'phone_hint' => 'For cashiers only. They sign in with this phone and a text code, and can only check codes.',
+        'phone_action' => 'Phone',
+        'phone_heading' => 'Phone for code sign-in: :name',
+        'phone_clear_hint' => 'Leave empty to stop code sign-in for this person.',
         'errors' => [
+            'phone' => 'Enter a Nigerian mobile number, like 0803 123 4567.',
+            'phone_role' => 'Only people whose role can only check codes can sign in by phone.',
+            'phone_taken' => 'This phone is already used by someone else.',
             'own_role' => 'You cannot change your own role.',
             'remove_self' => 'You cannot remove yourself.',
             'last_owner' => 'A business needs at least one owner.',

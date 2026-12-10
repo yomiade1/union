@@ -72,6 +72,9 @@ final class SecurityServiceProvider extends ServiceProvider
             ];
         });
 
+        // Cashier phone sign-in (S5.09): the code request and the code check, per address.
+        RateLimiter::for('sign-in-code', fn (Request $request): Limit => $this->limit(Limit::perMinute(10)->by('ip:'.$request->ip())));
+
         RateLimiter::for('install', fn (Request $request): Limit => $this->limit(Limit::perMinute(10)->by('ip:'.$request->ip())));
 
         RateLimiter::for('api', function (Request $request): Limit {

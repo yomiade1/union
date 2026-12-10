@@ -126,5 +126,5 @@ return [
         'partners.admin.agreements', 'partners.admin.agreement_edit', 'partners.portal.agreement',
         'partners.admin.partners', 'partners.admin.partner_view', 'partners.admin.partner_create', 'partners.admin.reviews', 'partners.admin.review_workspace',
         'partners.portal.review_status', 'partners.portal.live', 'partners.admin.changes', 'partners.admin.change_view',
-        'partners.portal.team'],
+        'partners.portal.team', 'partners.staff_sign_in'],
 ];

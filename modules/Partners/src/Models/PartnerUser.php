@@ -28,6 +28,8 @@ use Spatie\Permission\Models\Role;
  * @property PartnerUserStatus $status
  * @property bool $all_locations
  * @property int|null $invited_by_user_id
+ * @property string|null $phone_e164
+ * @property string|null $phone_hash
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Partner|null $partner

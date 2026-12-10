@@ -9,10 +9,14 @@ use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View;
 use Modules\Partners\Http\Middleware\ApplyTenantPartnerContext;
 use Modules\Partners\Http\Middleware\EnsurePartnerContactConfirmed;
+use Modules\Partners\Http\Middleware\LimitPhoneSessions;
 use Modules\Partners\Http\Middleware\RequirePartnerMfa;
 use Modules\Partners\Models\Partner;
+use Modules\Partners\Support\PhoneSignIn;
 
 /**
  * The partner portal (PTR-08, ADR-038). Partner accounts sign in like staff
@@ -28,6 +32,8 @@ use Modules\Partners\Models\Partner;
  * group: names `filament.partner.*`, URLs `/partner/{tenant}/...`. Until a
  * person's email (and, for those who manage it, the partner's contact phone)
  * is confirmed, every tenant page sends them to partners.confirm (S4.06).
+ * A cashier may instead sign in with a phone and a text code (S5.09); that
+ * session reaches only the cashier routes (LimitPhoneSessions).
  */
 final class PartnerPanelProvider extends PanelProvider
 {
@@ -51,7 +57,9 @@ final class PartnerPanelProvider extends PanelProvider
             ->pages($pages)
             ->widgets($widgets)
             ->globalSearch(false)
-            ->authMiddleware([Authenticate::class], isPersistent: true)
+            // "Sign in with your phone (cashiers)" under the sign-in form (S5.09).
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn (): View|string => PhoneSignIn::enabled() ? view('partners::staff-sign-in.link') : '')
+            ->authMiddleware([Authenticate::class, LimitPhoneSessions::class], isPersistent: true)
             ->tenantMiddleware([ApplyTenantPartnerContext::class, EnsurePartnerContactConfirmed::class], isPersistent: true)
             ->authenticatedTenantRoutes(fn (Panel $panel) => self::moduleRoutes('partner', $panel));
 

@@ -116,6 +116,8 @@ final class Schema implements SettingsSchema
                 ->rules(['min:1', 'max:36']),
             // Every partner portal user sets up an authenticator app before using the portal (S4.04, ADR-038).
             self::make('partners.portal.mfa_required', 'partners.portal')->type(SettingType::Boolean)->default(true),
+            // Cashier roles may sign in with a phone and a text code, reaching only the cashier screen (S5.09, ADR-048).
+            self::make('partners.portal.phone_sign_in', 'partners.portal')->type(SettingType::Boolean)->default(true),
             // Brands (S4.18, PARTNERS §14 multi-brand): the most one partner may have, and the largest logo upload in MB.
             self::make('partners.brands.max', 'partners.portal')->type(SettingType::Integer)->default(20)
                 ->rules(['min:1', 'max:200']),

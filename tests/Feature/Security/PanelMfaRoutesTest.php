@@ -32,3 +32,24 @@ it('puts the authenticator middleware on every signed-in route of every panel', 
 
     expect($checked)->toBeGreaterThan(3)->and($missing)->toBe([]);
 })->with(['admin', 'union', 'partner']);
+
+/**
+ * A cashier's phone-code session skips the authenticator (S5.09, ADR-048), so the partner panel must also carry
+ * LimitPhoneSessions on every signed-in route: such a session reaches only the cashier routes.
+ */
+it('puts the phone-session limit on every signed-in partner route', function () {
+    $open = ['auth.login', 'auth.logout', 'auth.multi-factor-authentication.set-up-required'];
+    $missing = [];
+    foreach (Router::getRoutes()->getRoutes() as $route) {
+        /** @var Route $route */
+        $name = (string) $route->getName();
+        if (! str_starts_with($name, 'filament.partner.') || in_array(substr($name, strlen('filament.partner.')), $open, true)) {
+            continue;
+        }
+        if (! in_array(Modules\Partners\Http\Middleware\LimitPhoneSessions::class, $route->gatherMiddleware(), true)) {
+            $missing[] = $name;
+        }
+    }
+
+    expect($missing)->toBe([]);
+});

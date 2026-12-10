@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Partners\Http\Controllers\Apply\ApplicationController;
 use Modules\Partners\Http\Controllers\Apply\ConfirmController;
 use Modules\Partners\Http\Controllers\Apply\DuplicateController;
+use Modules\Partners\Http\Controllers\StaffSignInController;
 
 // The public partner application (S4.05, PTR-01). The page holds a password field: no-store.
 // The POST counts against `public-form`. No URL carries personal data.
@@ -31,3 +32,28 @@ Route::middleware('cache.headers:no_store;private')->prefix('/partners/confirm')
     Route::post('/phone', [ConfirmController::class, 'checkPhone'])->name('.phone');
     Route::post('/phone/send', [ConfirmController::class, 'sendPhone'])->name('.phone.send');
 });
+
+// Cashier sign-in with a phone and a text code (S5.09, ADR-048). On the partner portal's own host when one is set,
+// so the session lands where the portal is. Both POSTs count against `sign-in-code`; no-store.
+$partnerHost = (static function (): ?string {
+    try {
+        $host = setting('core.hosts.partner');
+    } catch (Throwable) {
+        return null;
+    }
+
+    return is_string($host) && $host !== '' ? $host : null;
+})();
+$staffSignIn = Route::middleware(['guest', 'cache.headers:no_store;private']);
+if ($partnerHost !== null) {
+    $staffSignIn = $staffSignIn->domain($partnerHost);
+}
+$staffSignIn
+    ->prefix($partnerHost === null ? '/partner/sign-in/phone' : '/sign-in/phone')
+    ->name('partners.staff_sign_in')
+    ->group(function (): void {
+        Route::get('/', [StaffSignInController::class, 'phone']);
+        Route::post('/', [StaffSignInController::class, 'sendCode'])->middleware('throttle:sign-in-code')->name('.store');
+        Route::get('/code', [StaffSignInController::class, 'code'])->name('.code');
+        Route::post('/code', [StaffSignInController::class, 'signIn'])->middleware('throttle:sign-in-code')->name('.code.store');
+    });

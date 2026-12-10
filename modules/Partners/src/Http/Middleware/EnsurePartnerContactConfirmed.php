@@ -11,6 +11,7 @@ use Modules\Identity\Models\User;
 use Modules\Partners\Actions\ConfirmContactPhone;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Support\PartnerAccess;
+use Modules\Partners\Support\PhoneSignIn;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -27,7 +28,8 @@ final class EnsurePartnerContactConfirmed
         $user = $request->user();
         $tenant = Filament::getTenant();
 
-        if ($user instanceof User && (
+        // A cashier signed in by phone code (S5.09) may have no email: the phone was just proved.
+        if ($user instanceof User && ! PhoneSignIn::isPhoneSession($request) && (
             $user->email_verified_at === null
             || ($tenant instanceof Partner && $tenant->contact_phone_confirmed_at === null
                 && PartnerAccess::allows($user, ConfirmContactPhone::BUSINESS_MANAGE, $tenant))

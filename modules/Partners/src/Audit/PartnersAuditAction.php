@@ -136,4 +136,10 @@ interface PartnersAuditAction extends AuditAction
 
     /** A person was removed from a partner's team (S5.08). */
     public const string TEAM_REMOVED = 'partners.team.removed';
+
+    /** A cashier's phone for code sign-in was set or cleared (S5.09). */
+    public const string TEAM_PHONE_SET = 'partners.team.phone_set';
+
+    /** A cashier signed in with a text code (S5.09). */
+    public const string TEAM_PHONE_SIGN_IN = 'partners.team.phone_sign_in';
 }
