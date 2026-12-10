@@ -7,6 +7,7 @@ use Modules\Partners\Events\PartnerSubmitted;
 use Modules\Partners\Jobs\RemindExpiringDocuments;
 use Modules\Partners\Jobs\ResyncAgreementTasks;
 use Modules\Partners\Listeners\MarkPartnerHandedOver;
+use Modules\Partners\Listeners\OpenReviewOnSubmit;
 use Modules\Partners\Panels\Admin\Resources\AgreementResource;
 use Modules\Partners\Panels\Admin\Resources\PartnerResource;
 use Modules\Partners\Panels\Admin\Resources\RequirementSetResource;
@@ -59,6 +60,8 @@ return [
         'partners.agreements.sign',
         'partners.bank.manage',
         'partners.team.manage',
+        'partners.reviews.assign',
+        'partners.reviews.decide',
     ],
     // Permissions a partner role (Partner owner, Business manager, ...) may hold (ADR-038).
     'partner_permissions' => [
@@ -89,9 +92,9 @@ return [
         // Agreement tasks on the day a new version comes into force (S4.23).
         ['job' => ResyncAgreementTasks::class, 'cron' => '20 0 * * *', 'timezone' => 'Africa/Lagos'],
     ],
-    // A partner sent itself for review (S4.10); the review queue listens in M5.
+    // A partner sent itself for review (S4.10) opens a review round (S5.01).
     'events' => [
-        PartnerSubmitted::class => [],
+        PartnerSubmitted::class => [OpenReviewOnSubmit::class],
         // The first sign-in of the owner of a partner our team set up hands it over (S4.24).
         Login::class => [MarkPartnerHandedOver::class],
     ],

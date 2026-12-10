@@ -19,6 +19,7 @@ enum PartnerStatus: string
     case Paused = 'paused';
     case Suspended = 'suspended';
     case Offboarded = 'offboarded';
+    case Rejected = 'rejected';
 
     public function label(): string
     {

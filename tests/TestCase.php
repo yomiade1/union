@@ -58,11 +58,13 @@ use Modules\Partners\Support\PartnerRoles;
 use Spatie\Permission\Models\Role;
 use Tests\Concerns\OrgScopeAssertions;
 use Tests\Concerns\PartnerScopeAssertions;
+use Tests\Concerns\ReviewHelpers;
 
 abstract class TestCase extends BaseTestCase
 {
     use OrgScopeAssertions;
     use PartnerScopeAssertions;
+    use ReviewHelpers;
 
     /** The tree joinedMember() uses when no organisation is given (made once per test). */
     private ?Organisation $joinBranch = null;

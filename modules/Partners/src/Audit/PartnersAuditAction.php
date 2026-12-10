@@ -91,4 +91,7 @@ interface PartnersAuditAction extends AuditAction
     public const string REQUIREMENT_WAIVED = 'partners.requirement.waived';
 
     public const string REQUIREMENT_RESET = 'partners.requirement.reset';
+
+    /** A review round opened when the partner was sent for review (S5.01). */
+    public const string REVIEW_OPENED = 'partners.review.opened';
 }

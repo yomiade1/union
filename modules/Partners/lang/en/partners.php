@@ -402,6 +402,19 @@ return [
         'early_not_sent' => 'Send this task first, then ask for an early review.',
         'submitted' => "{1} Thanks. We'll review your application within :days working day.|[2,*] Thanks. We'll review your application within :days working days.",
         'due' => "We'll review this by :date.",
+        'decisions' => [
+            'approved' => 'Approved',
+            'changes_requested' => 'Changes asked for',
+            'rejected' => 'Not accepted',
+        ],
+        'reasons' => [
+            'not_eligible' => 'We cannot list this kind of business',
+            'could_not_confirm' => 'We could not confirm your business',
+            'restricted' => 'This kind of deal or business is restricted',
+            'duplicate' => 'This business already has an account',
+            'incomplete' => 'Some details were missing',
+            'other' => 'Another reason',
+        ],
     ],
     'team_requests' => [
         'title' => 'Team requests',
@@ -1084,6 +1097,7 @@ return [
         'paused' => 'Paused',
         'suspended' => 'Suspended',
         'offboarded' => 'Left',
+        'rejected' => 'Not accepted',
     ],
     'tier' => [
         'standard' => 'Standard',

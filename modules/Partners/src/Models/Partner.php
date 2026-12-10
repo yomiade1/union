@@ -67,6 +67,7 @@ use Modules\Partners\Enums\PartnerTier;
  * @property bool $assisted
  * @property int|null $created_by_user_id
  * @property CarbonImmutable|null $handed_over_at
+ * @property CarbonImmutable|null $reapply_after
  * @property array<string, mixed> $meta
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -228,6 +229,7 @@ final class Partner extends Model implements HasCurrentTenantLabel, HasName
             'review_due_at' => 'immutable_datetime',
             'went_live_at' => 'immutable_datetime',
             'handed_over_at' => 'immutable_datetime',
+            'reapply_after' => 'immutable_date',
             'assisted' => 'boolean',
             'meta' => 'array',
         ];

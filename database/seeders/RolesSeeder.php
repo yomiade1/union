@@ -35,7 +35,7 @@ final class RolesSeeder extends Seeder
         // Platform staff who look after partners (SECURITY §3); not the partner role Business manager.
         'Partner manager' => [
             'core.admin.access', 'partners.partners.view', 'partners.partners.manage', 'partners.applications.review',
-            'partners.requirements.waive', 'partners.checks.view',
+            'partners.requirements.waive', 'partners.checks.view', 'partners.reviews.assign', 'partners.reviews.decide',
         ],
     ];
 

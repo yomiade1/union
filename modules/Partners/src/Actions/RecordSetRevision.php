@@ -8,10 +8,11 @@ use Modules\Identity\Models\User;
 use Modules\Partners\Models\Requirement;
 use Modules\Partners\Models\RequirementSet;
 use Modules\Partners\Models\RequirementSetRevision;
+use Modules\Partners\Models\ReviewItem;
 
 /**
  * Stores the set as it is now, at its current version (S4.08): the set and its
- * unretired requirements. Called by the actions that change a set, inside
+ * unretired requirements and review items (S5.01). Called by the actions that change a set, inside
  * their transaction, after the version went up.
  */
 final class RecordSetRevision
@@ -37,6 +38,16 @@ final class RecordSetRevision
                 'sort' => $r->sort,
             ])->values()->all();
 
+        $reviewItems = ReviewItem::query()->where('requirement_set_id', $set->id)->whereNull('retired_at')
+            ->orderBy('sort')->orderBy('id')->get()
+            ->map(fn (ReviewItem $i): array => [
+                'ulid' => $i->ulid,
+                'key' => $i->key,
+                'label' => $i->label,
+                'help' => $i->help,
+                'sort' => $i->sort,
+            ])->values()->all();
+
         $revision = new RequirementSetRevision;
         $revision->forceFill([
             'requirement_set_id' => $set->id,
@@ -52,6 +63,7 @@ final class RecordSetRevision
                     'active' => $set->active,
                 ],
                 'requirements' => $requirements,
+                'review_items' => $reviewItems,
             ],
             'changed_by' => $by?->id,
         ])->save();

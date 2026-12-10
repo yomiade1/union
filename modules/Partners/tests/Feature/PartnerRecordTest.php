@@ -60,6 +60,16 @@ it('refuses an unknown status or tier', function () {
     expect($partner->refresh()->status)->toBe(PartnerStatus::Draft);
 });
 
+it('accepts the rejected status (S5.01)', function () {
+    $partner = $this->partner();
+
+    DB::table('partners')->where('id', $partner->id)->update(['status' => 'rejected', 'reapply_after' => '2027-04-11']);
+
+    expect($partner->refresh()->status)->toBe(PartnerStatus::Rejected)
+        ->and($partner->reapply_after?->toDateString())->toBe('2027-04-11')
+        ->and(PartnerStatus::Rejected->label())->toBe('Not accepted');
+});
+
 it('refuses a state that is not Nigerian', function () {
     $partner = $this->partner();
 

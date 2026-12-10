@@ -44,7 +44,7 @@ it('seeds the Partner manager platform role', function () {
     expect(Role::findByName('Partner manager', 'web')->getAttribute('context'))->toBe('platform')
         ->and(rolePermissionNames('Partner manager'))->toBe([
             'core.admin.access', 'partners.applications.review', 'partners.checks.view', 'partners.partners.manage',
-            'partners.partners.view', 'partners.requirements.waive',
+            'partners.partners.view', 'partners.requirements.waive', 'partners.reviews.assign', 'partners.reviews.decide',
         ]);
 });
 

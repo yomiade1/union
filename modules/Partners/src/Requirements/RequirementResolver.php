@@ -6,6 +6,7 @@ namespace Modules\Partners\Requirements;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Partners\Enums\RequirementGroup;
 use Modules\Partners\Enums\RequirementType;
 use Modules\Partners\Models\Partner;
@@ -29,13 +30,8 @@ final readonly class RequirementResolver
         $rows = $this->db->table('requirements as r')
             ->join('requirement_sets as s', 's.id', '=', 'r.requirement_set_id')
             ->select('r.*', 's.priority as set_priority')
-            ->where('s.active', true)
+            ->where(fn (Builder $q) => self::whereSetMatches($q, $partner))
             ->whereNull('r.retired_at')
-            // Each list is empty (any) or holds the partner's value.
-            ->whereRaw("(jsonb_array_length(s.applies_to->'types') = 0 or s.applies_to->'types' @> jsonb_build_array((select slug from terms where id = ?)))", [$partner->type_term_id])
-            ->whereRaw("(jsonb_array_length(s.applies_to->'tiers') = 0 or s.applies_to->'tiers' @> jsonb_build_array(?::text))", [$partner->tier->value])
-            ->whereRaw("(jsonb_array_length(s.applies_to->'categories') = 0 or s.applies_to->'categories' @> jsonb_build_array((select slug from terms where id = ?)))", [$partner->category_term_id])
-            ->whereRaw("(jsonb_array_length(s.applies_to->'states') = 0 or s.applies_to->'states' @> jsonb_build_array(?::text))", [$partner->state])
             ->orderByDesc('s.priority')
             ->orderBy('s.id')
             ->orderBy('r.id')
@@ -82,6 +78,20 @@ final readonly class RequirementResolver
         usort($resolved, fn (ResolvedRequirement $a, ResolvedRequirement $b): int => [$a->group->order(), $a->sort, $a->key] <=> [$b->group->order(), $b->sort, $b->key]);
 
         return $resolved;
+    }
+
+    /**
+     * Limits a query joined to requirement_sets as `s` to the active sets that
+     * match the partner: each applies_to list is empty (any) or holds the
+     * partner's value. Also used by ReviewChecklist (S5.01).
+     */
+    public static function whereSetMatches(Builder $query, Partner $partner): Builder
+    {
+        return $query->where('s.active', true)
+            ->whereRaw("(jsonb_array_length(s.applies_to->'types') = 0 or s.applies_to->'types' @> jsonb_build_array((select slug from terms where id = ?)))", [$partner->type_term_id])
+            ->whereRaw("(jsonb_array_length(s.applies_to->'tiers') = 0 or s.applies_to->'tiers' @> jsonb_build_array(?::text))", [$partner->tier->value])
+            ->whereRaw("(jsonb_array_length(s.applies_to->'categories') = 0 or s.applies_to->'categories' @> jsonb_build_array((select slug from terms where id = ?)))", [$partner->category_term_id])
+            ->whereRaw("(jsonb_array_length(s.applies_to->'states') = 0 or s.applies_to->'states' @> jsonb_build_array(?::text))", [$partner->state]);
     }
 
     /**

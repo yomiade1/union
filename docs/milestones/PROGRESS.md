@@ -8,10 +8,10 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: milestone/m5. M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), M4 63acb25 (#6), all merged.
-State: clean, gate green (2144 tests at the M4 close). M5 plan approved in advance by the owner on 2026-12-10 (recommended
+State: clean, gate green (2155 tests after S5.01). M5 plan approved in advance by the owner on 2026-12-10 (recommended
   option for each of the 14 choices; ADR-044 to ADR-049 accepted). Hosted CI is blocked by a billing issue: rely on the
   local gate only.
-Next: S5.01.
+Next: S5.02.
   Open: Q15–Q20; the Dojah tax-number lookup is unverified (driver stays fake until confirmed).
 M5 notes (plan): must-have S5.01–S5.06, S5.08, S5.10–S5.23, S5.25–S5.27, S5.31; can-follow S5.07 (changes after going live),
   S5.09 (phone-code sign-in for cashier roles), S5.24 (featured slots), S5.28 (referral deals), S5.29 (deal images), S5.30
@@ -1063,7 +1063,7 @@ Plan: [M5-partners-offers.md](M5-partners-offers.md) (written 2026-12-01, approv
 
 | Slice | Status | Date | Ran in | Commit | Tests | Notes |
 |---|---|---|---|---|---|---|
-| S5.01 Review rounds and review checklists: data and engine | todo | | | | | |
+| S5.01 Review rounds and review checklists: data and engine | done | 2026-12-10 | cloud | this commit | 2155 | review_items, partner_reviews (one open round per partner), partner status rejected with reapply_after; ReviewChecklist (merged by key, one query; set matching moved to RequirementResolver::whereSetMatches); OpenReviewRound (carries forward passes of the last changes_requested round) run by the queued OpenReviewOnSubmit on PartnerSubmitted; set revisions snapshot review items. Helpers submittedPartner(), asReviewer(). Partner manager gains partners.reviews.assign and .decide (PartnerRolesSeederTest list updated, as the slice changes it). Existing installs: db:seed --class=RolesSeeder once. |
 | S5.02 Review checklist items in the requirements builder (admin) | todo | | | | | |
 | S5.03 Review queue: assignment, SLA timers, reminders | todo | | | | | |
 | S5.04 Reviewer workspace: one screen, checklist, task decisions | todo | | | | | |
