@@ -1,6 +1,6 @@
 # M5 — Partners II and offers
 
-**Status:** proposed
+**Status:** approved (in advance)
 **Goal:** a partner sent for review is picked up from a queue sorted by due time, checked on one screen against a checklist set per requirement set, and approved (by two people when the risk calls for it), asked for changes on exact fields and tasks, or rejected with a reason and a date it may apply again; a live partner's legal changes wait for review; partner owners invite staff and give each person a role and the shops they work at; partners build deals with a live member preview, guardrails and a cost estimator, deals go live after review (or at once for trusted partners within the guardrails), and live deals cannot be made worse without notice; members find deals by category, search and distance, save them, show a rotating 6-digit code (or its QR) at the till, even offline from the Card tab, and a cashier checks it in about a second on a basic phone; members can say a deal was not honoured and review a shop after using a deal; unions hide deals or categories from their members and send enquiries about deals aimed at the union itself.
 
 **Covers:** PTR-05, PTR-07, PTR-08 (staff per location, the cashier screen, phone-code sign-in for cashier roles), OFR-01 to OFR-07, UNI-04, UNI-08, MEM-04 (codes for saved deals on the Card tab), MEM-10, and CFG-01 (Offers settings, new Partners settings), CFG-05 (new partner and union permissions in the roles editor), PLT-07 (new screens, emails and PDFs read the brand).
@@ -38,6 +38,8 @@ Follow the execution protocol in [README.md](README.md) for every slice. Do the 
 | Money | Integer kobo (`*_kobo bigint`) and basis points (`*_bps integer`). **No money moves in M5**: nothing posts to a ledger, charges, pays or refunds. `redemptions.discount_kobo` and `amount_kobo` are records of what the till did; `featured_slots.paid_kobo` is the agreed price, invoiced in M7. `member_price` deals are refused until M6. |
 
 ## Choices the owner must approve
+
+Approved in advance by the owner on 2026-12-10: the recommended option is taken for each of the 14 choices below.
 
 Each is expensive to reverse and the docs are silent or open. Recommendation first.
 

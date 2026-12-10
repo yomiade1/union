@@ -7,11 +7,11 @@ Updated in the same commit as each slice. Status values: `todo`, `in_progress`, 
 Keep this current. It is the first thing the next session reads.
 
 ```
-Branch: y/gallant-einstein-f3ppcv (milestone/m5 work). M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), M4 63acb25 (#6), all merged.
-State: clean, gate green (2144 tests; the M5 plan commit is docs only, so the gate was not run for it). M4 done and merged
-  2026-12-01 (hosted CI green on all five jobs at 2562c21).
-Next: the owner approves the M5 plan (docs/milestones/M5-partners-offers.md, status proposed; ADR-044 to ADR-049 proposed; the
-  plan's "Choices the owner must approve" lists 14 choices with recommendations), then S5.01. Do not write M5 code before then.
+Branch: milestone/m5. M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), M4 63acb25 (#6), all merged.
+State: clean, gate green (2144 tests at the M4 close). M5 plan approved in advance by the owner on 2026-12-10 (recommended
+  option for each of the 14 choices; ADR-044 to ADR-049 accepted). Hosted CI is blocked by a billing issue: rely on the
+  local gate only.
+Next: S5.01.
   Open: Q15–Q20; the Dojah tax-number lookup is unverified (driver stays fake until confirmed).
 M5 notes (plan): must-have S5.01–S5.06, S5.08, S5.10–S5.23, S5.25–S5.27, S5.31; can-follow S5.07 (changes after going live),
   S5.09 (phone-code sign-in for cashier roles), S5.24 (featured slots), S5.28 (referral deals), S5.29 (deal images), S5.30
@@ -1057,9 +1057,9 @@ Security and privacy review (step 5): the pre-close review's findings and fixes 
 
 Not run: Docker mode, the production image build, and any local (Windows) session. Hosted CI runs on the pull request.
 
-## M5 Partners II and offers — status: proposed
+## M5 Partners II and offers — status: approved (in advance)
 
-Plan: [M5-partners-offers.md](M5-partners-offers.md) (written 2026-12-01, waiting for the owner's approval; ADR-044 to ADR-049 proposed). The plan commit is docs only: the gate was not run for it (last green run 2144 tests, M4 close).
+Plan: [M5-partners-offers.md](M5-partners-offers.md) (written 2026-12-01, approved in advance by the owner on 2026-12-10 with the recommended option for each of the 14 choices; ADR-044 to ADR-049 accepted). The plan commit is docs only: the gate was not run for it (last green run 2144 tests, M4 close).
 
 | Slice | Status | Date | Ran in | Commit | Tests | Notes |
 |---|---|---|---|---|---|---|
