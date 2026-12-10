@@ -49,6 +49,34 @@ return [
         'amount' => ':value off',
         'free' => 'Free :item',
     ],
+    // How members see a deal (S5.13): member words, "deal" and "code".
+    'deal' => [
+        'stub' => ['off' => 'off', 'price' => 'price', 'free' => 'Free'],
+        'kind' => ['instore' => 'In store', 'online' => 'Online shop', 'referral' => 'They call you'],
+        'how_title' => 'How to use it',
+        'how' => [
+            'instore' => ['Tap “Show my code” when you are ready to pay.', 'Show the code to the cashier.', 'Pay the lower price to the shop.'],
+            'online' => ['Tap “Get the deal” to open the shop.', 'Use the code at checkout, if there is one.', 'Pay the lower price to the shop.'],
+            'referral' => ['Tap “Ask them to call me”.', 'The business calls you with the deal.', 'Pay the lower price to the business.'],
+        ],
+        'details' => 'Details',
+        'ends' => 'Ends',
+        'use' => 'Use',
+        'times' => '{1} :count time a :period|[2,*] :count times a :period',
+        'times_total' => '{1} Once|[2,*] :count times',
+        'min_spend' => 'Smallest bill',
+        'not_included' => 'Not included',
+        'open' => 'Open',
+        'where' => 'Where',
+        'about_saved' => 'About :amount saved on a :bill bill',
+    ],
+    'preview' => [
+        'title' => 'Preview',
+        'banner' => 'Preview: members see this',
+        'phone' => 'Phone',
+        'list' => 'List',
+        'frame' => 'Preview of the deal for members',
+    ],
     // The partner portal's deals list (S5.12).
     'portal' => [
         'title' => 'Deals',

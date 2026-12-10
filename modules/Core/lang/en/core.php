@@ -592,6 +592,7 @@ return [
         'skeleton' => ['loading' => 'Loading'],
         'money' => ['normal_price' => 'Normal price'],
         'saving' => ['you_save' => 'You save :amount'],
+        'coupon' => ['code' => 'Code :digits', 'new_code_in' => 'New code in', 'who' => ':name · Card ending :ending'],
         'stepper' => ['step' => 'Step :current of :total'],
         'steps' => ['done' => 'done', 'now' => 'in progress', 'todo' => 'not started'],
         'progress' => ['of' => ':value of :max'],
@@ -633,6 +634,7 @@ return [
         'steps' => 'Steps and details',
         'feedback' => 'Loading, empty and offline',
         'chrome' => 'App chrome',
+        'deals' => 'Deals',
         'preview' => 'Theme preview',
         'specimen' => [
             'en' => 'English: ₦4,820 saved this month.',
@@ -642,6 +644,12 @@ return [
             'ig' => 'Igbo: Nnọọ. Ị ị Ụ ụ Ṅ ṅ, ụlọ ahịa, ṅụọ mmiri.',
         ],
         'samples' => [
+            'stub_big' => '15%',
+            'stub_off' => 'off',
+            'stub_price' => '₦3,500',
+            'stub_price_unit' => 'price',
+            'stub_saving' => '15% off',
+            'initials' => 'GC',
             'display' => '₦4,820 saved',
             'h1' => 'Which union are you in?',
             'h2' => 'Deals near you',

@@ -29,6 +29,9 @@ final readonly class SecurityHeaders
         private Vite $vite,
     ) {}
 
+    /** Request attribute: this page may be framed by pages of the same origin only (frame-ancestors 'self'). */
+    public const string FRAME_SELF = 'security.frame_self';
+
     public function handle(Request $request, Closure $next): Response
     {
         $nonce = $this->nonce->value();
@@ -40,12 +43,15 @@ final readonly class SecurityHeaders
         $production = $this->app->isProduction();
         $reportOnly = setting('core.security.csp_report_only') === true;
 
+        // A page that may be framed by our own pages (the deal preview in the builder, S5.13) says so on the request.
+        $frameSelf = $request->attributes->get(self::FRAME_SELF) === true;
+
         // A response that sets its own policy keeps it: private files carry a stricter sandbox policy (ADR-033).
         if (! $response->headers->has('Content-Security-Policy')) {
-            $response->headers->set($reportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', $this->policy($nonce, $production));
+            $response->headers->set($reportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', $this->policy($nonce, $production, $frameSelf));
         }
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('X-Frame-Options', 'DENY');
+        $response->headers->set('X-Frame-Options', $frameSelf ? 'SAMEORIGIN' : 'DENY');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
         $response->headers->set('Cross-Origin-Resource-Policy', 'same-site');
@@ -64,7 +70,7 @@ final readonly class SecurityHeaders
         return $response;
     }
 
-    private function policy(string $nonce, bool $production): string
+    private function policy(string $nonce, bool $production, bool $frameSelf = false): string
     {
         $img = ["'self'", 'data:', 'blob:'];
         $storage = $this->storageOrigin();
@@ -99,7 +105,7 @@ final readonly class SecurityHeaders
             // With 'strict-dynamic', script-src 'self' does not cover the service worker: it needs its own directive.
             'worker-src' => ["'self'"],
             'manifest-src' => ["'self'"],
-            'frame-ancestors' => ["'none'"],
+            'frame-ancestors' => [$frameSelf ? "'self'" : "'none'"],
             'base-uri' => ["'self'"],
             'form-action' => ["'self'"],
             'object-src' => ["'none'"],

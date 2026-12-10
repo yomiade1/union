@@ -250,6 +250,16 @@
             </div>
         </div>
 
+        <h2 class="h2">{{ __('core.gallery.deals') }}</h2>
+        <div class="demo stack s-md">
+            <p class="row"><x-ui.stub :big="$s('stub_big')" :unit="$s('stub_off')" /><x-ui.stub :big="$s('stub_price')" :unit="$s('stub_price_unit')" /><x-ui.logo :initials="$s('initials')" :hue="2" /></p>
+            <x-ui.ticket><x-slot:top><p class="display num">{{ $s('stub_saving') }}</p></x-slot:top><p>{{ $s('deal') }}</p></x-ui.ticket>
+            <x-ui.coupon code="000 000" :seconds="600" :total="900" name="Ada" ending="0000" />
+            <x-ui.countdown :seconds="90" :total="900" :label="__('core.ui.coupon.new_code_in')" />
+            <x-ui.result :ok="true" :title="$s('confirmed')" />
+            <x-ui.result :ok="false" :title="$s('deal')" />
+        </div>
+
         <h2 class="h2">{{ __('core.gallery.preview') }}</h2>
         <div class="demo">
             <section class="ticket" aria-label="{{ $s('deal') }}">

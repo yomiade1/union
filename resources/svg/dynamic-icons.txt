@@ -28,3 +28,6 @@ globe
 gift
 bell
 eye
+# x-ui.result
+check
+x

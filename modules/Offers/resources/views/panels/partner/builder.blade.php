@@ -34,8 +34,12 @@
             </section>
             <section class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" aria-labelledby="preview-title">
                 <h2 id="preview-title" class="text-base font-semibold text-gray-950 dark:text-white">{{ __('offers.builder.preview') }}</h2>
-                <p class="mt-2 text-2xl font-semibold text-gray-950 dark:text-white">{{ $saving }}</p>
-                <p class="text-gray-700 dark:text-gray-200">{{ $this->getTitle() }}</p>
+                <p class="mt-2 flex gap-4 text-sm">
+                    <a class="fi-link inline-flex min-h-11 items-center font-medium text-primary-700 underline dark:text-primary-400" href="{{ $previewPage }}" target="deal-preview">{{ __('offers.preview.phone') }}</a>
+                    <a class="fi-link inline-flex min-h-11 items-center font-medium text-primary-700 underline dark:text-primary-400" href="{{ $previewRow }}" target="deal-preview">{{ __('offers.preview.list') }}</a>
+                </p>
+                {{-- The src carries the deal's updated time, so a saved field reloads the preview. --}}
+                <iframe name="deal-preview" title="{{ __('offers.preview.frame') }}" src="{{ $previewPage }}" class="mt-2 h-[36rem] w-full rounded-lg ring-1 ring-gray-950/10 dark:ring-white/10"></iframe>
             </section>
             @if ($editable)
                 <div class="grid gap-2">

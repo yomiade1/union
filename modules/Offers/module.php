@@ -65,5 +65,5 @@ return [
         'offers.services.view',
         'offers.services.enquire',
     ],
-    'help_keys' => ['offers.portal.deals', 'offers.portal.create', 'offers.portal.builder'],
+    'help_keys' => ['offers.portal.deals', 'offers.portal.create', 'offers.portal.builder', 'offers.portal.preview'],
 ];

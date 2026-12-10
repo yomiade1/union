@@ -29,6 +29,7 @@ use Modules\Offers\Data\OfferDraft;
 use Modules\Offers\Enums\DiscountType;
 use Modules\Offers\Enums\LimitPeriod;
 use Modules\Offers\Enums\OfferType;
+use Modules\Offers\Http\Controllers\Partner\PreviewController;
 use Modules\Offers\Models\Offer;
 use Modules\Offers\Panels\Partner\Resources\OfferResource;
 use Modules\Offers\Rules\CostEstimator;
@@ -220,6 +221,8 @@ final class BuildOffer extends Page
             'warnings' => $result->warnings,
             'estimate' => $estimator->estimate($draft, max(1, $this->estimateMembers), $estimator->averageSpend($draft))->text(),
             'saving' => SavingText::of($offer),
+            'previewPage' => PreviewController::url(OfferResource::tenant(), $offer),
+            'previewRow' => PreviewController::url(OfferResource::tenant(), $offer, 'row'),
         ];
     }
 

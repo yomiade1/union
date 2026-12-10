@@ -72,5 +72,7 @@ it('holds only the partner document, bank account, brand logo, location import a
         'filament.partner.partners.bank.store', 'filament.partner.partners.bank.letter', 'filament.partner.partners.brands.logo',
         'filament.partner.partners.locations.import', 'filament.partner.partners.locations.import.map', 'filament.partner.partners.locations.import.save',
         'filament.partner.partners.locations.import.discard', 'filament.partner.partners.locations.export',
-        'filament.partner.partners.agreements.sign', 'filament.partner.partners.agreements.pdf']);
+        'filament.partner.partners.agreements.sign', 'filament.partner.partners.agreements.pdf',
+        // The member preview of a deal in the builder (M5 S5.13).
+        'filament.partner.offers.preview']);
 });

@@ -80,6 +80,15 @@ it('shows details, flags, checks with scores, tasks, documents, checklist and hi
         ->assertDontSee('12345678-0001');
 });
 
+it('shows the partner\'s first deals as members will see them', function () {
+    [$partner, $review] = workspacePartner();
+    $this->offer($partner, ['title' => ['en' => '15% off all medicines']], 'in_review');
+    $this->asReviewer();
+
+    Livewire::test(ReviewPartner::class, ['record' => $review->ulid])
+        ->assertSee('15% off all medicines')->assertSee('dealrow', false)->assertDontSee(__('partners.admin.review.no_deals'));
+});
+
 it('masks the tax number and hides check answers without partners.checks.view', function () {
     $this->asReviewer();
     [, $review] = workspacePartner();
