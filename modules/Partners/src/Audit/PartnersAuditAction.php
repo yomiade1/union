@@ -94,4 +94,10 @@ interface PartnersAuditAction extends AuditAction
 
     /** A review round opened when the partner was sent for review (S5.01). */
     public const string REVIEW_OPENED = 'partners.review.opened';
+
+    /** A review checklist item added or changed in a requirement set (S5.02). */
+    public const string REVIEW_ITEM_SAVED = 'partners.review_item.saved';
+
+    /** A review checklist item retired (S5.02). */
+    public const string REVIEW_ITEM_RETIRED = 'partners.review_item.retired';
 }

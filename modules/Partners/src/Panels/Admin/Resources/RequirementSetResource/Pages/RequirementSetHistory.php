@@ -72,6 +72,13 @@ final class RequirementSetHistory extends Page
                 ];
             }
 
+            $items = [];
+            foreach ($revision->snapshot['review_items'] ?? [] as $item) {
+                $labels = is_array($item['label'] ?? null) ? $item['label'] : [];
+                $label = $labels[app()->getLocale()] ?? $labels['en'] ?? ($item['key'] ?? '');
+                $items[] = is_string($label) ? $label : '';
+            }
+
             $revisions[] = [
                 'version' => $revision->version,
                 'by' => is_string($byName) && $byName !== '' ? $byName : __('partners.admin.requirements.by_system'),
@@ -80,6 +87,7 @@ final class RequirementSetHistory extends Page
                 'applies' => RequirementSetResource::appliesToSummary(is_array($set['applies_to'] ?? null) ? $set['applies_to'] : []),
                 'active' => ($set['active'] ?? false) === true,
                 'requirements' => $requirements,
+                'review_items' => $items,
             ];
         }
 

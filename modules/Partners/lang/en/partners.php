@@ -189,6 +189,28 @@ return [
         ],
     ],
     'admin' => [
+        'review_items' => [
+            'title' => 'Review checklist',
+            'one' => 'checklist item',
+            'none' => 'No checklist items. Reviewers will decide without a checklist.',
+            'add' => 'Add checklist item',
+            'key' => 'Key',
+            'key_hint' => 'Lowercase letters, numbers and underscores. It cannot change once saved.',
+            'sort' => 'Order',
+            'label' => 'What to check',
+            'label_in' => 'What to check (:language)',
+            'help_in' => 'Help for reviewers (:language)',
+            'texts' => 'Wording',
+            'retire_heading' => 'Retire this item?',
+            'retire_effect' => 'Retire this item? Reviews opened from now on will not ask for it.',
+            'retired_done' => '“:label” retired.',
+            'errors' => [
+                'key_fixed' => 'The key cannot change once saved.',
+                'key_taken' => 'This set already has an item with this key.',
+                'label' => 'Enter what to check in English, :min to :max characters.',
+                'help' => 'Help can be up to :max characters.',
+            ],
+        ],
         'partners' => [
             'title' => 'Partners',
             'one' => 'partner',

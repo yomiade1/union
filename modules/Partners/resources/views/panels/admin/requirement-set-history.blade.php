@@ -34,6 +34,17 @@
                     @endforeach
                 </ul>
             @endif
+
+            <h3 class="mt-4 text-sm font-semibold text-gray-950 dark:text-white">{{ __('partners.admin.review_items.title') }}</h3>
+            @if ($revision['review_items'] === [])
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">{{ __('partners.admin.review_items.none') }}</p>
+            @else
+                <ul class="mt-2 divide-y divide-gray-200 text-sm dark:divide-white/10">
+                    @foreach ($revision['review_items'] as $label)
+                        <li class="py-2 text-gray-950 dark:text-white">{{ $label }}</li>
+                    @endforeach
+                </ul>
+            @endif
         </x-filament::section>
     @empty
         <x-filament::section>

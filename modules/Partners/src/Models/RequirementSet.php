@@ -73,6 +73,14 @@ final class RequirementSet extends Model
     }
 
     /**
+     * @return HasMany<ReviewItem, $this>
+     */
+    public function reviewItems(): HasMany
+    {
+        return $this->hasMany(ReviewItem::class)->orderBy('sort')->orderBy('id');
+    }
+
+    /**
      * @return HasMany<RequirementSetRevision, $this>
      */
     public function revisions(): HasMany

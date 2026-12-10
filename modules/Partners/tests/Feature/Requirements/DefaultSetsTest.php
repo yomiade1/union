@@ -21,7 +21,8 @@ it('has the three default sets and their requirements after migrate', function (
         ->and($sets['Regulated businesses']->requirements->pluck('key')->all())->toBe(['licence'])
         ->and($sets['Group buy suppliers']->applies_to['types'])->toBe(['group_buy_supplier'])
         ->and($sets['Group buy suppliers']->requirements->pluck('key')->all())->toBe(['bank_account', 'supply_capacity'])
-        ->and(RequirementSetRevision::query()->count())->toBe(3);
+        // One revision per set from M4, one more each for the default review checklist (S5.02).
+        ->and(RequirementSetRevision::query()->count())->toBe(6);
 
     $standard = $sets['Standard']->requirements->keyBy('key');
     expect($standard['business_details']->rules)->toEqual(['fields' => [

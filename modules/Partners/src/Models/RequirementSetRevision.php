@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $requirement_set_id
  * @property int $version
- * @property array{set: array<string, mixed>, requirements: list<array<string, mixed>>} $snapshot
+ * @property array{set: array<string, mixed>, requirements: list<array<string, mixed>>, review_items?: list<array<string, mixed>>} $snapshot
  * @property int|null $changed_by
  * @property Carbon|null $created_at
  */

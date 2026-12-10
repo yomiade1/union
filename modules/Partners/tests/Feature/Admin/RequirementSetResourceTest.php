@@ -139,7 +139,8 @@ it('edits a set through SaveRequirementSet and bumps the version', function () {
     $set->refresh();
     expect($set->applies_to['states'])->toEqual(['LA', 'FC'])
         ->and($set->active)->toBeFalse()
-        ->and($set->version)->toBe(2)
+        // Version 2 is the default review checklist (S5.02).
+        ->and($set->version)->toBe(3)
         ->and(AuditEntry::query()->where('action', 'partners.requirement_set.saved')->exists())->toBeTrue();
 });
 
@@ -304,10 +305,11 @@ it('lists versions newest first with each snapshot on the history page', functio
 
     $this->get(RequirementSetResource::getUrl('history', ['record' => $set]))->assertOk()
         ->assertSee('data-help="partners.admin.requirements.history"', false)
-        ->assertSeeInOrder(['Version 2', (string) $staff->name, 'Premises permit', 'Business licence', 'Version 1', 'the system', 'Business licence'])
+        // Version 2 is the default review checklist (S5.02).
+        ->assertSeeInOrder(['Version 3', (string) $staff->name, 'Premises permit', 'Business licence', 'Licence is valid and in date', 'Version 2', 'the system', 'Version 1', 'the system', 'Business licence'])
         ->assertSee('Document');
 
-    expect(RequirementSetRevision::query()->where('requirement_set_id', $set->id)->count())->toBe(2);
+    expect(RequirementSetRevision::query()->where('requirement_set_id', $set->id)->count())->toBe(3);
 });
 
 it('renders native selects only, never the JavaScript select', function () {

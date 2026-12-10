@@ -34,6 +34,7 @@ use Modules\Partners\Panels\Admin\Resources\RequirementSetResource\Pages\EditReq
 use Modules\Partners\Panels\Admin\Resources\RequirementSetResource\Pages\ListRequirementSets;
 use Modules\Partners\Panels\Admin\Resources\RequirementSetResource\Pages\RequirementSetHistory;
 use Modules\Partners\Panels\Admin\Resources\RequirementSetResource\RelationManagers\RequirementsRelationManager;
+use Modules\Partners\Panels\Admin\Resources\RequirementSetResource\RelationManagers\ReviewItemsRelationManager;
 
 /**
  * Admin → Partners → Requirements (S4.09, PTR-02, ADR-039): requirement sets,
@@ -187,7 +188,7 @@ final class RequirementSetResource extends Resource
 
     public static function getRelations(): array
     {
-        return [RequirementsRelationManager::class];
+        return [RequirementsRelationManager::class, ReviewItemsRelationManager::class];
     }
 
     public static function getPages(): array
