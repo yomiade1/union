@@ -36,6 +36,7 @@ final class RolesSeeder extends Seeder
         'Partner manager' => [
             'core.admin.access', 'partners.partners.view', 'partners.partners.manage', 'partners.applications.review',
             'partners.requirements.waive', 'partners.checks.view', 'partners.reviews.assign', 'partners.reviews.decide',
+            'partners.changes.review',
         ],
     ];
 

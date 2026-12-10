@@ -8,6 +8,8 @@ enum LocationStatus: string
 {
     case Active = 'active';
     case Closed = 'closed';
+    /** A live partner's location in a new state, waiting for a change request (S5.07); members never see it. */
+    case Pending = 'pending';
 
     public function label(): string
     {

@@ -12,6 +12,23 @@
             <x-filament::callout color="info" :heading="__('partners.task.read_only')" />
         @endunless
 
+        @if ($pending !== [])
+            <div role="status">
+                <x-filament::callout color="info" :heading="__('partners.changes.sent_heading')">
+                    <x-slot name="footer">
+                        <ul class="grid gap-1">
+                            @foreach ($pending as $line)
+                                <li class="[overflow-wrap:anywhere]">{{ $line }}</li>
+                            @endforeach
+                        </ul>
+                        <div class="mt-3">
+                            <x-filament::button color="gray" wire:click="withdrawChange">{{ __('partners.changes.withdraw') }}</x-filament::button>
+                        </div>
+                    </x-slot>
+                </x-filament::callout>
+            </div>
+        @endif
+
         @if ($fixed !== [])
             <dl class="grid gap-4">
                 @foreach ($fixed as $item)

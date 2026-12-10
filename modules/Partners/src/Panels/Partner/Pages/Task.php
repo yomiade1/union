@@ -33,6 +33,8 @@ use Modules\Partners\Actions\SaveBusinessField;
 use Modules\Partners\Actions\SaveRequirementAnswer;
 use Modules\Partners\Actions\SwitchToUpload;
 use Modules\Partners\Actions\UploadPartnerDocument;
+use Modules\Partners\Actions\WithdrawChangeRequest;
+use Modules\Partners\Changes\ChangeRules;
 use Modules\Partners\Checks\CheckStatus;
 use Modules\Partners\Checks\CheckTasks;
 use Modules\Partners\Data\CacCorrection;
@@ -44,6 +46,7 @@ use Modules\Partners\Enums\PartnerStatus;
 use Modules\Partners\Enums\RequirementStatus;
 use Modules\Partners\Enums\RequirementType;
 use Modules\Partners\Http\Controllers\Partner\DocumentController;
+use Modules\Partners\Models\ChangeRequest;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerCheck;
 use Modules\Partners\Models\PartnerRequirement;
@@ -215,11 +218,13 @@ final class Task extends Page
             foreach ($this->fieldsOf($requirement) as [$field]) {
                 if (! SaveBusinessField::editable($field)) {
                     $value = $partner->getAttribute($field->value);
+                    // Once live, the check tasks are read-only: the CAC and tax numbers change through our team (S5.07).
                     $fixed[] = [
                         'label' => __('partners.task.fields.'.$field->value),
                         'value' => is_string($value) && $value !== '' ? $value : null,
-                        'change' => __($field === PartnerField::CacNo ? 'partners.task.change_cac' : 'partners.task.change_tin'),
-                        'url' => $this->taskUrlFor($field === PartnerField::CacNo ? 'cac' : 'tax_number'),
+                        'change' => $partner->isLive() ? __('partners.changes.contact_us')
+                            : __($field === PartnerField::CacNo ? 'partners.task.change_cac' : 'partners.task.change_tin'),
+                        'url' => $partner->isLive() ? null : $this->taskUrlFor($field === PartnerField::CacNo ? 'cac' : 'tax_number'),
                     ];
                 }
             }
@@ -231,6 +236,10 @@ final class Task extends Page
             'minutes' => $requirement->minutes,
             'editable' => $this->editable(),
             'fixed' => $fixed,
+            'pending' => $requirement->type === RequirementType::Field ? array_map(
+                fn (string $key, string $value): string => __('partners.changes.sent_item', ['field' => __('partners.task.fields.'.$key), 'value' => $value]),
+                array_keys($this->pendingChanges()), $this->pendingChanges(),
+            ) : [],
             'trainingUrl' => $requirement->type === RequirementType::Training && is_string($url) ? $url : null,
             'document' => $requirement->type === RequirementType::Document || ($requirement->type === RequirementType::Check && $this->row()->fallback)
                 ? $this->documentData($requirement, $partner) : null,
@@ -509,6 +518,11 @@ final class Task extends Page
                 // The reviewer's note above the control while the change request is open (S5.06).
                 $input->belowLabel(__('partners.review.change_note', ['note' => $changes[$field->value]]));
             }
+            // A live partner's change waiting for staff (S5.07).
+            if (! ($field === PartnerField::OwnerName && CheckTasks::ninLocks($this->partner()))) {
+                $input->helperText(fn (): ?string => isset($this->pendingChanges()[$field->value])
+                    ? (string) __('partners.changes.sent', ['value' => $this->pendingChanges()[$field->value]]) : null);
+            }
             $inputs[] = $this->live($input, fn (mixed $state): bool => $this->saveField($field, $state));
         }
 
@@ -687,9 +701,59 @@ final class Task extends Page
         return ReviewRequest::openFor($partner)->where('target', ChangeItem::FIELD)->pluck('note', 'key')->all();
     }
 
+    /**
+     * Editable before review, and for field tasks once live (S5.07: some fields then wait for a change request).
+     */
     private function editable(): bool
     {
-        return $this->partner()->isEditable();
+        $partner = $this->partner();
+
+        return $partner->isEditable() || ($partner->isLive() && $this->requirement()->type === RequirementType::Field);
+    }
+
+    /**
+     * Takes back the partner's pending change request (S5.07).
+     */
+    public function withdrawChange(): void
+    {
+        $request = ChangeRequest::pendingFor($this->partner());
+        if ($request === null) {
+            return;
+        }
+        try {
+            app(WithdrawChangeRequest::class)->handle($this->actor(), $request);
+        } catch (AuthorizationException) {
+            abort(403);
+        } catch (LogicException) {
+            return;
+        }
+        Notification::make()->success()->title(__('partners.changes.withdrawn'))->send();
+    }
+
+    /**
+     * The fields of the partner's pending change request that this task holds: field value => value shown.
+     *
+     * @return array<string, string>
+     */
+    private function pendingChanges(): array
+    {
+        $partner = $this->partner();
+        if (! $partner->isLive()) {
+            return [];
+        }
+        $request = ChangeRequest::pendingFor($partner);
+        if ($request === null) {
+            return [];
+        }
+        $out = [];
+        foreach ($this->fieldsOf($this->requirement()) as [$field]) {
+            $item = $request->fields[ChangeRules::nameOf($field)] ?? null;
+            if ($item !== null) {
+                $out[$field->value] = $item['after'] ?? (string) __('partners.changes.cleared');
+            }
+        }
+
+        return $out;
     }
 
     private function requirement(): ResolvedRequirement

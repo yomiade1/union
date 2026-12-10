@@ -14,11 +14,14 @@ use Modules\Identity\Enums\UserType;
 use Modules\Identity\Models\User;
 use Modules\Orgs\Support\NigerianStates;
 use Modules\Partners\Audit\PartnersAuditAction;
+use Modules\Partners\Changes\ChangeRules;
 use Modules\Partners\Checklist\Handlers\LocationsTask;
 use Modules\Partners\Data\LocationData;
+use Modules\Partners\Enums\ChangeRequestStatus;
 use Modules\Partners\Enums\LocationStatus;
 use Modules\Partners\Locations\InvalidHours;
 use Modules\Partners\Locations\OpeningHours;
+use Modules\Partners\Models\ChangeRequest;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerBrand;
 use Modules\Partners\Models\PartnerLocation;
@@ -37,7 +40,9 @@ use Modules\Partners\Support\PartnerAccess;
  * another open location of the partner is refused; at most
  * partners.locations.max open locations. Audit partners.location.saved
  * (location ulid and the fields changed), then the locations task is
- * refreshed.
+ * refreshed. For a live partner, a location in a state where it has no open
+ * location is saved `pending` with a change request (S5.07); members never
+ * see it until staff approve.
  */
 final readonly class SaveLocation
 {
@@ -60,6 +65,7 @@ final readonly class SaveLocation
         private ConnectionInterface $db,
         private Audit $audit,
         private LocationsTask $task,
+        private OpenChangeRequest $changes,
     ) {}
 
     /**
@@ -92,7 +98,22 @@ final readonly class SaveLocation
 
             $record = $location ?? new PartnerLocation;
             $before = $location === null ? [] : self::snapshot($location);
+            // A live partner's location in a state where it has no open location waits for staff (S5.07, ADR-047):
+            // a new location, or one moved to another state. A pending one moved back to a known state opens.
+            $moved = $location === null || $location->state !== $values['state'];
+            $pending = $location?->status === LocationStatus::Pending
+                ? ChangeRules::newState($partner, $values['state'], $location)
+                : $moved && $location?->status !== LocationStatus::Closed && ChangeRules::newState($partner, $values['state'], $location);
+            if ($pending) {
+                $record->forceFill(['status' => LocationStatus::Pending]);
+            } elseif ($location?->status === LocationStatus::Pending) {
+                $record->forceFill(['status' => LocationStatus::Active]);
+                ChangeRequest::pendingFor($location)?->forceFill(['status' => ChangeRequestStatus::Withdrawn, 'decided_at' => now()])->save();
+            }
             $record->forceFill(['partner_id' => $partner->id] + $values)->save();
+            if ($pending) {
+                $this->changes->forLocation($actor, $partner, $record);
+            }
 
             $after = self::snapshot($record);
             $fields = array_keys(array_filter($after, fn (mixed $value, string $field): bool => $location === null || ($before[$field] ?? null) !== $value, ARRAY_FILTER_USE_BOTH));

@@ -424,6 +424,7 @@ return [
                 'partners_portal' => 'Partner portal',
                 'partners_requirements' => 'Partner requirements',
                 'partners_review' => 'Partner reviews',
+                'partners_changes' => 'Partner changes after going live',
                 'partners_documents' => 'Partner documents',
                 'partners_checks' => 'Business checks',
                 'partners_locations' => 'Partner locations',

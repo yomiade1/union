@@ -121,4 +121,13 @@ interface PartnersAuditAction extends AuditAction
 
     /** A rejected partner went back to draft (S5.05). */
     public const string PARTNER_STARTED_AGAIN = 'partners.partner.started_again';
+
+    /** A live partner asked for a change that waits for staff (S5.07). */
+    public const string CHANGE_REQUEST_OPENED = 'partners.change_request.opened';
+
+    /** Staff approved or declined a change request (S5.07). */
+    public const string CHANGE_REQUEST_DECIDED = 'partners.change_request.decided';
+
+    /** The partner withdrew a change request (S5.07). */
+    public const string CHANGE_REQUEST_WITHDRAWN = 'partners.change_request.withdrawn';
 }

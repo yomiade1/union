@@ -7,6 +7,7 @@ namespace Modules\Partners\Settings;
 use App\Support\Settings\SettingDefinition;
 use App\Support\Settings\SettingsSchema;
 use App\Support\Settings\SettingType;
+use Modules\Partners\Changes\ChangeRules;
 use Modules\Partners\Enums\CheckType;
 use Modules\Partners\Enums\PartnerFlag;
 use Modules\Partners\Enums\PartnerTier;
@@ -66,6 +67,11 @@ final class Schema implements SettingsSchema
                 ->default(['duplicate_cac', 'restricted_words', 'cac_corrected', 'checks_not_found']),
             self::make('partners.review.reapply_days', 'partners.review')->type(SettingType::Integer)->default(30)
                 ->rules(['min:0', 'max:365']),
+            // Changes after going live (S5.07, PARTNERS §11, ADR-047): business fields a live partner changes only through
+            // a change request staff approve, and whether a location in a state with no open location waits too.
+            self::make('partners.changes.review_fields', 'partners.changes')->type(SettingType::MultiSelect)
+                ->options(ChangeRules::FIELDS)->default(ChangeRules::DEFAULT_FIELDS),
+            self::make('partners.changes.review_new_state', 'partners.changes')->type(SettingType::Boolean)->default(true),
             // Partner documents (S4.12, ADR-041): the largest upload (PHP accepts 12 MB since S3.05) and how long a
             // replaced file is kept before the purge removes it.
             self::make('partners.documents.max_mb', 'partners.documents')->type(SettingType::Integer)->default(10)

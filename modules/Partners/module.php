@@ -11,6 +11,7 @@ use Modules\Partners\Jobs\ResyncAgreementTasks;
 use Modules\Partners\Listeners\MarkPartnerHandedOver;
 use Modules\Partners\Listeners\OpenReviewOnSubmit;
 use Modules\Partners\Panels\Admin\Resources\AgreementResource;
+use Modules\Partners\Panels\Admin\Resources\ChangeRequestResource;
 use Modules\Partners\Panels\Admin\Resources\PartnerResource;
 use Modules\Partners\Panels\Admin\Resources\RequirementSetResource;
 use Modules\Partners\Panels\Admin\Resources\ReviewResource;
@@ -37,7 +38,7 @@ return [
     'routes' => ['web' => 'routes/web.php', 'partner' => 'routes/partner.php', 'admin' => 'routes/admin.php'],
     'panels' => [
         // PartnerResource last: its /partners/{record} route must not catch /partners/requirements and /partners/agreements.
-        'admin' => [ReviewResource::class, RequirementSetResource::class, AgreementResource::class, PartnerResource::class],
+        'admin' => [ReviewResource::class, ChangeRequestResource::class, RequirementSetResource::class, AgreementResource::class, PartnerResource::class],
         'partner' => [Home::class, Task::class, TeamRequests::class, Documents::class, BankAccountPage::class, BrandResource::class,
             LocationResource::class, AgreementPage::class],
     ],
@@ -65,6 +66,7 @@ return [
         'partners.team.manage',
         'partners.reviews.assign',
         'partners.reviews.decide',
+        'partners.changes.review',
     ],
     // Permissions a partner role (Partner owner, Business manager, ...) may hold (ADR-038).
     'partner_permissions' => [
@@ -94,7 +96,9 @@ return [
         // Decisions (S5.05): live, not accepted, a second approval needed.
         'partners.live', 'partners.review.rejected', 'partners.review.second_needed',
         // Changes asked for on exact tasks and fields (S5.06).
-        'partners.review.changes_requested'],
+        'partners.review.changes_requested',
+        // A change asked for after going live was approved or declined (S5.07).
+        'partners.change_request.decided'],
     // Document expiry reminders and expiry (S4.13), before the working day starts in Lagos; agreement tasks (S4.23) just after midnight.
     'schedule' => [
         ['job' => RemindExpiringDocuments::class, 'cron' => '20 7 * * *', 'timezone' => 'Africa/Lagos'],
@@ -118,5 +122,5 @@ return [
         'partners.portal.locations.import', 'partners.portal.locations.map', 'partners.portal.locations.preview',
         'partners.admin.agreements', 'partners.admin.agreement_edit', 'partners.portal.agreement',
         'partners.admin.partners', 'partners.admin.partner_view', 'partners.admin.partner_create', 'partners.admin.reviews', 'partners.admin.review_workspace',
-        'partners.portal.review_status', 'partners.portal.live'],
+        'partners.portal.review_status', 'partners.portal.live', 'partners.admin.changes', 'partners.admin.change_view'],
 ];

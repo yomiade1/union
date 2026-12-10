@@ -15,6 +15,7 @@ use Modules\Core\Audit\Audit;
 use Modules\Identity\Enums\UserType;
 use Modules\Identity\Models\User;
 use Modules\Partners\Audit\PartnersAuditAction;
+use Modules\Partners\Changes\ChangeRules;
 use Modules\Partners\Checks\CheckTasks;
 use Modules\Partners\Enums\PartnerField;
 use Modules\Partners\Enums\PartnerFlag;
@@ -32,7 +33,8 @@ use Modules\Partners\Support\RestrictedCategories;
  * draft (S4.24: the task then shows "Our team filled this in"). An empty value
  * clears the field (the trading name cannot be cleared). Audits the field name,
  * never the value, then refreshes the partner's field tasks and closes the change
- * requests the save answers (S5.06). The CAC number and
+ * requests the save answers (S5.06). A live partner may save too: a field
+ * partners.changes.review_fields names opens a change request instead (S5.07). The CAC number and
  * tax number are saved by their own check tasks (S4.16), not here.
  */
 final readonly class SaveBusinessField
@@ -49,6 +51,7 @@ final readonly class SaveBusinessField
         private DuplicateFinder $duplicates,
         private FlagPartner $flag,
         private ResolveReviewRequests $resolve,
+        private OpenChangeRequest $changes,
     ) {}
 
     /**
@@ -60,7 +63,7 @@ final readonly class SaveBusinessField
         if (! PartnerAccess::allows($actor, self::PERMISSION, $partner) && ! self::staffMay($actor, $partner)) {
             throw new AuthorizationException(__('core.errors.not_allowed'));
         }
-        if (! $partner->isEditable()) {
+        if (! $partner->isEditable() && ! $partner->isLive()) {
             throw new LogicException('The partner cannot change its details now.');
         }
         if (! self::editable($field)) {
@@ -75,6 +78,13 @@ final readonly class SaveBusinessField
         $validator = Validator::make([$field->value => $value], [$field->value => self::rules($field)]);
         if ($validator->fails()) {
             throw ValidationException::withMessages([$field->value => __('partners.task.errors.'.$field->value)]);
+        }
+
+        // A live partner's change to a field the change rules name waits for staff (S5.07, ADR-047).
+        if (ChangeRules::needsReview($partner, ChangeRules::nameOf($field))) {
+            $this->changes->handle($actor, $partner, [ChangeRules::nameOf($field) => $value]);
+
+            return;
         }
 
         $this->db->transaction(function () use ($actor, $partner, $field, $value): void {
@@ -100,7 +110,7 @@ final readonly class SaveBusinessField
      * A new trading or legal name gets the apply form's checks again (M4 close review): close names in the same state
      * flag duplicate_name, restricted words flag restricted_words. Flags never block.
      */
-    private function recheckName(Partner $partner, string $name): void
+    public function recheckName(Partner $partner, string $name): void
     {
         $matches = $this->duplicates->matchName($name, (string) $partner->state, $partner);
         if ($matches->isNotEmpty()) {
