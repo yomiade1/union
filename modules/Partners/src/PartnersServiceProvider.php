@@ -22,6 +22,7 @@ use Modules\Partners\Checklist\Handlers\QuestionTask;
 use Modules\Partners\Checklist\Handlers\TrainingTask;
 use Modules\Partners\Checklist\TaskHandlers;
 use Modules\Partners\Checks\CheckManager;
+use Modules\Partners\Contracts\PartnerDeals;
 use Modules\Partners\Enums\RequirementType;
 use Modules\Partners\Health\IdentityChecksHealth;
 use Modules\Partners\Models\Partner;
@@ -31,6 +32,7 @@ use Modules\Partners\Policies\PartnerBrandPolicy;
 use Modules\Partners\Policies\PartnerLocationPolicy;
 use Modules\Partners\Policies\PartnerPolicy;
 use Modules\Partners\Scopes\PartnerScope;
+use Modules\Partners\Support\NoDealsYet;
 use Modules\Partners\Support\PartnerAccess;
 use Modules\Partners\Support\PartnerContext;
 use Modules\Partners\Support\PartnerTenantDirectory;
@@ -47,6 +49,8 @@ final class PartnersServiceProvider extends ServiceProvider
         $this->app->scoped(PartnerContext::class);
         // Checklist task handlers per requirement type, registered by the slices that build task pages.
         $this->app->singleton(TaskHandlers::class);
+        // The Offers module rebinds this to show a partner's first deals (S5.04, S5.13).
+        $this->app->bindIf(PartnerDeals::class, NoDealsYet::class);
 
         // What PartnerAccess has read in this request or job (ADR-038).
         $this->app->scoped(PartnerAccess::MEMO, fn (): ArrayObject => new ArrayObject);

@@ -32,6 +32,7 @@ use Modules\Partners\Enums\PartnerFlag;
 use Modules\Partners\Enums\ReviewStatus;
 use Modules\Partners\Models\PartnerReview;
 use Modules\Partners\Panels\Admin\Resources\ReviewResource\Pages\ListReviews;
+use Modules\Partners\Panels\Admin\Resources\ReviewResource\Pages\ReviewPartner;
 use Modules\Partners\Reviews\ReviewAssigner;
 use Spatie\Permission\Exceptions\PermissionDoesNotExist;
 use UnitEnum;
@@ -182,6 +183,7 @@ final class ReviewResource extends Resource
             ])
             ->filtersLayout(FiltersLayout::AboveContent)
             ->deferFilters(false)
+            ->recordUrl(fn (PartnerReview $record): string => self::getUrl('review', ['record' => $record]))
             ->recordActions([
                 Action::make('assign')
                     ->label(__('partners.admin.reviews.assign'))
@@ -210,6 +212,7 @@ final class ReviewResource extends Resource
     {
         return [
             'index' => ListReviews::route('/'),
+            'review' => ReviewPartner::route('/{record}'),
         ];
     }
 

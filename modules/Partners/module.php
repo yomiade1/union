@@ -110,5 +110,5 @@ return [
         'partners.portal.brands', 'partners.portal.brand_edit', 'partners.portal.locations', 'partners.portal.location_edit',
         'partners.portal.locations.import', 'partners.portal.locations.map', 'partners.portal.locations.preview',
         'partners.admin.agreements', 'partners.admin.agreement_edit', 'partners.portal.agreement',
-        'partners.admin.partners', 'partners.admin.partner_view', 'partners.admin.partner_create', 'partners.admin.reviews'],
+        'partners.admin.partners', 'partners.admin.partner_view', 'partners.admin.partner_create', 'partners.admin.reviews', 'partners.admin.review_workspace'],
 ];

@@ -217,7 +217,7 @@ final class ViewPartner extends ViewRecord
         }
 
         return [
-            'details' => $this->details($partner),
+            'details' => self::details($partner),
             'flags' => array_map(fn (array $flag): array => [
                 'label' => PartnerFlag::tryFrom($flag['flag'])?->label() ?? $flag['flag'],
                 'at' => self::lagos(CarbonImmutable::parse($flag['at'])),
@@ -225,8 +225,8 @@ final class ViewPartner extends ViewRecord
             'tasks' => $tasks,
             'documents' => $documents,
             'seesChecks' => $seesChecks,
-            'checks' => $this->checks($partner, $seesChecks),
-            'signatures' => $this->signatures($partner),
+            'checks' => self::checks($partner, $seesChecks),
+            'signatures' => self::signatures($partner),
             'team' => $this->team($partner),
         ];
     }
@@ -234,7 +234,7 @@ final class ViewPartner extends ViewRecord
     /**
      * @return list<array{label: string, value: string}>
      */
-    private function details(Partner $partner): array
+    public static function details(Partner $partner): array
     {
         $partner->loadMissing(['type', 'category']);
         $rows = [
@@ -267,7 +267,7 @@ final class ViewPartner extends ViewRecord
     /**
      * @return list<array{type: string, status: string, score: string, date: string, details: list<string>}>
      */
-    private function checks(Partner $partner, bool $seesDetails): array
+    public static function checks(Partner $partner, bool $seesDetails): array
     {
         return array_values(PartnerCheck::query()->withoutGlobalScope(PartnerScope::class)->where('partner_id', $partner->id)
             ->orderByDesc('id')->limit(20)->get()
@@ -283,7 +283,7 @@ final class ViewPartner extends ViewRecord
     /**
      * @return list<array{version: string, name: string, date: string, url: string|null}>
      */
-    private function signatures(Partner $partner): array
+    public static function signatures(Partner $partner): array
     {
         $acceptances = AgreementAcceptance::query()->where('acceptor_type', $partner->getMorphClass())->where('acceptor_id', $partner->id)
             ->orderByDesc('id')->get();
@@ -358,7 +358,7 @@ final class ViewPartner extends ViewRecord
         return Checklist::for($this->partner())->find($key)->label ?? $key;
     }
 
-    private static function lagos(DateTimeInterface $at): string
+    public static function lagos(DateTimeInterface $at): string
     {
         return CarbonImmutable::instance($at)->setTimezone(PublishAgreement::TIMEZONE)->translatedFormat('j M Y, g:ia');
     }
