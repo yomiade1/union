@@ -12,14 +12,20 @@ State: clean, gate green (2359 tests after S5.14). M5 plan approved in advance b
   option for each of the 14 choices; ADR-044 to ADR-049 accepted). Hosted CI is blocked by a billing issue: rely on the
   local gate only.
 Next: S5.15 (rotating codes engine).
-  Session 2026-12-10 (cloud) did S5.01-S5.06; a second cloud session did S5.07 (change_requests; ChangeRequest::pendingFor;
-    live partners save field tasks, review fields open requests; pending locations hidden until approved) and S5.08
-    (Team page; LocationAccess::locationsFor for the cashier screen; invite_staff on the Standard set) and S5.09 (cashier
-    phone sign-in; PhoneSignIn::ROUTES names the S5.16/S5.17 routes a phone session may open). S5.06 notes: review_requests (ReviewRequest::openFor) hold open change
-  requests; Checklist tasks carry changeNote; FieldOwners::of/in maps a PartnerField to the task holding it. Tests that
-  fix a field after a request pass legal_name, owner_name and owner_role to submittedPartner() so the field task is
-  complete again. The cloud workspace had no usable git identity: user.name/user.email were set for this repo only to
-  the owner (DEVELOPMENT §6).
+  Session 2026-12-10 (cloud) did S5.01-S5.06; a second cloud session did S5.07-S5.14. Notes for what follows:
+    S5.07 change_requests (ChangeRequest::pendingFor); live partners save field tasks, review fields open requests;
+      locations in a new state are `pending` until approved. S5.08 Team page; LocationAccess::locationsFor/allows for the
+      cashier screen; invite_staff on the Standard set. S5.09 cashier phone sign-in: PhoneSignIn::ROUTES names the routes a
+      phone session may open (offers.check, offers.check.store, resources.redemptions.index): S5.16 and S5.17 must use these
+      names or update the list and PhoneSignInTest (it stubs filament.partner.offers.check).
+    S5.10-S5.14 Offers: Members' DealsSurface is still bound to NoDealsYet (Offers binds its own in S5.19); PartnerDeals is
+      bound to OffersPartnerDeals. RedemptionStats is bound to NoRedemptionsYet: S5.15 binds a database implementation
+      (person uses, everyone's uses, discount given, category bills) and sets meta.stopped when a budget or total is reached.
+      DealView is the one member formatter (S5.19-S5.22 use it). OfferStatus flow: draft -> in_review (held with the
+      application while the partner is not live) -> scheduled/live via PublishOffer; changes_requested/rejected via
+      ReturnOffer/RejectOffer. Test helpers: offer(), markTaskDone(); first_deal is a blocking task on Standard and Group
+      buy suppliers. Controllers on Filament tenant routes get route parameters by position: read `$request->route('x')`.
+      SecurityHeaders::FRAME_SELF lets a page be framed by our own pages.
   Open: Q15–Q20; the Dojah tax-number lookup is unverified (driver stays fake until confirmed).
 M5 notes (plan): must-have S5.01–S5.06, S5.08, S5.10–S5.23, S5.25–S5.27, S5.31; can-follow S5.07 (changes after going live),
   S5.09 (phone-code sign-in for cashier roles), S5.24 (featured slots), S5.28 (referral deals), S5.29 (deal images), S5.30
