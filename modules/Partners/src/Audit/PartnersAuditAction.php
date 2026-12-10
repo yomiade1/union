@@ -100,4 +100,10 @@ interface PartnersAuditAction extends AuditAction
 
     /** A review checklist item retired (S5.02). */
     public const string REVIEW_ITEM_RETIRED = 'partners.review_item.retired';
+
+    /** A review round given to a reviewer, by staff or the round robin (S5.03). */
+    public const string REVIEW_ASSIGNED = 'partners.review.assigned';
+
+    /** A reviewer started a review round (S5.03). */
+    public const string REVIEW_STARTED = 'partners.review.started';
 }

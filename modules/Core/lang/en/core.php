@@ -423,6 +423,7 @@ return [
                 'partners_apply' => 'Partner applications',
                 'partners_portal' => 'Partner portal',
                 'partners_requirements' => 'Partner requirements',
+                'partners_review' => 'Partner reviews',
                 'partners_documents' => 'Partner documents',
                 'partners_checks' => 'Business checks',
                 'partners_locations' => 'Partner locations',

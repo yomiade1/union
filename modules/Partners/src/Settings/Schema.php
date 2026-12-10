@@ -47,6 +47,12 @@ final class Schema implements SettingsSchema
             // until business hours arrive with the helpdesk (M9).
             self::make('partners.review_sla_days', 'partners.requirements')->type(SettingType::Integer)->default(2)
                 ->rules(['min:1', 'max:20']),
+            // The review queue (S5.03, ADR-046): new rounds go to reviewers in turn, or wait for someone to take them;
+            // reviewers are reminded this many hours before a round is due.
+            self::make('partners.review.assignment', 'partners.review')->type(SettingType::Select)
+                ->options(['round_robin', 'manual'])->default('round_robin'),
+            self::make('partners.review.warn_hours', 'partners.review')->type(SettingType::Integer)->default(4)
+                ->rules(['min:1', 'max:48']),
             // Partner documents (S4.12, ADR-041): the largest upload (PHP accepts 12 MB since S3.05) and how long a
             // replaced file is kept before the purge removes it.
             self::make('partners.documents.max_mb', 'partners.documents')->type(SettingType::Integer)->default(10)

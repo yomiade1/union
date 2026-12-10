@@ -63,6 +63,8 @@ return [
             'review_below_pass' => 'Enter a score below the pass score (:score).',
             'pass_above_review' => 'Enter a score above the review score (:score).',
         ],
+        'partners_review_assignment' => 'How new reviews are shared out (in turn, or left for a reviewer to take)',
+        'partners_review_warn_hours' => 'Hours before a review is due when its reviewer is reminded',
         'partners_review_sla_days' => 'Working days we promise for a review (Monday to Friday; public holidays are not skipped yet)',
     ],
     'apply' => [
@@ -189,6 +191,45 @@ return [
         ],
     ],
     'admin' => [
+        'reviews' => [
+            'title' => 'Reviews',
+            'one' => 'review',
+            'empty' => 'Nothing to review. New applications show here.',
+            'columns' => [
+                'business' => 'Business',
+                'type' => 'Type',
+                'state' => 'State',
+                'round' => 'Round',
+                'reviewer' => 'Reviewer',
+                'flags' => 'Flags',
+                'due' => 'Due',
+                'sent' => 'Sent',
+            ],
+            'not_assigned' => 'Not assigned',
+            'due_in' => 'Due in :time',
+            'overdue_by' => 'Overdue by :time',
+            'no_flags' => 'None',
+            'filters' => [
+                'reviewer' => 'Reviewer',
+                'me' => 'Me',
+                'nobody' => 'Nobody',
+                'flags' => 'Flags',
+                'high_risk' => 'Any high-risk flag',
+                'overdue' => 'Overdue',
+                'overdue_only' => 'Overdue only',
+            ],
+            'take_next' => 'Take the next one',
+            'taken' => 'You are reviewing :business.',
+            'nothing_to_take' => 'Nothing waiting. Every review has a reviewer.',
+            'assign' => 'Assign',
+            'assign_to' => 'Reviewer',
+            'assigned' => ':name is reviewing :business.',
+            'errors' => [
+                'not_reviewer' => 'This person cannot review partners.',
+                'taken' => 'Someone else is already reviewing this.',
+                'closed' => 'This review is already decided.',
+            ],
+        ],
         'review_items' => [
             'title' => 'Review checklist',
             'one' => 'checklist item',
@@ -567,6 +608,21 @@ return [
         ],
     ],
     'mail' => [
+        'review_assigned' => [
+            'subject' => 'Review :business by :due',
+            'line' => ':business (:type) is yours to review. It is due by :due.',
+            'action' => 'Open reviews',
+        ],
+        'review_due_soon' => [
+            'subject' => 'Due soon: review :business by :due',
+            'line' => 'The review of :business (:type) is due by :due.',
+            'action' => 'Open reviews',
+        ],
+        'review_overdue' => [
+            'subject' => 'Overdue: review of :business',
+            'line' => 'The review of :business (:type) was due by :due and is not decided yet.',
+            'action' => 'Open reviews',
+        ],
         'email_in_use' => [
             'subject' => 'Someone used your email to apply as a partner on :brand',
             'partner' => 'Someone used this email to apply as a partner on :brand. You already have a partner account with it, so we did not make another. Sign in to carry on.',

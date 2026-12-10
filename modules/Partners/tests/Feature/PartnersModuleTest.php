@@ -20,7 +20,7 @@ it('declares every message type the module sends, the apply email-in-use notice 
         'partners.application.received', 'partners.apply.email_in_use', 'partners.access.requested', 'partners.access.declined',
         'partners.user.invited', 'partners.requirement.added', 'partners.application.submitted', 'partners.document.expiring',
         'partners.document.expired', 'partners.bank_account.changed', 'partners.agreement.updated', 'partners.agreement.signed',
-        'partners.invited_to_finish',
+        'partners.invited_to_finish', 'partners.review.assigned', 'partners.review.due_soon', 'partners.review.overdue',
     ]);
 });
 
