@@ -92,7 +92,9 @@ return [
         // The review queue (S5.03): a round given to a reviewer, due soon, overdue.
         'partners.review.assigned', 'partners.review.due_soon', 'partners.review.overdue',
         // Decisions (S5.05): live, not accepted, a second approval needed.
-        'partners.live', 'partners.review.rejected', 'partners.review.second_needed'],
+        'partners.live', 'partners.review.rejected', 'partners.review.second_needed',
+        // Changes asked for on exact tasks and fields (S5.06).
+        'partners.review.changes_requested'],
     // Document expiry reminders and expiry (S4.13), before the working day starts in Lagos; agreement tasks (S4.23) just after midnight.
     'schedule' => [
         ['job' => RemindExpiringDocuments::class, 'cron' => '20 7 * * *', 'timezone' => 'Africa/Lagos'],

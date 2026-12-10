@@ -7,10 +7,14 @@ namespace Modules\Partners\Panels\Admin\Resources\ReviewResource\Pages;
 use App\Support\Filament\KeepsRecordOutOfSnapshot;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -22,9 +26,12 @@ use Modules\Partners\Actions\AnswerReviewItem;
 use Modules\Partners\Actions\ApprovePartner;
 use Modules\Partners\Actions\DecideTask;
 use Modules\Partners\Actions\RejectPartner;
+use Modules\Partners\Actions\RequestChanges;
 use Modules\Partners\Checklist\Checklist;
 use Modules\Partners\Contracts\PartnerDeals;
+use Modules\Partners\Data\ChangeItem;
 use Modules\Partners\Enums\BankAccountStatus;
+use Modules\Partners\Enums\PartnerField;
 use Modules\Partners\Enums\PartnerFlag;
 use Modules\Partners\Enums\RejectReason;
 use Modules\Partners\Enums\RequirementStatus;
@@ -39,6 +46,8 @@ use Modules\Partners\Models\PartnerReview;
 use Modules\Partners\Panels\Admin\Resources\PartnerResource;
 use Modules\Partners\Panels\Admin\Resources\PartnerResource\Pages\ViewPartner;
 use Modules\Partners\Panels\Admin\Resources\ReviewResource;
+use Modules\Partners\Requirements\RequirementResolver;
+use Modules\Partners\Reviews\FieldOwners;
 use Modules\Partners\Reviews\ReviewAccess;
 use Modules\Partners\Reviews\TwoPersonRule;
 use Modules\Partners\Scopes\PartnerScope;
@@ -49,7 +58,7 @@ use Modules\Partners\Scopes\PartnerScope;
  * waiting for a person), bank account, agreement, first deals, the review
  * checklist (pass or fail with a note, saved on change) and history. Approve
  * and Reject (S5.05; two-person when TwoPersonRule says so); Request changes
- * arrives in S5.06. Only the record's ulid
+ * on exact tasks and fields (S5.06). Only the record's ulid
  * is in the Livewire snapshot, with the checklist answers being typed.
  */
 final class ReviewPartner extends ViewRecord
@@ -153,7 +162,23 @@ final class ReviewPartner extends ViewRecord
                     $this->redirect(ReviewResource::getUrl('index'));
                 }),
             Action::make('request_changes')->label(__('partners.admin.review.request_changes'))->color('warning')
-                ->visible($open)->disabled()->tooltip(__('partners.admin.review.decide_later')),
+                ->visible($open)
+                ->modalHeading(fn (): string => __('partners.admin.review.request_heading', ['business' => $this->partner()->trading_name]))
+                ->modalDescription(__('partners.admin.review.request_lead'))
+                ->modalSubmitActionLabel(__('partners.admin.review.request_send'))
+                ->schema(fn (): array => $this->requestSchema())
+                ->action(function (array $data): void {
+                    try {
+                        app(RequestChanges::class)->handle(PartnerResource::actor(), $this->review(), self::changeItems($data),
+                            is_string($data['message'] ?? null) ? $data['message'] : null);
+                    } catch (AuthorizationException) {
+                        abort(403);
+                    } catch (ValidationException $e) {
+                        throw PartnerResource::onForm($e, 'mountedActions.0.data.');
+                    }
+                    Notification::make()->success()->title(__('partners.admin.review.requested', ['business' => $this->partner()->trading_name]))->send();
+                    $this->redirect(ReviewResource::getUrl('index'));
+                }),
             Action::make('reject')->label(__('partners.admin.review.reject'))->color('danger')
                 ->visible($open)
                 ->modalHeading(fn (): string => __('partners.admin.review.reject_heading', ['business' => $this->partner()->trading_name]))
@@ -178,6 +203,65 @@ final class ReviewPartner extends ViewRecord
                     $this->redirect(ReviewResource::getUrl('index'));
                 }),
         ];
+    }
+
+    /**
+     * The "Request changes" form: a box per task and per business field a task holds, each with a note shown once
+     * it is ticked (a server round trip, CSP-safe), and an optional message.
+     *
+     * @return list<Component>
+     */
+    private function requestSchema(): array
+    {
+        $partner = $this->partner();
+        $resolved = app(RequirementResolver::class)->for($partner);
+        $item = fn (string $group, string $key, string $label): array => [
+            Checkbox::make("{$group}.{$key}")->label($label)->live(),
+            Textarea::make("{$group}_notes.{$key}")->label(__('partners.admin.review.request_note', ['item' => $label]))
+                ->helperText(__('partners.admin.review.request_note_hint'))->rows(2)
+                ->required()->minLength(RequestChanges::NOTE_MIN)->maxLength(RequestChanges::NOTE_MAX)
+                ->visible(fn (Get $get): bool => $get("{$group}.{$key}") === true),
+        ];
+
+        $tasks = [];
+        foreach (Checklist::for($partner)->tasks() as $task) {
+            array_push($tasks, ...$item('tasks', $task->key, $task->label));
+        }
+        $fields = [];
+        foreach (PartnerField::cases() as $field) {
+            if (FieldOwners::in($resolved, $field) !== null) {
+                array_push($fields, ...$item('fields', $field->value, (string) __('partners.task.fields.'.$field->value)));
+            }
+        }
+
+        return [
+            Fieldset::make(__('partners.admin.review.request_fields'))->schema($fields)->columns(1),
+            Fieldset::make(__('partners.admin.review.request_tasks'))->schema($tasks)->columns(1),
+            Textarea::make('message')->label(__('partners.admin.review.request_message'))->rows(3)->maxLength(RequestChanges::MESSAGE_MAX),
+        ];
+    }
+
+    /**
+     * The ticked boxes of the form as change items, with their notes.
+     *
+     * @param  array<string, mixed>  $data
+     * @return list<ChangeItem>
+     */
+    private static function changeItems(array $data): array
+    {
+        $items = [];
+        foreach (['tasks' => ChangeItem::TASK, 'fields' => ChangeItem::FIELD] as $group => $target) {
+            $ticked = is_array($data[$group] ?? null) ? $data[$group] : [];
+            $notes = is_array($data[$group.'_notes'] ?? null) ? $data[$group.'_notes'] : [];
+            foreach ($ticked as $key => $on) {
+                if ($on === true) {
+                    $note = $notes[$key] ?? '';
+                    $items[] = new ChangeItem($target, (string) $key, is_string($note) ? $note : '');
+                }
+            }
+        }
+
+        return $items;
     }
 
     protected function resolveRecord(int|string $key): Model

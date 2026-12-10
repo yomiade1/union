@@ -116,6 +116,9 @@ interface PartnersAuditAction extends AuditAction
     /** A partner not accepted (S5.05). */
     public const string REVIEW_REJECTED = 'partners.review.rejected';
 
+    /** A reviewer asked a partner to change exact tasks and fields (S5.06). */
+    public const string REVIEW_CHANGES_REQUESTED = 'partners.review.changes_requested';
+
     /** A rejected partner went back to draft (S5.05). */
     public const string PARTNER_STARTED_AGAIN = 'partners.partner.started_again';
 }

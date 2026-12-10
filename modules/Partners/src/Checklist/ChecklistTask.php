@@ -14,7 +14,8 @@ use Modules\Partners\Enums\RequirementType;
  * with no version in force) or its type has no handler; `handled` is false for
  * the latter, which fails closed: a needed task with no handler blocks Send for
  * review. `byStaff` when a staff user completed it; `expiresAt` is a document's
- * expiry date (S4.13).
+ * expiry date (S4.13); `changeNote` the notes of the open change requests on
+ * it or its fields (S5.06).
  */
 final readonly class ChecklistTask
 {
@@ -35,7 +36,16 @@ final readonly class ChecklistTask
         public ?CarbonImmutable $earlyReviewAt = null,
         public ?CarbonImmutable $expiresAt = null,
         public bool $handled = true,
+        public ?string $changeNote = null,
     ) {}
+
+    /**
+     * A reviewer asked for a change to this task, or a field it holds, that is still open (S5.06).
+     */
+    public function needsChange(): bool
+    {
+        return $this->changeNote !== null;
+    }
 
     /**
      * The expiry date of a document that has expired, else null.

@@ -36,15 +36,18 @@ use Modules\Partners\Actions\UploadPartnerDocument;
 use Modules\Partners\Checks\CheckStatus;
 use Modules\Partners\Checks\CheckTasks;
 use Modules\Partners\Data\CacCorrection;
+use Modules\Partners\Data\ChangeItem;
 use Modules\Partners\Enums\CacType;
 use Modules\Partners\Enums\CheckType;
 use Modules\Partners\Enums\PartnerField;
+use Modules\Partners\Enums\PartnerStatus;
 use Modules\Partners\Enums\RequirementStatus;
 use Modules\Partners\Enums\RequirementType;
 use Modules\Partners\Http\Controllers\Partner\DocumentController;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerCheck;
 use Modules\Partners\Models\PartnerRequirement;
+use Modules\Partners\Models\ReviewRequest;
 use Modules\Partners\Requirements\RequirementResolver;
 use Modules\Partners\Requirements\ResolvedRequirement;
 use Modules\Partners\Support\DocumentFile;
@@ -480,6 +483,7 @@ final class Task extends Page
     private function fieldInputs(ResolvedRequirement $requirement): array
     {
         $inputs = [];
+        $changes = $this->fieldChanges();
         foreach ($this->fieldsOf($requirement) as [$field, $required]) {
             if (! SaveBusinessField::editable($field)) {
                 continue;
@@ -501,6 +505,10 @@ final class Task extends Page
                 ->markAsRequired($required)
                 ->hint(fn (): ?string => in_array($field->value, $this->saved, true) ? (string) __('partners.task.saved') : null)
                 ->hintColor('success');
+            if (isset($changes[$field->value])) {
+                // The reviewer's note above the control while the change request is open (S5.06).
+                $input->belowLabel(__('partners.review.change_note', ['note' => $changes[$field->value]]));
+            }
             $inputs[] = $this->live($input, fn (mixed $state): bool => $this->saveField($field, $state));
         }
 
@@ -661,6 +669,22 @@ final class Task extends Page
             ->where('requirement_key', $key)->where('applies', true)->exists();
 
         return $applies ? self::urlFor($this->partner(), $key) : null;
+    }
+
+    /**
+     * The notes of the partner's open change requests on business fields, by field (S5.06).
+     *
+     * @return array<string, string>
+     */
+    private function fieldChanges(): array
+    {
+        $partner = $this->partner();
+        if ($partner->status !== PartnerStatus::ChangesRequested) {
+            return [];
+        }
+
+        /** @var array<string, string> */
+        return ReviewRequest::openFor($partner)->where('target', ChangeItem::FIELD)->pluck('note', 'key')->all();
     }
 
     private function editable(): bool

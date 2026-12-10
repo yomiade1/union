@@ -20,11 +20,14 @@ use Modules\Partners\Scopes\PartnerScope;
  * failed, waived, expired), completed_by_user_id for whoever did it, and the
  * note shown to the partner when given. Audits only changes by staff or by
  * the system (checks, expiry): the action that saved a partner's own value
- * audits that.
+ * audits that. A task done again closes the change requests it answers (S5.06).
  */
 final readonly class SetRequirementStatus
 {
-    public function __construct(private Audit $audit) {}
+    public function __construct(
+        private Audit $audit,
+        private ResolveReviewRequests $resolve,
+    ) {}
 
     public function handle(PartnerRequirement $row, RequirementStatus $status, ?User $by = null, ?string $note = null): void
     {
@@ -47,8 +50,16 @@ final readonly class SetRequirementStatus
         }
         $row->save();
 
-        if ($old !== $status && ($by === null || $by->type === UserType::Staff)) {
+        $partner = null;
+        if ($status->isDone() && ! $old->isDone()) {
             $partner = Partner::query()->withoutGlobalScope(PartnerScope::class)->find($row->partner_id);
+            if ($partner !== null) {
+                $this->resolve->handle($partner);
+            }
+        }
+
+        if ($old !== $status && ($by === null || $by->type === UserType::Staff)) {
+            $partner ??= Partner::query()->withoutGlobalScope(PartnerScope::class)->find($row->partner_id);
             $this->audit->by($by ?? 'system')->record(PartnersAuditAction::REQUIREMENT_STATUS_CHANGED, $partner, meta: [
                 'partner' => $partner?->ulid,
                 'requirement' => $row->requirement_key,

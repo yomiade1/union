@@ -31,7 +31,8 @@ use Modules\Partners\Support\RestrictedCategories;
  * with partners.partners.manage while a partner our team set up is still a
  * draft (S4.24: the task then shows "Our team filled this in"). An empty value
  * clears the field (the trading name cannot be cleared). Audits the field name,
- * never the value, then refreshes the partner's field tasks. The CAC number and
+ * never the value, then refreshes the partner's field tasks and closes the change
+ * requests the save answers (S5.06). The CAC number and
  * tax number are saved by their own check tasks (S4.16), not here.
  */
 final readonly class SaveBusinessField
@@ -47,6 +48,7 @@ final readonly class SaveBusinessField
         private RefreshFieldRequirements $refresh,
         private DuplicateFinder $duplicates,
         private FlagPartner $flag,
+        private ResolveReviewRequests $resolve,
     ) {}
 
     /**
@@ -86,6 +88,7 @@ final readonly class SaveBusinessField
             }
 
             $this->refresh->handle($partner, $actor);
+            $this->resolve->handle($partner);
         });
 
         if (in_array($field, [PartnerField::TradingName, PartnerField::LegalName], true) && $value !== null) {

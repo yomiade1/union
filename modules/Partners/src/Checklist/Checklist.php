@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace Modules\Partners\Checklist;
 
 use Modules\Identity\Enums\UserType;
+use Modules\Partners\Enums\PartnerField;
+use Modules\Partners\Enums\PartnerStatus;
 use Modules\Partners\Enums\RequirementGroup;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerRequirement;
+use Modules\Partners\Models\ReviewRequest;
 use Modules\Partners\Requirements\RequirementResolver;
+use Modules\Partners\Requirements\ResolvedRequirement;
+use Modules\Partners\Reviews\FieldOwners;
 
 /**
  * A partner's setup checklist (S4.10, PARTNERS §5 Stage 2): the partner's
@@ -38,6 +43,8 @@ final readonly class Checklist
             ->get(['partner_requirements.*', 'users.type as completed_by_type'])
             ->keyBy('requirement_key');
 
+        $changes = self::changeNotes($partner, $resolved);
+
         /** @var array<string, list<ChecklistTask>> $byGroup */
         $byGroup = [];
         foreach ($resolved as $requirement) {
@@ -64,17 +71,45 @@ final readonly class Checklist
                 earlyReviewAt: $row->early_review_at,
                 expiresAt: $row->expires_at,
                 handled: $handler !== null,
+                changeNote: $changes[$requirement->key] ?? null,
             );
         }
 
         $groups = [];
         foreach (RequirementGroup::cases() as $group) {
             if (isset($byGroup[$group->value])) {
-                $groups[] = new ChecklistGroup($group, $group->label(), $byGroup[$group->value]);
+                // Tasks that need a change come first in their group (S5.06); the sort is stable.
+                $tasks = $byGroup[$group->value];
+                usort($tasks, fn (ChecklistTask $a, ChecklistTask $b): int => (int) $b->needsChange() <=> (int) $a->needsChange());
+                $groups[] = new ChecklistGroup($group, $group->label(), $tasks);
             }
         }
 
         return new self($partner, $groups);
+    }
+
+    /**
+     * The notes of the partner's open change requests by task key (S5.06): a field request counts for the task that
+     * holds the field. One query, none when the partner is not waiting on changes.
+     *
+     * @param  list<ResolvedRequirement>  $resolved
+     * @return array<string, string>
+     */
+    private static function changeNotes(Partner $partner, array $resolved): array
+    {
+        if ($partner->status !== PartnerStatus::ChangesRequested) {
+            return [];
+        }
+        $notes = [];
+        foreach (ReviewRequest::openFor($partner)->get() as $request) {
+            $field = $request->isTask() ? null : PartnerField::tryFrom($request->key);
+            $key = $request->isTask() ? $request->key : ($field === null ? null : FieldOwners::in($resolved, $field));
+            if ($key !== null) {
+                $notes[$key][] = $request->note;
+            }
+        }
+
+        return array_map(fn (array $lines): string => implode(' · ', $lines), $notes);
     }
 
     /**

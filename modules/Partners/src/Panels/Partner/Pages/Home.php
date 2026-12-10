@@ -20,6 +20,7 @@ use Modules\Partners\Enums\PartnerStatus;
 use Modules\Partners\Enums\ReviewDecision;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerReview;
+use Modules\Partners\Models\ReviewRequest;
 use Modules\Partners\Reviews\ResolvedReviewItem;
 use Modules\Partners\Reviews\ReviewChecklist;
 use Modules\Partners\Support\PartnerAccess;
@@ -116,6 +117,8 @@ final class Home extends Page
             'checking' => $this->checking($partner),
             'rejected' => $this->rejection($partner),
             'live' => $partner->status === PartnerStatus::Live,
+            'changes' => $this->changes($partner, $checklist),
+            'changesMessage' => $this->changesMessage($partner),
         ];
     }
 
@@ -151,6 +154,37 @@ final class Home extends Page
         }
 
         return array_map(fn (ResolvedReviewItem $item): string => $item->label(), ReviewChecklist::for($partner));
+    }
+
+    /**
+     * The open change requests (S5.06): the task's label or the field's name, with the reviewer's note.
+     *
+     * @return list<array{label: string, note: string}>
+     */
+    private function changes(Partner $partner, Checklist $checklist): array
+    {
+        if ($partner->status !== PartnerStatus::ChangesRequested) {
+            return [];
+        }
+
+        return array_values(ReviewRequest::openFor($partner)->get()->map(fn (ReviewRequest $request): array => [
+            'label' => $request->isTask() ? ($checklist->find($request->key)->label ?? $request->key) : (string) __('partners.task.fields.'.$request->key),
+            'note' => $request->note,
+        ])->all());
+    }
+
+    /**
+     * The reviewer's message with the last request for changes, if they wrote one.
+     */
+    private function changesMessage(Partner $partner): ?string
+    {
+        if ($partner->status !== PartnerStatus::ChangesRequested) {
+            return null;
+        }
+        $message = PartnerReview::query()->where('partner_id', $partner->id)->where('decision', ReviewDecision::ChangesRequested)
+            ->orderByDesc('round')->value('message');
+
+        return is_string($message) && $message !== '' ? $message : null;
     }
 
     /**

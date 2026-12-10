@@ -7,13 +7,17 @@
     </span>
     <div class="min-w-0 grow">
         <p class="font-semibold text-gray-950 dark:text-white">{{ $task->label }}<span class="sr-only"> {{ $task->done ? __('partners.checklist.done') : __('partners.checklist.to_do') }}</span></p>
+        @if ($task->needsChange())
+            <p class="mt-1"><x-filament::badge color="danger">{{ __('partners.review.needs_change') }}</x-filament::badge></p>
+            <p class="text-sm font-medium text-gray-950 dark:text-white">{{ __('partners.review.change_note', ['note' => $task->changeNote]) }}</p>
+        @endif
         @if ($task->why !== '')
             <p class="text-sm text-gray-600 dark:text-gray-300">{{ $task->why }}</p>
         @endif
         @if ($task->byStaff && $task->status !== \Modules\Partners\Enums\RequirementStatus::Waived)
             <p class="text-sm text-gray-700 dark:text-gray-200">{{ __('partners.checklist.by_staff') }}</p>
         @endif
-        @if ($task->note !== null)
+        @if ($task->note !== null && ! $task->needsChange())
             <p class="text-sm text-gray-700 dark:text-gray-200">{{ $task->status === \Modules\Partners\Enums\RequirementStatus::Waived ? __('partners.checklist.waived', ['note' => $task->note]) : $task->note }}</p>
         @endif
         @unless ($task->done)

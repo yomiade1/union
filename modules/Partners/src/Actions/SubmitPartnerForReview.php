@@ -17,6 +17,7 @@ use Modules\Partners\Checklist\ChecklistTask;
 use Modules\Partners\Enums\PartnerStatus;
 use Modules\Partners\Events\PartnerSubmitted;
 use Modules\Partners\Models\Partner;
+use Modules\Partners\Models\ReviewRequest;
 use Modules\Partners\Notifications\ApplicationSubmitted;
 use Modules\Partners\Support\PartnerAccess;
 use Modules\Partners\Support\WorkingDays;
@@ -24,7 +25,8 @@ use Modules\Partners\Support\WorkingDays;
 /**
  * "Send for review" (S4.10, PARTNERS §5 Stage 2): someone holding
  * partners.business.manage at the partner sends it once every needed task is
- * done and the partner is editable. Status submitted, review due in
+ * done and the partner is editable; after changes were asked for, only once
+ * every change request is resolved (S5.06). Status submitted, review due in
  * partners.review_sla_days working days (17:00 Lagos). After the commit the
  * contact email gets ApplicationSubmitted and PartnerSubmitted is dispatched.
  */
@@ -52,6 +54,9 @@ final readonly class SubmitPartnerForReview
             $locked = Partner::query()->withoutGlobalScopes()->whereKey($partner->id)->lockForUpdate()->firstOrFail();
             if (! $locked->isEditable()) {
                 throw ValidationException::withMessages(['checklist' => __('partners.review.not_editable')]);
+            }
+            if ($locked->status === PartnerStatus::ChangesRequested && ReviewRequest::openFor($locked)->exists()) {
+                throw ValidationException::withMessages(['checklist' => __('partners.review.requests_open')]);
             }
             $left = Checklist::for($locked)->blockingLeft();
             if ($left !== []) {

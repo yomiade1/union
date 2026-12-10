@@ -7,7 +7,7 @@
     $percent = $total > 0 ? (int) round($done / $total * 100) : 0;
 @endphp
 <div class="fi-partner-checklist" data-help="partners.portal.checklist">
-    @if ($inReview || $rejected !== null)
+    @if ($inReview || $rejected !== null || $changes !== [])
         @include('partners::panels.partner.review-status')
     @elseif ($editable)
         <p class="pc-lead">{{ __('partners.checklist.save_note') }}</p>
