@@ -106,4 +106,16 @@ interface PartnersAuditAction extends AuditAction
 
     /** A reviewer started a review round (S5.03). */
     public const string REVIEW_STARTED = 'partners.review.started';
+
+    /** The first of two approvals of a partner (S5.05). */
+    public const string REVIEW_FIRST_APPROVED = 'partners.review.first_approved';
+
+    /** A partner approved and live (S5.05). */
+    public const string REVIEW_APPROVED = 'partners.review.approved';
+
+    /** A partner not accepted (S5.05). */
+    public const string REVIEW_REJECTED = 'partners.review.rejected';
+
+    /** A rejected partner went back to draft (S5.05). */
+    public const string PARTNER_STARTED_AGAIN = 'partners.partner.started_again';
 }

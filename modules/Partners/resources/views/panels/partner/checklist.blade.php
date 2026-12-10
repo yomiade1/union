@@ -7,15 +7,8 @@
     $percent = $total > 0 ? (int) round($done / $total * 100) : 0;
 @endphp
 <div class="fi-partner-checklist" data-help="partners.portal.checklist">
-    @if ($inReview)
-        <x-filament::section class="mb-6">
-            <div class="grid gap-1">
-                <p class="text-base font-semibold text-gray-950 dark:text-white">{{ trans_choice('partners.review.submitted', $days, ['days' => $days]) }}</p>
-                @if ($reviewDue !== null)
-                    <p class="text-base text-gray-700 dark:text-gray-200">{{ __('partners.review.due', ['date' => $reviewDue]) }}</p>
-                @endif
-            </div>
-        </x-filament::section>
+    @if ($inReview || $rejected !== null)
+        @include('partners::panels.partner.review-status')
     @elseif ($editable)
         <p class="pc-lead">{{ __('partners.checklist.save_note') }}</p>
     @endif

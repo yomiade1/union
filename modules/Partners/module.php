@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Auth\Events\Login;
 use Modules\Partners\Events\PartnerSubmitted;
+use Modules\Partners\Events\PartnerWentLive;
 use Modules\Partners\Jobs\RemindDueReviews;
 use Modules\Partners\Jobs\RemindExpiringDocuments;
 use Modules\Partners\Jobs\ResyncAgreementTasks;
@@ -89,7 +90,9 @@ return [
         // Staff set up a partner and ask its owner to finish (S4.24).
         'partners.invited_to_finish',
         // The review queue (S5.03): a round given to a reviewer, due soon, overdue.
-        'partners.review.assigned', 'partners.review.due_soon', 'partners.review.overdue'],
+        'partners.review.assigned', 'partners.review.due_soon', 'partners.review.overdue',
+        // Decisions (S5.05): live, not accepted, a second approval needed.
+        'partners.live', 'partners.review.rejected', 'partners.review.second_needed'],
     // Document expiry reminders and expiry (S4.13), before the working day starts in Lagos; agreement tasks (S4.23) just after midnight.
     'schedule' => [
         ['job' => RemindExpiringDocuments::class, 'cron' => '20 7 * * *', 'timezone' => 'Africa/Lagos'],
@@ -101,6 +104,8 @@ return [
     // A partner sent itself for review (S4.10) opens a review round (S5.01).
     'events' => [
         PartnerSubmitted::class => [OpenReviewOnSubmit::class],
+        // A partner was approved and went live (S5.05); Offers listens in S5.14.
+        PartnerWentLive::class => [],
         // The first sign-in of the owner of a partner our team set up hands it over (S4.24).
         Login::class => [MarkPartnerHandedOver::class],
     ],
@@ -110,5 +115,6 @@ return [
         'partners.portal.brands', 'partners.portal.brand_edit', 'partners.portal.locations', 'partners.portal.location_edit',
         'partners.portal.locations.import', 'partners.portal.locations.map', 'partners.portal.locations.preview',
         'partners.admin.agreements', 'partners.admin.agreement_edit', 'partners.portal.agreement',
-        'partners.admin.partners', 'partners.admin.partner_view', 'partners.admin.partner_create', 'partners.admin.reviews', 'partners.admin.review_workspace'],
+        'partners.admin.partners', 'partners.admin.partner_view', 'partners.admin.partner_create', 'partners.admin.reviews', 'partners.admin.review_workspace',
+        'partners.portal.review_status', 'partners.portal.live'],
 ];

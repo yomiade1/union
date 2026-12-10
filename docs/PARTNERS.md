@@ -130,6 +130,8 @@ As built (M5 S5.01–S5.03, ADR-046): each send for review opens a review round 
 
 The reviewer workspace (S5.04, `/admin/partners/reviews/{round}`, opened from a row): the round (status, number, due badge, reviewer), details (tax number masked), flags with their detail in words, checks with scores (answers only for `partners.checks.view`), every task with its status, note and document link, with **Pass** and **Needs a fix** (a note the partner sees) on tasks waiting for a person (`DecideTask`; a bank account in review becomes confirmed or failed with its task), the bank account (bank, last 4, name match, letter link), agreement signatures, first deals (filled by Offers in S5.13; "No deals yet." until then), the review checklist (Pass or Fail per item with a note, saved on change; a fail needs a note of 5–500 characters; the first answer moves the partner to In review) and history (earlier rounds, and the partner's audit actions by date only). Only the assigned reviewer, or someone with `partners.reviews.assign`, works on an assigned round; on an unassigned round the first person to answer takes it.
 
+Decisions (S5.05): **Approve** in the workspace needs `partners.reviews.decide`, every checklist item passed, every needed task passed or waived and the partner agreement in force signed (each refusal says which); the partner goes live (`went_live_at`), the round is decided and `PartnerWentLive` fires; the contact email and owners get "You're live on :brand". When the two-person rule applies (settings `partners.review.two_person_types`, `_tiers`, `_flags`) the first approval is saved and the other deciders are told; a different person must approve. **Reject** needs a reason (`RejectReason`) and a message of 20–2000 characters; the partner becomes Not accepted with `reapply_after` = today + `partners.review.reapply_days` (30) and is told the reason, the message and the date. The partner home shows "We'll review this by …" with "What we check" (the round's checklist labels) and "Ask a question" while in review; after a rejection the reason, the message and "You can start again on …" or **Start again** (people with `partners.business.manage`), which puts the same record back to draft with its tasks as they were.
+
 ### Stage 6: Go live
 - "You're live" screen and email with a launch kit:
   - A 5-minute staff guide (help centre article and optional short quiz).
@@ -137,6 +139,8 @@ The reviewer workspace (S5.04, `/admin/partners/reviews/{round}`, opened from a 
   - Cashier quick guide for checking codes.
 - Account manager (strategic tier) gets a first-week check-in task.
 - Partner appears in the deals list, partner directory and relevant union pages.
+
+As built (S5.05): a live partner's home shows "You're live! Members can now see your deals." with three next steps (print your counter sticker, show your cashiers how to check codes, add your next deal) until the dashboard arrives in M7; the launch kit PDFs follow in S5.30.
 
 ### Stage 7: Operate and grow
 The partner home switches from checklist to dashboard (§8).

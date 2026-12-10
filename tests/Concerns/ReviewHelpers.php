@@ -14,6 +14,7 @@ use Modules\Partners\Enums\RequirementStatus;
 use Modules\Partners\Models\Agreement;
 use Modules\Partners\Models\AgreementAcceptance;
 use Modules\Partners\Models\Partner;
+use Modules\Partners\Models\PartnerLocation;
 use Modules\Partners\Models\PartnerRequirement;
 
 /**
@@ -61,6 +62,33 @@ trait ReviewHelpers
         ])->save();
 
         app(SubmitPartnerForReview::class)->handle($owner, $partner);
+
+        return $partner->refresh();
+    }
+
+    /**
+     * A live partner (S5.05): approved straight in the database, with one open location in Lagos
+     * (Ikeja) open on weekdays 08:00 to 18:00.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function livePartner(array $attributes = []): Partner
+    {
+        $partner = $this->partner($attributes, 'live');
+        $partner->forceFill(['went_live_at' => CarbonImmutable::now()->subDays(7), 'submitted_at' => CarbonImmutable::now()->subDays(9)])->save();
+        $hours = [];
+        foreach (['mon', 'tue', 'wed', 'thu', 'fri'] as $day) {
+            $hours[$day] = [['08:00', '18:00']];
+        }
+        PartnerLocation::factory()->create([
+            'partner_id' => $partner->id,
+            'name' => $partner->trading_name.' Ikeja',
+            'state' => 'LA',
+            'lga' => 'Ikeja',
+            'lat' => 6.6018,
+            'lng' => 3.3515,
+            'hours' => $hours,
+        ]);
 
         return $partner->refresh();
     }

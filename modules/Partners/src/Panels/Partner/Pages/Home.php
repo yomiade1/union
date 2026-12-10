@@ -13,10 +13,15 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Models\User;
+use Modules\Partners\Actions\StartAgain;
 use Modules\Partners\Actions\SubmitPartnerForReview;
 use Modules\Partners\Checklist\Checklist;
 use Modules\Partners\Enums\PartnerStatus;
+use Modules\Partners\Enums\ReviewDecision;
 use Modules\Partners\Models\Partner;
+use Modules\Partners\Models\PartnerReview;
+use Modules\Partners\Reviews\ResolvedReviewItem;
+use Modules\Partners\Reviews\ReviewChecklist;
 use Modules\Partners\Support\PartnerAccess;
 
 /**
@@ -108,6 +113,62 @@ final class Home extends Page
             'reviewDue' => $partner->review_due_at?->setTimezone($lagos)->format('l j M'),
             'lagos' => $lagos,
             'supportEmail' => brand('support_email'),
+            'checking' => $this->checking($partner),
+            'rejected' => $this->rejection($partner),
+            'live' => $partner->status === PartnerStatus::Live,
+        ];
+    }
+
+    /**
+     * "Start again" after a rejection (StartAgain): refusals show on the card.
+     */
+    public function startAgain(): void
+    {
+        $user = auth()->user();
+        abort_unless($user instanceof User, 403);
+        try {
+            app(StartAgain::class)->handle($user, $this->partner());
+        } catch (AuthorizationException) {
+            abort(403);
+        } catch (ValidationException $e) {
+            $this->addError('partner', (string) collect($e->errors())->flatten()->first());
+
+            return;
+        }
+        Notification::make()->success()->title(__('partners.review.start_again_done'))->send();
+        $this->redirect(self::getUrl(panel: 'partner', tenant: $this->partner()));
+    }
+
+    /**
+     * The labels of what reviewers check: the open round's checklist (S5.05).
+     *
+     * @return list<string>
+     */
+    private function checking(Partner $partner): array
+    {
+        if (! in_array($partner->status, [PartnerStatus::Submitted, PartnerStatus::InReview], true)) {
+            return [];
+        }
+
+        return array_map(fn (ResolvedReviewItem $item): string => $item->label(), ReviewChecklist::for($partner));
+    }
+
+    /**
+     * @return array{reason: string, message: string, date: string, open: bool}|null
+     */
+    private function rejection(Partner $partner): ?array
+    {
+        if ($partner->status !== PartnerStatus::Rejected) {
+            return null;
+        }
+        $round = PartnerReview::query()->where('partner_id', $partner->id)->where('decision', ReviewDecision::Rejected)
+            ->orderByDesc('round')->first();
+
+        return [
+            'reason' => $round?->reason?->label() ?? '',
+            'message' => $round->message ?? '',
+            'date' => $partner->reapply_after?->translatedFormat('j F Y') ?? '',
+            'open' => StartAgain::open($partner),
         ];
     }
 

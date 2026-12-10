@@ -7,6 +7,7 @@ namespace Modules\Partners\Panels\Admin\Resources\ReviewResource\Pages;
 use App\Support\Filament\KeepsRecordOutOfSnapshot;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
@@ -18,11 +19,14 @@ use Illuminate\Validation\ValidationException;
 use LogicException;
 use Modules\Core\Audit\AuditEntry;
 use Modules\Partners\Actions\AnswerReviewItem;
+use Modules\Partners\Actions\ApprovePartner;
 use Modules\Partners\Actions\DecideTask;
+use Modules\Partners\Actions\RejectPartner;
 use Modules\Partners\Checklist\Checklist;
 use Modules\Partners\Contracts\PartnerDeals;
 use Modules\Partners\Enums\BankAccountStatus;
 use Modules\Partners\Enums\PartnerFlag;
+use Modules\Partners\Enums\RejectReason;
 use Modules\Partners\Enums\RequirementStatus;
 use Modules\Partners\Enums\RequirementType;
 use Modules\Partners\Enums\ReviewItemResult;
@@ -36,14 +40,16 @@ use Modules\Partners\Panels\Admin\Resources\PartnerResource;
 use Modules\Partners\Panels\Admin\Resources\PartnerResource\Pages\ViewPartner;
 use Modules\Partners\Panels\Admin\Resources\ReviewResource;
 use Modules\Partners\Reviews\ReviewAccess;
+use Modules\Partners\Reviews\TwoPersonRule;
 use Modules\Partners\Scopes\PartnerScope;
 
 /**
  * The reviewer workspace (S5.04, PTR-07, PARTNERS §5 Stage 5): one screen with
  * the partner's details, flags, checks, tasks (Pass and Needs a fix on tasks
  * waiting for a person), bank account, agreement, first deals, the review
- * checklist (pass or fail with a note, saved on change) and history. Approve,
- * Request changes and Reject arrive in S5.05 and S5.06. Only the record's ulid
+ * checklist (pass or fail with a note, saved on change) and history. Approve
+ * and Reject (S5.05; two-person when TwoPersonRule says so); Request changes
+ * arrives in S5.06. Only the record's ulid
  * is in the Livewire snapshot, with the checklist answers being typed.
  */
 final class ReviewPartner extends ViewRecord
@@ -118,10 +124,60 @@ final class ReviewPartner extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        $later = fn (string $name, string $color): Action => Action::make($name)->label(__('partners.admin.review.'.$name))->color($color)
-            ->disabled()->tooltip(__('partners.admin.review.decide_later'));
+        $open = fn (): bool => $this->review()->status === ReviewStatus::Open && PartnerResource::may(ApprovePartner::PERMISSION);
 
-        return [$later('approve', 'success'), $later('request_changes', 'warning'), $later('reject', 'danger')];
+        return [
+            Action::make('approve')->label(__('partners.admin.review.approve'))->color('success')
+                ->visible($open)
+                ->requiresConfirmation()
+                ->modalHeading(fn (): string => __('partners.admin.review.approve_heading', ['business' => $this->partner()->trading_name]))
+                ->modalDescription(fn (): string => TwoPersonRule::needed($this->partner()) && $this->review()->first_approved_by === null
+                    ? __('partners.admin.review.approve_first') : __('partners.admin.review.approve_effect'))
+                ->modalSubmitActionLabel(__('partners.admin.review.approve'))
+                ->action(function (): void {
+                    try {
+                        $review = app(ApprovePartner::class)->handle(PartnerResource::actor(), $this->review());
+                    } catch (AuthorizationException) {
+                        abort(403);
+                    } catch (ValidationException $e) {
+                        Notification::make()->danger()->title((string) collect($e->errors())->flatten()->first())->persistent()->send();
+
+                        return;
+                    }
+                    if ($review->status !== ReviewStatus::Decided) {
+                        Notification::make()->success()->title(__('partners.admin.review.first_approved'))->send();
+
+                        return;
+                    }
+                    Notification::make()->success()->title(__('partners.admin.review.approved', ['business' => $this->partner()->trading_name]))->send();
+                    $this->redirect(ReviewResource::getUrl('index'));
+                }),
+            Action::make('request_changes')->label(__('partners.admin.review.request_changes'))->color('warning')
+                ->visible($open)->disabled()->tooltip(__('partners.admin.review.decide_later')),
+            Action::make('reject')->label(__('partners.admin.review.reject'))->color('danger')
+                ->visible($open)
+                ->modalHeading(fn (): string => __('partners.admin.review.reject_heading', ['business' => $this->partner()->trading_name]))
+                ->modalSubmitActionLabel(__('partners.admin.review.reject'))
+                ->schema([
+                    Select::make('reason')->label(__('partners.admin.review.reason'))->native()->required()
+                        ->options(collect(RejectReason::cases())->mapWithKeys(fn (RejectReason $r): array => [$r->value => $r->label()])->all()),
+                    Textarea::make('message')->label(__('partners.admin.review.message'))->helperText(__('partners.admin.review.message_hint'))
+                        ->rows(5)->required()->minLength(RejectPartner::MESSAGE_MIN)->maxLength(RejectPartner::MESSAGE_MAX),
+                ])
+                ->action(function (array $data): void {
+                    $reason = RejectReason::tryFrom(is_string($data['reason'] ?? null) ? $data['reason'] : '');
+                    abort_if($reason === null, 422);
+                    try {
+                        app(RejectPartner::class)->handle(PartnerResource::actor(), $this->review(), $reason, is_string($data['message'] ?? null) ? $data['message'] : '');
+                    } catch (AuthorizationException) {
+                        abort(403);
+                    } catch (ValidationException $e) {
+                        throw PartnerResource::onForm($e, 'mountedActions.0.data.');
+                    }
+                    Notification::make()->success()->title(__('partners.admin.review.rejected', ['business' => $this->partner()->trading_name]))->send();
+                    $this->redirect(ReviewResource::getUrl('index'));
+                }),
+        ];
     }
 
     protected function resolveRecord(int|string $key): Model
@@ -195,6 +251,8 @@ final class ReviewPartner extends ViewRecord
                 'overdue' => $review->isOverdue(),
                 'reviewer' => $review->reviewer->name ?? __('partners.admin.reviews.not_assigned'),
                 'open' => $review->status === ReviewStatus::Open,
+                'firstApproval' => $review->first_approved_by === null ? null
+                    : (\Modules\Identity\Models\User::query()->whereKey($review->first_approved_by)->value('name') ?? '—'),
             ],
             'mayWork' => $mayWork,
             'details' => ViewPartner::details($partner),

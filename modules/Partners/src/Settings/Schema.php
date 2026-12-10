@@ -8,6 +8,8 @@ use App\Support\Settings\SettingDefinition;
 use App\Support\Settings\SettingsSchema;
 use App\Support\Settings\SettingType;
 use Modules\Partners\Enums\CheckType;
+use Modules\Partners\Enums\PartnerFlag;
+use Modules\Partners\Enums\PartnerTier;
 use Modules\Partners\Settings\Rules\NameScoreOrder;
 use Modules\Partners\Support\PartnerTerms;
 
@@ -53,6 +55,17 @@ final class Schema implements SettingsSchema
                 ->options(['round_robin', 'manual'])->default('round_robin'),
             self::make('partners.review.warn_hours', 'partners.review')->type(SettingType::Integer)->default(4)
                 ->rules(['min:1', 'max:48']),
+            // Two-person approval (S5.05, ADR-046): partners of these types or tiers, or with any of these flags, need a
+            // second reviewer to approve; and the days a rejected partner waits before it can start again.
+            self::make('partners.review.two_person_types', 'partners.review')->type(SettingType::MultiSelect)
+                ->options(PartnerTerms::TYPES)->optionsFromTerms('partner_type')->default(['national_brand', 'regulated']),
+            self::make('partners.review.two_person_tiers', 'partners.review')->type(SettingType::MultiSelect)
+                ->options(array_map(fn (PartnerTier $t): string => $t->value, PartnerTier::cases()))->default(['strategic']),
+            self::make('partners.review.two_person_flags', 'partners.review')->type(SettingType::MultiSelect)
+                ->options(array_map(fn (PartnerFlag $f): string => $f->value, PartnerFlag::cases()))
+                ->default(['duplicate_cac', 'restricted_words', 'cac_corrected', 'checks_not_found']),
+            self::make('partners.review.reapply_days', 'partners.review')->type(SettingType::Integer)->default(30)
+                ->rules(['min:0', 'max:365']),
             // Partner documents (S4.12, ADR-041): the largest upload (PHP accepts 12 MB since S3.05) and how long a
             // replaced file is kept before the purge removes it.
             self::make('partners.documents.max_mb', 'partners.documents')->type(SettingType::Integer)->default(10)

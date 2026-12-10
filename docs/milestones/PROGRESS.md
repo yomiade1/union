@@ -8,10 +8,10 @@ Keep this current. It is the first thing the next session reads.
 
 ```
 Branch: milestone/m5. M1 053b34d (#3), M2 24198a7 (#4), M3 61cacb2 (#5), M4 63acb25 (#6), all merged.
-State: clean, gate green (2189 tests after S5.04). M5 plan approved in advance by the owner on 2026-12-10 (recommended
+State: clean, gate green (2204 tests after S5.05). M5 plan approved in advance by the owner on 2026-12-10 (recommended
   option for each of the 14 choices; ADR-044 to ADR-049 accepted). Hosted CI is blocked by a billing issue: rely on the
   local gate only.
-Next: S5.05.
+Next: S5.06.
   Open: Q15–Q20; the Dojah tax-number lookup is unverified (driver stays fake until confirmed).
 M5 notes (plan): must-have S5.01–S5.06, S5.08, S5.10–S5.23, S5.25–S5.27, S5.31; can-follow S5.07 (changes after going live),
   S5.09 (phone-code sign-in for cashier roles), S5.24 (featured slots), S5.28 (referral deals), S5.29 (deal images), S5.30
@@ -1067,7 +1067,7 @@ Plan: [M5-partners-offers.md](M5-partners-offers.md) (written 2026-12-01, approv
 | S5.02 Review checklist items in the requirements builder (admin) | done | 2026-12-10 | cloud | this commit | 2161 | ReviewItemsRelationManager after requirements (add, change with fixed key, retire); SaveReviewItem and RetireReviewItem bump the set version with a revision; the History page lists each version's checklist. Data migration adds the default items (Standard 4, Regulated 1, Group buy 1), each set +1 version with a revision: RequirementSetResourceTest (version 3, history order) and DefaultSetsTest (6 revisions) expectations updated for that. |
 | S5.03 Review queue: assignment, SLA timers, reminders | done | 2026-12-10 | cloud | this commit | 2174 | ReviewResource (partners/reviews, before RequirementSetResource and PartnerResource; nav badge = overdue or due today) with filters type, state, reviewer, high-risk flags, overdue and a search kept out of the URL; ReviewAssigner round robin under a cache lock (setting partners.review.assignment, default round_robin); AssignReview (partners.reviews.assign) and TakeReview (partner goes in_review); RemindDueReviews every 15 minutes (partners.review.warn_hours 4); notifications partners.review.assigned, .due_soon, .overdue (PartnersModuleTest list updated). Audit partners.review.assigned, partners.review.started. |
 | S5.04 Reviewer workspace: one screen, checklist, task decisions | done | 2026-12-10 | cloud | this commit | 2189 | ReviewPartner page (partners/reviews/{round}, KeepsRecordOutOfSnapshot, resolves any round by ulid) with details, flags, checks, tasks, bank account, agreement, first deals (PartnerDeals contract bound to NoDealsYet), checklist saved on change, history; Approve, Request changes and Reject shown disabled until S5.05 and S5.06. AnswerReviewItem and DecideTask (bank account task also sets the bank account verified or failed); ReviewAccess (assigned reviewer or partners.reviews.assign). ViewPartner's details, checks, signatures and lagos made public static to share them. The staff document link also serves the bank letter of the current bank account. |
-| S5.05 Decisions I: approve (two-person), reject with re-apply wait, going live | todo | | | | | |
+| S5.05 Decisions I: approve (two-person), reject with re-apply wait, going live | done | 2026-12-10 | cloud | this commit | 2204 | ApprovePartner (checklist all passed, needed tasks passed or waived, agreement in force signed; TwoPersonRule by type, tier, flag settings; first approval waits and tells the other deciders; live + PartnerWentLive + PartnerLive), RejectPartner (reason, message 20-2000, reapply_after = Lagos today + partners.review.reapply_days 30), StartAgain (back to draft, tasks kept). Workspace Approve and Reject actions (Request changes still disabled until S5.06). Portal home: review status card (due date, What we check, Ask a question), rejection card with Start again, You're live panel. Helper livePartner(). PartnersModuleTest lists partners.live, partners.review.rejected, partners.review.second_needed. |
 | S5.06 Decisions II: request changes on fields and tasks, send again | todo | | | | | |
 | S5.07 Changes after going live: change rules and change requests (can-follow) | todo | | | | | |
 | S5.08 Team: invitations, roles, staff per location | todo | | | | | |

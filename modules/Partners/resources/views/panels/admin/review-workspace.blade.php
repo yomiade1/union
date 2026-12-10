@@ -16,6 +16,9 @@
             <x-filament::badge :color="$review['overdue'] ? 'danger' : 'gray'">{{ $review['due'] }}</x-filament::badge>
             <span class="{{ $muted }}">{{ __('partners.admin.review.reviewer', ['name' => $review['reviewer']]) }}</span>
         </p>
+        @if ($review['firstApproval'] !== null && $review['open'])
+            <p class="mt-2 font-medium text-gray-950 dark:text-white">{{ __('partners.admin.review.waiting_second', ['name' => $review['firstApproval']]) }}</p>
+        @endif
         @if ($review['open'] && ! $mayWork)
             <p class="mt-2 {{ $muted }}">{{ __('partners.admin.review.not_yours') }}</p>
         @endif
