@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Modules\Offers;
 
 use Illuminate\Support\ServiceProvider;
+use Modules\Offers\Checklist\OfferTask;
 use Modules\Offers\Contracts\RedemptionStats;
 use Modules\Offers\Support\NoRedemptionsYet;
+use Modules\Partners\Checklist\TaskHandlers;
+use Modules\Partners\Enums\RequirementType;
 
 /**
  * Bindings for the Offers module. Routes, views, translations, listeners
@@ -20,5 +23,9 @@ final class OffersServiceProvider extends ServiceProvider
         $this->app->bindIf(RedemptionStats::class, NoRedemptionsYet::class);
     }
 
-    public function boot(): void {}
+    public function boot(TaskHandlers $handlers): void
+    {
+        // "Your first deal" on the partner checklist (S5.12): Partners declares the type, Offers handles it.
+        $handlers->register(RequirementType::Offer, new OfferTask);
+    }
 }

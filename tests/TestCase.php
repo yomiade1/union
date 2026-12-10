@@ -46,6 +46,7 @@ use Modules\Partners\Checklist\TaskHandlers;
 use Modules\Partners\Checks\CheckManager;
 use Modules\Partners\Checks\FakeCheckDriver;
 use Modules\Partners\Database\Factories\PartnerFactory;
+use Modules\Partners\Enums\RequirementStatus;
 use Modules\Partners\Enums\RequirementType;
 use Modules\Partners\Models\Partner;
 use Modules\Partners\Models\PartnerBrand;
@@ -347,6 +348,16 @@ abstract class TestCase extends BaseTestCase
         }
 
         return $set->refresh();
+    }
+
+    /**
+     * Marks one checklist task of a partner as passed (S5.12: the blocking "Your first deal" task, like M4 did for
+     * brand and locations), for tests that send a partner for review through the default sets.
+     */
+    protected function markTaskDone(Partner $partner, string $key): void
+    {
+        PartnerRequirement::query()->withoutGlobalScopes()->where('partner_id', $partner->id)->where('requirement_key', $key)
+            ->update(['status' => RequirementStatus::Passed->value]);
     }
 
     /**

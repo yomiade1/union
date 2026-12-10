@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use Modules\Offers\Listeners\SendDraftsWithApplication;
 use Modules\Offers\OffersServiceProvider;
+use Modules\Offers\Panels\Partner\Resources\OfferResource;
 use Modules\Offers\Settings\Schema;
+use Modules\Partners\Events\PartnerSubmitted;
 
 return [
     'name' => 'Offers',
@@ -15,7 +18,14 @@ return [
     'can_disable' => false,
     'providers' => [OffersServiceProvider::class],
     'routes' => ['web' => 'routes/web.php', 'partner' => 'routes/partner.php', 'admin' => 'routes/admin.php'],
+    'panels' => [
+        'partner' => [OfferResource::class],
+    ],
     'settings' => Schema::class,
+    // A partner sent itself for review (S5.12): its passing draft deals go with it.
+    'events' => [
+        PartnerSubmitted::class => [SendDraftsWithApplication::class],
+    ],
     // Deal categories (S5.10): added by terms:sync, edited by owners in M10.
     'terms' => [
         'offer_category' => array_map(fn (string $slug): array => ['slug' => $slug, 'name' => "offers.terms.offer_category.{$slug}"], [
@@ -55,5 +65,5 @@ return [
         'offers.services.view',
         'offers.services.enquire',
     ],
-    'help_keys' => [],
+    'help_keys' => ['offers.portal.deals', 'offers.portal.create', 'offers.portal.builder'],
 ];

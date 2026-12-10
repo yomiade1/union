@@ -168,6 +168,7 @@ return [
             'locations' => 'Locations',
             'agreement' => 'Agreement',
             'team' => 'Team',
+            'offer' => 'Deals',
         ],
         'defaults' => [
             'business_details' => ['label' => 'Business details', 'why' => 'We filled these in from your CAC number. Check they are right.'],
@@ -179,6 +180,7 @@ return [
             'agreement' => ['label' => 'Partner agreement', 'why' => 'A short summary first, then the full terms. You type your name to sign.'],
             'licence' => ['label' => 'Business licence', 'why' => 'Regulated businesses must show a current licence.'],
             'bank_account' => ['label' => 'Bank account', 'why' => 'We pay you into this account. We check the name matches your business.'],
+            'first_deal' => ['label' => 'Your first deal', 'why' => 'Members see it when you go live.'],
             'invite_staff' => ['label' => 'Invite your staff', 'why' => 'Give each person a role and the shops they work at, so cashiers can check member codes.'],
             'supply_capacity' => ['label' => 'Supply capacity', 'why' => 'How much you can supply each month, so we set fair group buy targets.'],
         ],

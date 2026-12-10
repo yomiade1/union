@@ -24,7 +24,7 @@ use Tests\Concerns\PartnerApplications;
 
 uses(PartnerApplications::class);
 
-const STANDARD_KEYS = ['business_details', 'owner', 'tax_number', 'cac', 'brand', 'locations', 'agreement', 'invite_staff'];
+const STANDARD_KEYS = ['business_details', 'owner', 'tax_number', 'cac', 'brand', 'locations', 'agreement', 'invite_staff', 'first_deal'];
 
 function syncRows(Partner $partner): array
 {
@@ -71,8 +71,8 @@ it('adds a row on resync for a matching partner only', function () {
 
     pharmacySetWithQuestion();
 
-    expect(syncRows($pharmacy))->toContain('pharmacist')->toHaveCount(9)
-        ->and(syncRows($grocer))->not->toContain('pharmacist')->toHaveCount(8);
+    expect(syncRows($pharmacy))->toContain('pharmacist')->toHaveCount(10)
+        ->and(syncRows($grocer))->not->toContain('pharmacist')->toHaveCount(9);
 });
 
 it('gives a live partner a due date and tells its owners, but not a draft partner', function () {

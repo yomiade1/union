@@ -89,7 +89,7 @@ final class RequirementRules
             RequirementType::Brand => [['needs_logo'], [
                 'needs_logo' => ['required', 'boolean:strict'],
             ]],
-            RequirementType::Locations => [['min'], [
+            RequirementType::Locations, RequirementType::Offer => [['min'], [
                 'min' => ['required', 'integer', 'min:1', 'max:1000'],
             ]],
             RequirementType::Agreement => [['agreement_type'], [
@@ -125,7 +125,7 @@ final class RequirementRules
             ],
             RequirementType::BankAccount, RequirementType::Team => [],
             RequirementType::Brand => ['needs_logo' => (bool) $rules['needs_logo']],
-            RequirementType::Locations => ['min' => (int) $rules['min']],
+            RequirementType::Locations, RequirementType::Offer => ['min' => (int) $rules['min']],
             RequirementType::Agreement => ['agreement_type' => (string) $rules['agreement_type']],
         };
     }

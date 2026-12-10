@@ -44,8 +44,8 @@ it('shows the checklist groups, tasks, reasons, minutes, badges and progress fro
     $this->get(homeUrl($partner))->assertOk()
         ->assertSee('Get ready to go live')
         ->assertSee('Your progress is saved. You can come back at any time.')
-        ->assertSee('1 of 9 done')
-        ->assertSee('About 25 minutes left')
+        ->assertSee('1 of 10 done')
+        ->assertSee('About 35 minutes left')
         ->assertSeeInOrder(['Your business', 'Business details', 'Business owner or director', 'Tax number (TIN)', 'Proof', 'CAC registration', 'Brand and locations', 'Agreement', 'Partner agreement'])
         ->assertSee('Anything else?')
         ->assertSee('Tell us more.')
@@ -80,6 +80,7 @@ it('tells the partner to contact us about a needed task whose type has no handle
     foreach (['business_details', 'owner', 'tax_number', 'cac', 'brand', 'agreement'] as $key) {
         homeRow($partner, $key, ['status' => RequirementStatus::Passed]);
     }
+    $this->markTaskDone($partner, 'first_deal');
     $this->asPartnerUser($partner);
 
     $this->get(homeUrl($partner))->assertOk()
@@ -90,6 +91,7 @@ it('tells the partner to contact us about a needed task whose type has no handle
 
 it('keeps Send for review unavailable with the reason and the needed tasks named', function () {
     $partner = homePartner();
+    $this->markTaskDone($partner, 'first_deal');
     $this->asPartnerUser($partner);
 
     $html = (string) $this->get(homeUrl($partner))->assertOk()
@@ -111,6 +113,7 @@ it('blocks sending while a needed field, question or training task is undone, wi
     $this->asPartnerUser($partner);
     homeRow($partner, 'business_details', ['status' => RequirementStatus::Submitted]);
     homeRow($partner, 'owner', ['status' => RequirementStatus::Submitted]);
+    $this->markTaskDone($partner, 'first_deal');
     homeRow($partner, 'tax_number', ['status' => RequirementStatus::Passed]);
     homeRow($partner, 'cac', ['status' => RequirementStatus::Submitted]);
     homeRow($partner, 'brand', ['status' => RequirementStatus::Passed]);
@@ -132,6 +135,7 @@ it('sends for review once every needed task is done, then shows the review card 
     $partner = homePartner();
     homeRow($partner, 'business_details', ['status' => RequirementStatus::Submitted]);
     homeRow($partner, 'owner', ['status' => RequirementStatus::Submitted]);
+    $this->markTaskDone($partner, 'first_deal');
     homeRow($partner, 'tax_number', ['status' => RequirementStatus::Passed]);
     homeRow($partner, 'cac', ['status' => RequirementStatus::Submitted]);
     homeRow($partner, 'brand', ['status' => RequirementStatus::Passed]);

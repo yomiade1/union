@@ -60,6 +60,7 @@ final class RequirementsRelationManager extends RelationManager
         'locations' => 'rule_min',
         'agreement' => 'type',
         'team' => 'type',
+        'offer' => 'rule_min',
     ];
 
     public static function getTitle(Model $ownerRecord, string $pageClass): string
@@ -154,7 +155,7 @@ final class RequirementsRelationManager extends RelationManager
                         ->visible($is(RequirementType::Check)),
                     TextInput::make('rule_min')->label(__('partners.admin.requirements.rule_min'))
                         ->integer()->minValue(1)->maxValue(1000)->required()->default(1)
-                        ->visible($is(RequirementType::Locations)),
+                        ->visible($is(RequirementType::Locations, RequirementType::Offer)),
                     Toggle::make('rule_needs_logo')->label(__('partners.admin.requirements.rule_needs_logo'))->default(true)
                         ->visible($is(RequirementType::Brand)),
                 ]),
@@ -269,7 +270,7 @@ final class RequirementsRelationManager extends RelationManager
                 'rule_fallback_formats' => $list($rules['fallback_formats'] ?? []),
                 'rule_fallback_max_mb' => $rules['fallback_max_mb'] ?? null,
             ],
-            RequirementType::Locations => ['rule_min' => $rules['min'] ?? 1],
+            RequirementType::Locations, RequirementType::Offer => ['rule_min' => $rules['min'] ?? 1],
             RequirementType::Brand => ['rule_needs_logo' => ($rules['needs_logo'] ?? false) === true],
             RequirementType::BankAccount, RequirementType::Agreement, RequirementType::Team => [],
         }];
@@ -315,7 +316,7 @@ final class RequirementsRelationManager extends RelationManager
             ],
             RequirementType::BankAccount, RequirementType::Team => [],
             RequirementType::Brand => ['needs_logo' => (bool) ($data['rule_needs_logo'] ?? false)],
-            RequirementType::Locations => ['min' => $int('rule_min')],
+            RequirementType::Locations, RequirementType::Offer => ['min' => $int('rule_min')],
             RequirementType::Agreement => ['agreement_type' => RequirementRules::AGREEMENT_TYPES[0]],
         };
     }

@@ -26,7 +26,7 @@ it('groups the tasks in checklist order with their labels and reasons', function
     $this->handleEveryTask();
     $checklist = Checklist::for(checklistPartner());
 
-    expect(array_map(fn ($g) => $g->group, $checklist->groups))->toBe([RequirementGroup::Business, RequirementGroup::Proof, RequirementGroup::Brand, RequirementGroup::Team, RequirementGroup::Agreement])
+    expect(array_map(fn ($g) => $g->group, $checklist->groups))->toBe([RequirementGroup::Business, RequirementGroup::Proof, RequirementGroup::Brand, RequirementGroup::Deal, RequirementGroup::Team, RequirementGroup::Agreement])
         ->and($checklist->groups[0]->label)->toBe('Your business')
         ->and(array_map(fn ($t) => $t->key, $checklist->groups[0]->tasks))->toBe(['business_details', 'owner', 'tax_number']);
 
@@ -51,10 +51,10 @@ it('counts done, total and minutes left', function () {
 
     $checklist = Checklist::for($partner);
 
-    // Standard minutes: 3 + 1 + 1 + 2 + 3 + 5 + 3 + 8 = 26 (invite_staff since S5.08); done: 3 + 1 + 1.
+    // Standard minutes: 3 + 1 + 1 + 2 + 3 + 5 + 10 + 3 + 8 = 36 (invite_staff since S5.08, first_deal since S5.12); done: 3 + 1 + 1.
     expect($checklist->done())->toBe(3)
-        ->and($checklist->total())->toBe(8)
-        ->and($checklist->minutesLeft())->toBe(21)
+        ->and($checklist->total())->toBe(9)
+        ->and($checklist->minutesLeft())->toBe(31)
         ->and($checklist->groups[0]->tasks[1]->byStaff)->toBeTrue();
 });
 
@@ -62,6 +62,7 @@ it('leaves optional and not-yet-due tasks out of the blocking list', function ()
     $this->handleEveryTask();
     $this->requirementSet([['key' => 'extra_question', 'blocking' => false, 'label' => ['en' => 'Anything else?']]]);
     $partner = checklistPartner();
+    $this->markTaskDone($partner, 'first_deal');
     setRow($partner, 'agreement', ['due_at' => now()->addDays(10)]);
     foreach (['business_details', 'owner', 'tax_number', 'cac'] as $key) {
         setRow($partner, $key, ['status' => RequirementStatus::Passed]);
@@ -89,6 +90,7 @@ it('fails closed: a needed task whose type has no handler has no URL and blocks 
     foreach (['business_details', 'owner', 'tax_number', 'cac', 'brand', 'agreement'] as $key) {
         setRow($partner, $key, ['status' => RequirementStatus::Passed]);
     }
+    $this->markTaskDone($partner, 'first_deal');
 
     $checklist = Checklist::for($partner);
     $locations = $checklist->find('locations');

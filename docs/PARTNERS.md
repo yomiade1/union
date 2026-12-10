@@ -108,6 +108,8 @@ A split screen: form on the left, live member preview on the right (deal card, d
 - Images: upload, auto-crop to 16:9 and 1:1, checked for size.
 - Save as draft, send for review, or schedule.
 
+As built (M5 S5.12): Deals in the partner portal (`/partner/{ulid}/deals`, `offers.deals.manage`): the list (status, dates, uses this month, budget used; filter by status; pause, resume, end, copy) and **Create a deal** from a template ("15% off all medicines", "₦500 off intercity tickets", "10% off foodstuff over ₦5,000", "20% off school books and uniforms", or a deal of your own). The builder saves every input when the person leaves it: basics, type and saving (member price shown as "Available when in-app sales start"), terms and what is not included (other languages folded away), shops, dates and days in Lagos time, limits, unions, branches and states, and the cost estimate; guardrail errors and warnings show beside the form and **Send for review** stays off while errors remain. A partner that is not live yet holds a sent deal with its application, and the blocking "Your first deal" task (`first_deal`, Standard and Group buy suppliers) passes once a deal is sent; sending the application also sends every draft that passes the guardrails.
+
 ### Stage 4: Agreement
 - A plain-language summary first (what you agree to, what we agree to, fees, how to leave), then the full terms (expandable).
 - Partner types its full name and ticks a box. We record version, time, IP, user and the summary shown. A PDF copy is emailed.

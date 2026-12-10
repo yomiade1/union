@@ -21,6 +21,8 @@ enum RequirementType: string
     case Agreement = 'agreement';
     /** "Invite staff" (S5.08): passed while another person is active on the team. */
     case Team = 'team';
+    /** "Your first deal" (S5.12): passed when enough deals are sent; Offers registers its handler. */
+    case Offer = 'offer';
 
     public function label(): string
     {

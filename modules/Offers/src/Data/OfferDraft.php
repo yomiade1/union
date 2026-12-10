@@ -44,7 +44,7 @@ final readonly class OfferDraft
     {
         return new self(
             type: $offer->type,
-            category: (string) ($offer->category->slug ?? ''),
+            category: (string) ($offer->relationLoaded('category') ? ($offer->category->slug ?? '') : $offer->category()->value('slug')),
             title: $offer->title,
             discountType: $offer->discount_type,
             discountBps: $offer->discount_bps,
