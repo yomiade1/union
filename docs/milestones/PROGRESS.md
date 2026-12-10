@@ -12,6 +12,11 @@ State: clean, gate green (2204 tests after S5.05). M5 plan approved in advance b
   option for each of the 14 choices; ADR-044 to ADR-049 accepted). Hosted CI is blocked by a billing issue: rely on the
   local gate only.
 Next: S5.06.
+  Session 2026-12-10 (cloud) did S5.01-S5.05. For S5.06: the workspace's "Request changes" header action in
+  ReviewPartner is a disabled placeholder to replace; reviews code is in modules/Partners/src/{Reviews,Actions};
+  test helpers submittedPartner(), asReviewer(), livePartner() are in tests/Concerns/ReviewHelpers.php. Tests that need
+  an unassigned round set partners.review.assignment to manual (UpdateSetting) first. The cloud workspace had no git
+  identity: user.name/user.email were set for this repo only to the owner (DEVELOPMENT §6).
   Open: Q15–Q20; the Dojah tax-number lookup is unverified (driver stays fake until confirmed).
 M5 notes (plan): must-have S5.01–S5.06, S5.08, S5.10–S5.23, S5.25–S5.27, S5.31; can-follow S5.07 (changes after going live),
   S5.09 (phone-code sign-in for cashier roles), S5.24 (featured slots), S5.28 (referral deals), S5.29 (deal images), S5.30
