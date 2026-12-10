@@ -130,4 +130,10 @@ interface PartnersAuditAction extends AuditAction
 
     /** The partner withdrew a change request (S5.07). */
     public const string CHANGE_REQUEST_WITHDRAWN = 'partners.change_request.withdrawn';
+
+    /** A person's role or shops changed on the Team page (S5.08). */
+    public const string TEAM_CHANGED = 'partners.team.changed';
+
+    /** A person was removed from a partner's team (S5.08). */
+    public const string TEAM_REMOVED = 'partners.team.removed';
 }

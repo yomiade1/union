@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Partners\Panels\Partner\Pages;
 
 use App\Support\Security\Mask;
-use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
@@ -13,8 +12,8 @@ use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
@@ -35,7 +34,7 @@ use Modules\Partners\Support\PartnerRoles;
 use Spatie\Permission\Models\Role;
 
 /**
- * Team requests (S4.07): people who asked to join the current partner's team.
+ * Team requests (S4.07; a tab of Team since S5.08): people who asked to join the current partner's team.
  * Pending requests only, oldest first; one older than
  * partners.access_requests.expire_days shows as expired with no actions.
  * Approve picks any partner role but Partner owner (Business manager first);
@@ -52,9 +51,8 @@ final class TeamRequests extends Page implements HasTable
 
     protected static ?string $slug = 'team-requests';
 
-    protected static ?int $navigationSort = 50;
-
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserPlus;
+    /** A tab of Team since S5.08: no nav entry; the badge shows on Team. */
+    protected static bool $shouldRegisterNavigation = false;
 
     public static function canAccess(): bool
     {
@@ -107,7 +105,10 @@ final class TeamRequests extends Page implements HasTable
 
     public function content(Schema $schema): Schema
     {
-        return $schema->components([EmbeddedTable::make()]);
+        return $schema->components([
+            View::make('partners::panels.partner.team')->viewData(fn (): array => Team::tabs('requests')),
+            EmbeddedTable::make(),
+        ]);
     }
 
     public function table(Table $table): Table

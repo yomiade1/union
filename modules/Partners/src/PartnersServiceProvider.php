@@ -19,6 +19,7 @@ use Modules\Partners\Checklist\Handlers\DocumentTask;
 use Modules\Partners\Checklist\Handlers\FieldTask;
 use Modules\Partners\Checklist\Handlers\LocationsTask;
 use Modules\Partners\Checklist\Handlers\QuestionTask;
+use Modules\Partners\Checklist\Handlers\TeamTask;
 use Modules\Partners\Checklist\Handlers\TrainingTask;
 use Modules\Partners\Checklist\TaskHandlers;
 use Modules\Partners\Checks\CheckManager;
@@ -32,6 +33,7 @@ use Modules\Partners\Policies\PartnerBrandPolicy;
 use Modules\Partners\Policies\PartnerLocationPolicy;
 use Modules\Partners\Policies\PartnerPolicy;
 use Modules\Partners\Scopes\PartnerScope;
+use Modules\Partners\Support\LocationAccess;
 use Modules\Partners\Support\NoDealsYet;
 use Modules\Partners\Support\PartnerAccess;
 use Modules\Partners\Support\PartnerContext;
@@ -54,6 +56,7 @@ final class PartnersServiceProvider extends ServiceProvider
 
         // What PartnerAccess has read in this request or job (ADR-038).
         $this->app->scoped(PartnerAccess::MEMO, fn (): ArrayObject => new ArrayObject);
+        $this->app->scoped(LocationAccess::MEMO, fn (): ArrayObject => new ArrayObject);
 
         // Identity checks (S4.14, ADR-040): one manager, the driver from partners.checks.driver; on System → Health.
         $this->app->singleton(CheckManager::class);
@@ -91,6 +94,7 @@ final class PartnersServiceProvider extends ServiceProvider
         $handlers->register(RequirementType::BankAccount, new BankAccountTask);
         $handlers->register(RequirementType::Brand, new BrandTask);
         $handlers->register(RequirementType::Locations, new LocationsTask);
+        $handlers->register(RequirementType::Team, new TeamTask);
         $handlers->register(RequirementType::Agreement, new AgreementTask);
     }
 }

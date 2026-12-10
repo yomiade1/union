@@ -6,6 +6,7 @@ namespace Modules\Partners\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 use Modules\Identity\Models\User;
 use Modules\Partners\Concerns\BelongsToPartner;
@@ -62,6 +63,17 @@ final class PartnerUser extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * The shops the person works at when all_locations is false (S5.08).
+     *
+     * @return BelongsToMany<PartnerLocation, $this>
+     */
+    public function locations(): BelongsToMany
+    {
+        return $this->belongsToMany(PartnerLocation::class, 'partner_user_locations', 'partner_user_id', 'location_id')
+            ->withoutGlobalScope(PartnerScope::class);
     }
 
     /**

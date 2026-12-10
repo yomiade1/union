@@ -20,6 +20,7 @@ use Modules\Partners\Panels\Partner\Pages\BankAccountPage;
 use Modules\Partners\Panels\Partner\Pages\Documents;
 use Modules\Partners\Panels\Partner\Pages\Home;
 use Modules\Partners\Panels\Partner\Pages\Task;
+use Modules\Partners\Panels\Partner\Pages\Team;
 use Modules\Partners\Panels\Partner\Pages\TeamRequests;
 use Modules\Partners\Panels\Partner\Resources\BrandResource;
 use Modules\Partners\Panels\Partner\Resources\LocationResource;
@@ -39,7 +40,7 @@ return [
     'panels' => [
         // PartnerResource last: its /partners/{record} route must not catch /partners/requirements and /partners/agreements.
         'admin' => [ReviewResource::class, ChangeRequestResource::class, RequirementSetResource::class, AgreementResource::class, PartnerResource::class],
-        'partner' => [Home::class, Task::class, TeamRequests::class, Documents::class, BankAccountPage::class, BrandResource::class,
+        'partner' => [Home::class, Task::class, Team::class, TeamRequests::class, Documents::class, BankAccountPage::class, BrandResource::class,
             LocationResource::class, AgreementPage::class],
     ],
     'settings' => Schema::class,
@@ -98,7 +99,9 @@ return [
         // Changes asked for on exact tasks and fields (S5.06).
         'partners.review.changes_requested',
         // A change asked for after going live was approved or declined (S5.07).
-        'partners.change_request.decided'],
+        'partners.change_request.decided',
+        // Someone became a Partner owner: a security email to the other owners (S5.08).
+        'partners.team.owner_added'],
     // Document expiry reminders and expiry (S4.13), before the working day starts in Lagos; agreement tasks (S4.23) just after midnight.
     'schedule' => [
         ['job' => RemindExpiringDocuments::class, 'cron' => '20 7 * * *', 'timezone' => 'Africa/Lagos'],
@@ -122,5 +125,6 @@ return [
         'partners.portal.locations.import', 'partners.portal.locations.map', 'partners.portal.locations.preview',
         'partners.admin.agreements', 'partners.admin.agreement_edit', 'partners.portal.agreement',
         'partners.admin.partners', 'partners.admin.partner_view', 'partners.admin.partner_create', 'partners.admin.reviews', 'partners.admin.review_workspace',
-        'partners.portal.review_status', 'partners.portal.live', 'partners.admin.changes', 'partners.admin.change_view'],
+        'partners.portal.review_status', 'partners.portal.live', 'partners.admin.changes', 'partners.admin.change_view',
+        'partners.portal.team'],
 ];

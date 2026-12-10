@@ -59,6 +59,7 @@ final class RequirementsRelationManager extends RelationManager
         'brand' => 'rule_needs_logo',
         'locations' => 'rule_min',
         'agreement' => 'type',
+        'team' => 'type',
     ];
 
     public static function getTitle(Model $ownerRecord, string $pageClass): string
@@ -270,7 +271,7 @@ final class RequirementsRelationManager extends RelationManager
             ],
             RequirementType::Locations => ['rule_min' => $rules['min'] ?? 1],
             RequirementType::Brand => ['rule_needs_logo' => ($rules['needs_logo'] ?? false) === true],
-            RequirementType::BankAccount, RequirementType::Agreement => [],
+            RequirementType::BankAccount, RequirementType::Agreement, RequirementType::Team => [],
         }];
     }
 
@@ -312,7 +313,7 @@ final class RequirementsRelationManager extends RelationManager
                 'fallback_formats' => $list('rule_fallback_formats'),
                 'fallback_max_mb' => $int('rule_fallback_max_mb'),
             ],
-            RequirementType::BankAccount => [],
+            RequirementType::BankAccount, RequirementType::Team => [],
             RequirementType::Brand => ['needs_logo' => (bool) ($data['rule_needs_logo'] ?? false)],
             RequirementType::Locations => ['min' => $int('rule_min')],
             RequirementType::Agreement => ['agreement_type' => RequirementRules::AGREEMENT_TYPES[0]],

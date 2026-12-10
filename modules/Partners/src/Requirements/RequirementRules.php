@@ -85,7 +85,7 @@ final class RequirementRules
                 'fallback_formats.*' => $format,
                 'fallback_max_mb' => $megabytes,
             ]],
-            RequirementType::BankAccount => [[], []],
+            RequirementType::BankAccount, RequirementType::Team => [[], []],
             RequirementType::Brand => [['needs_logo'], [
                 'needs_logo' => ['required', 'boolean:strict'],
             ]],
@@ -123,7 +123,7 @@ final class RequirementRules
                 'fallback_formats' => $list($rules['fallback_formats']),
                 'fallback_max_mb' => (int) $rules['fallback_max_mb'],
             ],
-            RequirementType::BankAccount => [],
+            RequirementType::BankAccount, RequirementType::Team => [],
             RequirementType::Brand => ['needs_logo' => (bool) $rules['needs_logo']],
             RequirementType::Locations => ['min' => (int) $rules['min']],
             RequirementType::Agreement => ['agreement_type' => (string) $rules['agreement_type']],

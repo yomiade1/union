@@ -72,6 +72,9 @@ final class Schema implements SettingsSchema
             self::make('partners.changes.review_fields', 'partners.changes')->type(SettingType::MultiSelect)
                 ->options(ChangeRules::FIELDS)->default(ChangeRules::DEFAULT_FIELDS),
             self::make('partners.changes.review_new_state', 'partners.changes')->type(SettingType::Boolean)->default(true),
+            // Active people one partner may have on its team (S5.08).
+            self::make('partners.team.max', 'partners.team')->type(SettingType::Integer)->default(200)
+                ->rules(['min:1', 'max:5000']),
             // Partner documents (S4.12, ADR-041): the largest upload (PHP accepts 12 MB since S3.05) and how long a
             // replaced file is kept before the purge removes it.
             self::make('partners.documents.max_mb', 'partners.documents')->type(SettingType::Integer)->default(10)

@@ -39,7 +39,11 @@ final readonly class InvitePartnerUser
      * @throws AuthorizationException
      * @throws ValidationException when the email belongs to another kind of account
      */
-    public function handle(User|string $actor, Partner $partner, string $name, string $email, Role $role, bool $notify = true): User
+    /**
+     * @param  list<int>  $locationIds  the shops they work at when not all (S5.08)
+     */
+    public function handle(User|string $actor, Partner $partner, string $name, string $email, Role $role, bool $notify = true,
+        bool $allLocations = true, array $locationIds = []): User
     {
         $email = mb_strtolower(trim($email));
         $existing = User::withTrashed()->where('email', $email)->first();
@@ -47,7 +51,7 @@ final readonly class InvitePartnerUser
             throw ValidationException::withMessages(['email' => __('partners.errors.other_account_type')]);
         }
 
-        $user = $this->db->transaction(function () use ($actor, $partner, $name, $email, $role, $existing): User {
+        $user = $this->db->transaction(function () use ($actor, $partner, $name, $email, $role, $existing, $allLocations, $locationIds): User {
             $user = $existing;
             if ($user === null) {
                 $user = new User;
@@ -59,7 +63,7 @@ final readonly class InvitePartnerUser
                 ])->save();
             }
 
-            $this->addPartnerUser->handle($actor, $partner, $user, $role);
+            $this->addPartnerUser->handle($actor, $partner, $user, $role, $allLocations, $locationIds);
 
             $this->audit->by($actor)->record(PartnersAuditAction::PARTNER_USER_INVITED, $partner, after: [
                 'email' => Mask::email($email),

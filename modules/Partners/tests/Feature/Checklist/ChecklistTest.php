@@ -26,7 +26,7 @@ it('groups the tasks in checklist order with their labels and reasons', function
     $this->handleEveryTask();
     $checklist = Checklist::for(checklistPartner());
 
-    expect(array_map(fn ($g) => $g->group, $checklist->groups))->toBe([RequirementGroup::Business, RequirementGroup::Proof, RequirementGroup::Brand, RequirementGroup::Agreement])
+    expect(array_map(fn ($g) => $g->group, $checklist->groups))->toBe([RequirementGroup::Business, RequirementGroup::Proof, RequirementGroup::Brand, RequirementGroup::Team, RequirementGroup::Agreement])
         ->and($checklist->groups[0]->label)->toBe('Your business')
         ->and(array_map(fn ($t) => $t->key, $checklist->groups[0]->tasks))->toBe(['business_details', 'owner', 'tax_number']);
 
@@ -51,10 +51,10 @@ it('counts done, total and minutes left', function () {
 
     $checklist = Checklist::for($partner);
 
-    // Standard minutes: 3 + 1 + 1 + 2 + 3 + 5 + 8 = 23; done: 3 + 1 + 1.
+    // Standard minutes: 3 + 1 + 1 + 2 + 3 + 5 + 3 + 8 = 26 (invite_staff since S5.08); done: 3 + 1 + 1.
     expect($checklist->done())->toBe(3)
-        ->and($checklist->total())->toBe(7)
-        ->and($checklist->minutesLeft())->toBe(18)
+        ->and($checklist->total())->toBe(8)
+        ->and($checklist->minutesLeft())->toBe(21)
         ->and($checklist->groups[0]->tasks[1]->byStaff)->toBeTrue();
 });
 

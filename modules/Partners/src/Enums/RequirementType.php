@@ -19,6 +19,8 @@ enum RequirementType: string
     case Brand = 'brand';
     case Locations = 'locations';
     case Agreement = 'agreement';
+    /** "Invite staff" (S5.08): passed while another person is active on the team. */
+    case Team = 'team';
 
     public function label(): string
     {

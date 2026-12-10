@@ -15,14 +15,14 @@ it('has the three default sets and their requirements after migrate', function (
     expect($sets->keys()->all())->toBe(['Standard', 'Regulated businesses', 'Group buy suppliers'])
         ->and($sets['Standard']->applies_to)->toEqual(['types' => [], 'tiers' => [], 'categories' => [], 'states' => []])
         ->and($sets['Standard']->priority)->toBe(100)
-        ->and($sets['Standard']->requirements->pluck('key')->all())->toBe(['business_details', 'owner', 'tax_number', 'cac', 'brand', 'locations', 'agreement'])
+        ->and($sets['Standard']->requirements->pluck('key')->all())->toBe(['business_details', 'owner', 'tax_number', 'cac', 'brand', 'locations', 'agreement', 'invite_staff'])
         ->and($sets['Regulated businesses']->applies_to['types'])->toBe(['regulated'])
         ->and($sets['Regulated businesses']->priority)->toBe(110)
         ->and($sets['Regulated businesses']->requirements->pluck('key')->all())->toBe(['licence'])
         ->and($sets['Group buy suppliers']->applies_to['types'])->toBe(['group_buy_supplier'])
         ->and($sets['Group buy suppliers']->requirements->pluck('key')->all())->toBe(['bank_account', 'supply_capacity'])
-        // One revision per set from M4, one more each for the default review checklist (S5.02).
-        ->and(RequirementSetRevision::query()->count())->toBe(6);
+        // One revision per set from M4, one more each for the default review checklist (S5.02), one for invite_staff (S5.08).
+        ->and(RequirementSetRevision::query()->count())->toBe(7);
 
     $standard = $sets['Standard']->requirements->keyBy('key');
     expect($standard['business_details']->rules)->toEqual(['fields' => [
@@ -53,7 +53,7 @@ it('reads labels and reasons from the lang lines', function () {
 it('gives a regulated partner the Standard set plus the licence', function () {
     $keys = array_map(fn (ResolvedRequirement $r): string => $r->key, app(RequirementResolver::class)->for($this->partner(['type' => 'regulated'])));
 
-    expect($keys)->toBe(['business_details', 'owner', 'tax_number', 'cac', 'licence', 'brand', 'locations', 'agreement']);
+    expect($keys)->toBe(['business_details', 'owner', 'tax_number', 'cac', 'licence', 'brand', 'locations', 'invite_staff', 'agreement']);
 });
 
 it('gives a group buy supplier the bank account and supply capacity', function () {
